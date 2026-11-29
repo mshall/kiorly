@@ -9,13 +9,13 @@ import { useRead, usePullRefresh } from "@/hooks/useRead";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { usePh } from "@/modules/pharmacy/hooks";
-import { canOverride, drugName, errText, hasScreen, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
+import { anyQuantityUnconfirmed, canOverride, drugName, errText, hasScreen, needsQuantityConfirm, parseConfirmQuantity, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
 import { useTheme } from "@/theme";
 import { haptic } from "@/lib/haptics";
 import { uid } from "@/offline/queue";
 import { statusLabel } from "@/lib/status";
 
-interface Line { id: string; drugId?: string | null; drug?: { id: string; brandName: string; brandNameAr?: string } | null; drugName?: string; strength?: string; quantity?: number; directions?: string; controlled?: boolean }
+interface Line { id: string; drugId?: string | null; drug?: { id: string; brandName: string; brandNameAr?: string } | null; drugName?: string; strength?: string; quantity?: number; qtyDispensed?: number; quantitySource?: string | null; quantityConfirmedAt?: string | null; directions?: string; controlled?: boolean }
 interface Rx { id: string; status: string; priority?: string; prescriberName?: string; verificationNotes?: string | null; lines: Line[]; patient?: { id: string; displayName: string; allergies?: string[]; chronicConditions?: string[] } | null }
 interface Dispensing { id: string; status: string; safetyChecks: SafetyCheck[] }
 
@@ -33,6 +33,7 @@ export default function RxDetail() {
   const [reason, setReason] = useState("");
   const [rej, setRej] = useState(false);
   const [rejReason, setRejReason] = useState("");
+  const [qtyDraft, setQtyDraft] = useState<Record<string, string>>({});
   const mayOverride = hasScreen(boot, "pharmacy.rx", "rx.override");
   // the licensed signer (rx.override screen) always validates; other roles need the rx.validate screen (managers)
   const act = rxActions(rx.data?.status, { canValidate: mayOverride || hasScreen(boot, "pharmacy.rx", "rx.validate"), canSign: mayOverride });
@@ -55,6 +56,12 @@ export default function RxDetail() {
     const d = await api.post<Dispensing>("pharmacy", "/dispensings", { prescriptionId: id, items });
     setDisp(d);
   });
+  // P1: confirm a quantity the prescriber did not state (PUT /prescriptions/:id/lines/:lineId/quantity, audited by the API). Online only, like every Rx decision.
+  const confirmQty = (l: Line) => {
+    const n = parseConfirmQuantity(qtyDraft[l.id] ?? "", l.qtyDispensed ?? 0);
+    if (n === null) { toast.show(t("pharmacy.rx.qtyInvalid"), "error"); return; }
+    void run(`qty-${l.id}`, async () => { await api.put("pharmacy", `/prescriptions/${id}/lines/${l.id}/quantity`, { quantity: n }); await rx.refetch(); }, t("pharmacy.rx.qtyConfirmedToast"));
+  };
   const reload = async () => { if (disp) setDisp(await api.get<Dispensing>("pharmacy", `/dispensings/${disp.id}`)); };
   const doOverride = () => ov && disp && run("ov", async () => { await api.post("pharmacy", `/dispensings/${disp.id}/override/${ov.id}`, { reason: reason.trim() }); setOv(null); setReason(""); await reload(); }, t("pharmacy.rx.overridden"));
   // Sign-off is the pharmacist's act. A counter sale is then completed with its payment at the till; the app can only complete what is already paid (e.g. prepaid Kiorex orders),
@@ -72,7 +79,7 @@ export default function RxDetail() {
   return (
     <Screen refresh={refresh} testID="rx-detail" footer={rx.data && act.footer ? (
       <Row gap={8}>
-        {!act.dispense ? null : !disp ? <Button title={t("pharmacy.rx.runChecks")} icon="shield" onPress={() => void createDraft()} loading={busy === "draft"} style={{ flex: 1 }} testID="rx-run-checks" /> :
+        {!act.dispense ? null : !disp ? <Button title={t("pharmacy.rx.runChecks")} icon="shield" onPress={() => void createDraft()} loading={busy === "draft"} disabled={anyQuantityUnconfirmed(rx.data?.lines)} style={{ flex: 1 }} testID="rx-run-checks" /> :
           <Button title={t("pharmacy.rx.signOff")} icon="check" disabled={!sum?.canSignOff || ["DISPENSED", "SIGNED_OFF", "COMPLETED"].includes(disp.status)} onPress={() => void signOff()} loading={busy === "sign"} style={{ flex: 1 }} testID="rx-signoff" />}
         {act.reject ? <Button variant="secondary" title={t("pharmacy.rx.reject")} onPress={() => setRej(true)} testID="rx-reject" /> : null}
       </Row>) : undefined}>
@@ -91,7 +98,19 @@ export default function RxDetail() {
               <Card key={l.id} style={{ gap: 4, padding: 12 }}>
                 <T weight="semibold">{l.drug ? drugName(l.drug, ar) : l.drugName ?? "-"}</T>
                 <T variant="small" muted>{[l.strength, l.directions].filter(Boolean).join(" · ")}</T>
-                {l.quantity ? <KV k={t("pharmacy.qty")} v={l.quantity} /> : null}
+                {l.quantity && !needsQuantityConfirm(l) ? <KV k={t("pharmacy.qty")} v={l.quantity} /> : null}
+                {l.quantitySource === "UNSPECIFIED" && l.quantityConfirmedAt ? <Badge tone="success" label={t("pharmacy.rx.qtyConfirmed")} testID={`qty-confirmed-${l.id}`} /> : null}
+                {needsQuantityConfirm(l) ? (
+                  <View style={{ gap: 6 }} testID={`qty-unstated-${l.id}`}>
+                    <Banner tone="warning" title={t("pharmacy.rx.qtyNotStated")} body={t("pharmacy.rx.qtyNotStatedBody")} />
+                    {mayOverride || hasScreen(boot, "pharmacy.rx", "rx.validate") ? (
+                      <Row gap={8} style={{ alignItems: "flex-end" }}>
+                        <View style={{ flex: 1 }}><Field label={t("pharmacy.rx.qtyConfirmLabel")} value={qtyDraft[l.id] ?? ""} onChangeText={(v) => setQtyDraft({ ...qtyDraft, [l.id]: v })} keyboardType="number-pad" testID={`qty-input-${l.id}`} /></View>
+                        <Button small title={t("pharmacy.rx.qtyConfirm")} loading={busy === `qty-${l.id}`} onPress={() => confirmQty(l)} testID={`qty-confirm-${l.id}`} />
+                      </Row>
+                    ) : <T variant="caption" muted>{t("pharmacy.rx.qtyNeedsPharmacist")}</T>}
+                  </View>
+                ) : null}
                 {!l.drug && !l.drugId ? <Badge tone="warning" label={t("pharmacy.rx.unmapped")} /> : null}
               </Card>
             ))}

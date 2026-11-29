@@ -6,13 +6,13 @@ import i18n from "@/i18n";
 import { ThemeProvider } from "@/theme";
 import { ToastProvider } from "@/components/ui";
 
-const mockGet = jest.fn(); const mockPost = jest.fn();
+const mockGet = jest.fn(); const mockPost = jest.fn(); const mockPut = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({ Stack: { Screen: () => null }, useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useLocalSearchParams: () => mockParams }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: false }, jest.fn()] }));
 jest.mock("@/api/client", () => ({
   request: (_p: string, _m: string, path: string, o?: { query?: unknown }) => mockGet(path, o?.query),
-  api: { get: (_p: string, path: string, o?: { query?: unknown }) => mockGet(path, o?.query), post: (_p: string, path: string, body: unknown) => mockPost(path, body), put: jest.fn(), del: jest.fn() },
+  api: { get: (_p: string, path: string, o?: { query?: unknown }) => mockGet(path, o?.query), post: (_p: string, path: string, body: unknown) => mockPost(path, body), put: (_p: string, path: string, body: unknown) => mockPut(path, body), del: jest.fn() },
 }));
 jest.mock("@/auth/SessionProvider", () => {
   const boot = { user: { role: "PHARMACIST", branchId: "b1" }, modules: [{ key: "pharmacy.rx", enabled: true, screens: ["rx.queue", "rx.detail", "rx.safety", "rx.override"] }] };
@@ -28,7 +28,7 @@ const wrap = (ui: ReactElement) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}><QueryClientProvider client={qc}><ThemeProvider><ToastProvider>{ui}</ToastProvider></ThemeProvider></QueryClientProvider></SafeAreaProvider>);
 };
-beforeEach(async () => { mockGet.mockReset(); mockPost.mockReset(); mockParams = {}; await act(async () => { await i18n.changeLanguage("en"); }); });
+beforeEach(async () => { mockGet.mockReset(); mockPost.mockReset(); mockPut.mockReset(); mockParams = {}; await act(async () => { await i18n.changeLanguage("en"); }); });
 
 describe("Pharmacy screens", () => {
   it("Rx queue lists urgent first with allergy flag", async () => {
@@ -59,6 +59,27 @@ describe("Pharmacy screens", () => {
     await fireEvent.changeText(screen.getByTestId("override-reason"), "Tolerated before, counselled");
     await fireEvent.press(screen.getByTestId("override-confirm"));
     await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/dispensings/d1/override/c1", { reason: "Tolerated before, counselled" }));
+  });
+
+  it("Rx detail: a quantity the prescriber did not state blocks the checks until the pharmacist confirms it (EN and AR)", async () => {
+    mockParams = { id: "rx2" };
+    let confirmed = false;
+    mockGet.mockImplementation(async () => ({ id: "rx2", status: "RECEIVED", priority: "NORMAL", prescriberName: "Dr A", patient: { id: "p", displayName: "Hassan", allergies: [] }, lines: [{ id: "l1", drugId: "dr1", drug: { id: "dr1", brandName: "Amoxirex" }, quantity: confirmed ? 21 : 1, quantitySource: "UNSPECIFIED", quantityConfirmedAt: confirmed ? "2026-11-30T10:00:00Z" : null, qtyDispensed: 0 }] }));
+    mockPut.mockImplementation(async () => { confirmed = true; return {}; });
+    await wrap(<RxDetail />);
+    await waitFor(() => expect(screen.getByTestId("qty-unstated-l1")).toBeTruthy());
+    expect(screen.getByText("Quantity not stated by the prescriber")).toBeTruthy();
+    expect(screen.getByTestId("rx-run-checks").props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByTestId("qty-input-l1"), "0");
+    await fireEvent.press(screen.getByTestId("qty-confirm-l1"));
+    expect(mockPut).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("qty-input-l1"), "٢١");
+    await fireEvent.press(screen.getByTestId("qty-confirm-l1"));
+    await waitFor(() => expect(mockPut).toHaveBeenCalledWith("/prescriptions/rx2/lines/l1/quantity", { quantity: 21 }));
+    await waitFor(() => expect(screen.getByTestId("qty-confirmed-l1")).toBeTruthy());
+    expect(screen.getByTestId("rx-run-checks").props.accessibilityState.disabled).toBeFalsy();
+    await act(async () => { await i18n.changeLanguage("ar"); });
+    expect(screen.getByText("الكمية مؤكدة من الصيدلي")).toBeTruthy();
   });
 
   it("Barcode lookup shows price, stock and FEFO lots", async () => {

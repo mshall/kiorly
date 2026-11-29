@@ -20,3 +20,22 @@ describe("Rx detail actions by status and role", () => {
     for (const s of ["DISPENSED", "REJECTED", "CANCELLED", "EXPIRED", undefined]) expect(rxActions(s, pharmacist).footer).toBe(false);
   });
 });
+
+import { anyQuantityUnconfirmed, needsQuantityConfirm, parseConfirmQuantity } from "@/modules/pharmacy/lib";
+
+describe("eRx: quantity the prescriber did not state", () => {
+  it("only an UNSPECIFIED line without a confirmation needs one", () => {
+    expect(needsQuantityConfirm({ quantity: 1, quantitySource: "UNSPECIFIED" })).toBe(true);
+    expect(needsQuantityConfirm({ quantity: 1, quantitySource: "UNSPECIFIED", quantityConfirmedAt: "2026-11-30T10:00:00Z" })).toBe(false);
+    for (const s of ["PRESCRIBER", "DERIVED", "LEGACY", null, undefined]) expect(needsQuantityConfirm({ quantity: 2, quantitySource: s })).toBe(false);
+    expect(anyQuantityUnconfirmed([{ quantitySource: "PRESCRIBER" }, { quantitySource: "UNSPECIFIED" }])).toBe(true);
+    expect(anyQuantityUnconfirmed(undefined)).toBe(false);
+  });
+  it("accepts whole numbers, Arabic digits, never below what was dispensed", () => {
+    expect(parseConfirmQuantity("21")).toBe(21);
+    expect(parseConfirmQuantity(" ٢١ ")).toBe(21);
+    expect(parseConfirmQuantity("5", 5)).toBe(5);
+    for (const bad of ["", "0", "-3", "2.5", "abc", "100001", "1e2"]) expect(parseConfirmQuantity(bad)).toBeNull();
+    expect(parseConfirmQuantity("3", 5)).toBeNull();
+  });
+});

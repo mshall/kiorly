@@ -106,3 +106,16 @@ export const errText = (e: unknown, t: (k: string) => string) => {
 export const drugName = (d: { brandName?: string; brandNameAr?: string | null; name?: string } | null | undefined, ar: boolean) => (ar ? d?.brandNameAr || d?.brandName : d?.brandName) ?? d?.name ?? "";
 
 export const countDrugsKey = (id: string) => `kw-ph-count-${id}`;
+
+/** eRx P1: a line whose quantity the prescriber did not state (placeholder 1 from the Clinic) must be confirmed by a pharmacist before the Rx can be validated or drafted (the API enforces it). */
+export interface QtyLine { quantity?: number; quantitySource?: string | null; quantityConfirmedAt?: string | null; qtyDispensed?: number }
+export const needsQuantityConfirm = (l: QtyLine): boolean => l.quantitySource === "UNSPECIFIED" && !l.quantityConfirmedAt;
+export const anyQuantityUnconfirmed = (lines: QtyLine[] | undefined): boolean => (lines ?? []).some(needsQuantityConfirm);
+const WESTERN: Record<string, string> = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9", "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9" };
+/** Whole number >= 1 and >= what was already dispensed; Arabic-Indic digits are accepted. null = not acceptable. */
+export function parseConfirmQuantity(text: string, alreadyDispensed = 0): number | null {
+  const s = text.trim().replace(/[٠-٩۰-۹]/g, (c) => WESTERN[c] ?? c);
+  if (!/^\d{1,6}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 100000 && n >= alreadyDispensed ? n : null;
+}
