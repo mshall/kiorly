@@ -82,6 +82,38 @@ describe("Pharmacy screens", () => {
     expect(screen.getByText("الكمية مؤكدة من الصيدلي")).toBeTruthy();
   });
 
+  it("Rx detail: an e-Rx the prescriber cancelled after dispensing shows the needs-review indicator, no actions, EN and AR", async () => {
+    mockParams = { id: "rx3" };
+    mockGet.mockImplementation(async () => ({ id: "rx3", status: "PARTIALLY_DISPENSED", erxState: "CANCELLED", erxReasonCode: "SAFETY", needsReview: true, reviewReason: "ERX_CANCELLED_AFTER_DISPENSE", priority: "NORMAL", prescriberName: "Dr A", patient: { id: "p", displayName: "Hassan", allergies: [] }, lines: [{ id: "l1", drugId: "dr1", drug: { id: "dr1", brandName: "Amoxirex" }, quantity: 10, qtyDispensed: 3 }] }));
+    await wrap(<RxDetail />);
+    await waitFor(() => expect(screen.getByTestId("rx-needs-review")).toBeTruthy());
+    expect(screen.getByText("The prescriber cancelled this prescription")).toBeTruthy();
+    expect(screen.getByText(/Cancelled after medicine was already dispensed/)).toBeTruthy();
+    expect(screen.getByText(/Safety concern/)).toBeTruthy();
+    expect(screen.queryByTestId("rx-run-checks")).toBeNull();
+    expect(screen.queryByTestId("rx-signoff")).toBeNull();
+    await act(async () => { await i18n.changeLanguage("ar"); });
+    expect(screen.getByText("ألغى الطبيب هذه الوصفة")).toBeTruthy();
+    expect(screen.getByText(/أُلغيت بعد صرف الدواء بالفعل/)).toBeTruthy();
+  });
+
+  it("Rx detail: a resolved review still says the prescriber withdrew it", async () => {
+    mockParams = { id: "rx4" };
+    mockGet.mockImplementation(async () => ({ id: "rx4", status: "SUPERSEDED", erxState: "SUPERSEDED", needsReview: false, reviewResolvedAt: "2026-11-30T10:00:00Z", priority: "NORMAL", prescriberName: "Dr A", patient: { id: "p", displayName: "Hassan", allergies: [] }, lines: [] }));
+    await wrap(<RxDetail />);
+    await waitFor(() => expect(screen.getByTestId("rx-needs-review")).toBeTruthy());
+    expect(screen.getByText("The prescriber replaced this prescription with a newer version")).toBeTruthy();
+    expect(screen.getByText(/Review done/)).toBeTruthy();
+  });
+
+  it("Rx detail: a normal Rx shows no needs-review indicator", async () => {
+    mockParams = { id: "rx5" };
+    mockGet.mockImplementation(async () => ({ id: "rx5", status: "VALIDATED", priority: "NORMAL", prescriberName: "Dr A", patient: { id: "p", displayName: "Mona", allergies: [] }, lines: [] }));
+    await wrap(<RxDetail />);
+    await waitFor(() => expect(screen.getByText("Mona")).toBeTruthy());
+    expect(screen.queryByTestId("rx-needs-review")).toBeNull();
+  });
+
   it("Barcode lookup shows price, stock and FEFO lots", async () => {
     mockParams = { code: "62200000010077" };
     mockGet.mockResolvedValue({ found: true, code: "62200000010077", drug: { id: "d", brandName: "Amoxirex 500mg", rxOnly: true }, price: "70.00", requiresPrescription: true, stock: { onHand: 14, available: 12, nearestExpiry: "2028-01-13T00:00:00.000Z" },

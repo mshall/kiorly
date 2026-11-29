@@ -71,7 +71,9 @@ export const validReason = (r: string) => r.trim().length >= 5;
  * VALIDATED (it then leaves the queue but must still be dispensable from this screen, or the flow dead-ends). Validate / reject need `rx.validate`;
  * the dispensing sign-off needs the licensed-signer screen (`rx.override`). Roles without either (cashier, assistant) get a read-only screen.
  */
-export function rxActions(status: string | undefined, role: { canValidate: boolean; canSign: boolean }) {
+export function rxActions(status: string | undefined, role: { canValidate: boolean; canSign: boolean }, erxState?: string | null) {
+  // eRx: a prescription the prescriber cancelled or replaced offers nothing (the API refuses it too: RX_CANCELLED / RX_SUPERSEDED)
+  if (erxState === "CANCELLED" || erxState === "SUPERSEDED") return { validate: false, reject: false, dispense: false, footer: false, needsValidation: false };
   const needsValidation = status === "RECEIVED" || status === "VALIDATING";
   const dispensable = status === "VALIDATED" || status === "PARTIALLY_DISPENSED";
   const validate = needsValidation && role.canValidate;
@@ -118,4 +120,19 @@ export function parseConfirmQuantity(text: string, alreadyDispensed = 0): number
   if (!/^\d{1,6}$/.test(s)) return null;
   const n = Number(s);
   return n >= 1 && n <= 100000 && n >= alreadyDispensed ? n : null;
+}
+
+/** eRx needs-review indicator (same data as the pharmacy web Needs review queue): what to show on the Rx detail screen. */
+const REVIEW_REASONS = ["ERX_CANCELLED_AFTER_DISPENSE", "ERX_SUPERSEDED_AFTER_DISPENSE", "ERX_CANCELLED_AFTER_TRANSFER", "ERX_SUPERSEDED_AFTER_TRANSFER", "ERX_OPEN_DISPENSING_BLOCKED"];
+const ISSUER_REASONS = ["ISSUED_IN_ERROR", "CLINICAL_CHANGE", "PATIENT_REQUEST", "SAFETY", "OTHER", "AMENDED"];
+export interface ReviewRx { erxState?: string | null; needsReview?: boolean; reviewReason?: string | null; erxReasonCode?: string | null; reviewResolvedAt?: string | null }
+export interface ReviewIndicator { show: boolean; withdrawn: "CANCELLED" | "SUPERSEDED" | null; open: boolean; resolved: boolean; reasonKey: string | null; issuerKey: string | null }
+export function reviewIndicator(rx: ReviewRx | null | undefined): ReviewIndicator {
+  const withdrawn = rx?.erxState === "CANCELLED" || rx?.erxState === "SUPERSEDED" ? rx.erxState : null;
+  const open = !!rx?.needsReview;
+  const resolved = !open && !!rx?.reviewResolvedAt;
+  const reasonKey = open ? `pharmacy.rx.review.reason.${REVIEW_REASONS.includes(rx?.reviewReason ?? "") ? rx!.reviewReason : "UNKNOWN"}` : null;
+  const code = rx?.erxReasonCode;
+  const issuerKey = withdrawn && code ? `pharmacy.rx.review.issuer.${ISSUER_REASONS.includes(code) ? code : "UNKNOWN"}` : null;
+  return { show: !!withdrawn || open, withdrawn, open, resolved, reasonKey, issuerKey };
 }

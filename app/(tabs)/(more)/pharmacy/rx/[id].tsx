@@ -9,14 +9,14 @@ import { useRead, usePullRefresh } from "@/hooks/useRead";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { usePh } from "@/modules/pharmacy/hooks";
-import { anyQuantityUnconfirmed, canOverride, drugName, errText, hasScreen, needsQuantityConfirm, parseConfirmQuantity, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
+import { anyQuantityUnconfirmed, canOverride, drugName, errText, hasScreen, needsQuantityConfirm, parseConfirmQuantity, reviewIndicator, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
 import { useTheme } from "@/theme";
 import { haptic } from "@/lib/haptics";
 import { uid } from "@/offline/queue";
 import { statusLabel } from "@/lib/status";
 
 interface Line { id: string; drugId?: string | null; drug?: { id: string; brandName: string; brandNameAr?: string } | null; drugName?: string; strength?: string; quantity?: number; qtyDispensed?: number; quantitySource?: string | null; quantityConfirmedAt?: string | null; directions?: string; controlled?: boolean }
-interface Rx { id: string; status: string; priority?: string; prescriberName?: string; verificationNotes?: string | null; lines: Line[]; patient?: { id: string; displayName: string; allergies?: string[]; chronicConditions?: string[] } | null }
+interface Rx { erxState?: string | null; erxReasonCode?: string | null; needsReview?: boolean; reviewReason?: string | null; reviewResolvedAt?: string | null; id: string; status: string; priority?: string; prescriberName?: string; verificationNotes?: string | null; lines: Line[]; patient?: { id: string; displayName: string; allergies?: string[]; chronicConditions?: string[] } | null }
 interface Dispensing { id: string; status: string; safetyChecks: SafetyCheck[] }
 
 export default function RxDetail() {
@@ -36,7 +36,7 @@ export default function RxDetail() {
   const [qtyDraft, setQtyDraft] = useState<Record<string, string>>({});
   const mayOverride = hasScreen(boot, "pharmacy.rx", "rx.override");
   // the licensed signer (rx.override screen) always validates; other roles need the rx.validate screen (managers)
-  const act = rxActions(rx.data?.status, { canValidate: mayOverride || hasScreen(boot, "pharmacy.rx", "rx.validate"), canSign: mayOverride });
+  const act = rxActions(rx.data?.status, { canValidate: mayOverride || hasScreen(boot, "pharmacy.rx", "rx.validate"), canSign: mayOverride }, rx.data?.erxState);
   const sum = disp ? summarizeChecks(disp.safetyChecks) : null;
 
   // OFFLINE: every call here is online-only (validate, dispense, override, sign-off are clinical sign-off paths and are never queued).
@@ -93,6 +93,15 @@ export default function RxDetail() {
               {r.patient?.allergies?.length ? <Banner tone="danger" title={t("pharmacy.rx.allergies")} body={r.patient.allergies.join(", ")} testID="rx-allergies" /> : <Row gap={6}><Icon name="check" size={14} color={colors.success} /><T variant="caption" muted>{t("pharmacy.rx.noAllergies")}</T></Row>}
               {r.verificationNotes ? <T variant="small">{r.verificationNotes}</T> : null}
             </Card>
+            {(() => {
+              const ind = reviewIndicator(r);
+              if (!ind.show) return null;
+              return (
+                <Banner tone={ind.open ? "warning" : "danger"} testID="rx-needs-review"
+                  title={ind.withdrawn === "SUPERSEDED" ? t("pharmacy.rx.review.superseded") : t("pharmacy.rx.review.cancelled")}
+                  body={[ind.issuerKey ? t("pharmacy.rx.review.issuerReason", { reason: t(ind.issuerKey) }) : null, ind.open && ind.reasonKey ? t(ind.reasonKey) : ind.resolved ? t("pharmacy.rx.review.resolved") : null, t("pharmacy.rx.review.noDispense")].filter(Boolean).join("\n")} />
+              );
+            })()}
             <SectionTitle title={t("pharmacy.rx.lineItems")} />
             {r.lines.map((l) => (
               <Card key={l.id} style={{ gap: 4, padding: 12 }}>

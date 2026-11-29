@@ -46,6 +46,31 @@ export const pharmacyStrings = {
     "qtyConfirm": "Confirm quantity",
     "qtyConfirmed": "Quantity confirmed by pharmacist",
     "qtyConfirmedToast": "Quantity confirmed.",
+    "review": {
+      "cancelled": "The prescriber cancelled this prescription",
+      "superseded": "The prescriber replaced this prescription with a newer version",
+      "needsReview": "Needs pharmacist review",
+      "resolved": "Review done",
+      "noDispense": "Nothing more can be dispensed from it. A pharmacist resolves the review on the pharmacy web screen.",
+      "issuerReason": "Reason from the prescriber: {{reason}}",
+      "reason": {
+        "ERX_CANCELLED_AFTER_DISPENSE": "Cancelled after medicine was already dispensed",
+        "ERX_SUPERSEDED_AFTER_DISPENSE": "Replaced after medicine was already dispensed",
+        "ERX_CANCELLED_AFTER_TRANSFER": "Cancelled after the prescription was transferred out",
+        "ERX_SUPERSEDED_AFTER_TRANSFER": "Replaced after the prescription was transferred out",
+        "ERX_OPEN_DISPENSING_BLOCKED": "Withdrawn while a dispensing was open: release its reservation",
+        "UNKNOWN": "Flagged for pharmacist review"
+      },
+      "issuer": {
+        "ISSUED_IN_ERROR": "Issued in error",
+        "CLINICAL_CHANGE": "Clinical change",
+        "PATIENT_REQUEST": "Patient request",
+        "SAFETY": "Safety concern",
+        "OTHER": "Other",
+        "AMENDED": "Amended by the prescriber",
+        "UNKNOWN": "Not stated"
+      }
+    },
     "qtyInvalid": "Enter a whole number of 1 or more (not below what was already dispensed).",
     "runChecks": "Run safety checks",
     "signOff": "Sign off and complete",
@@ -288,6 +313,31 @@ export const pharmacyStrings = {
     "qtyConfirm": "تأكيد الكمية",
     "qtyConfirmed": "الكمية مؤكدة من الصيدلي",
     "qtyConfirmedToast": "تم تأكيد الكمية.",
+    "review": {
+      "cancelled": "ألغى الطبيب هذه الوصفة",
+      "superseded": "استبدل الطبيب هذه الوصفة بنسخة أحدث",
+      "needsReview": "تحتاج مراجعة الصيدلي",
+      "resolved": "تمت المراجعة",
+      "noDispense": "لا يمكن صرف المزيد منها. يُنهي الصيدلي المراجعة من شاشة الصيدلية على الويب.",
+      "issuerReason": "سبب الطبيب: {{reason}}",
+      "reason": {
+        "ERX_CANCELLED_AFTER_DISPENSE": "أُلغيت بعد صرف الدواء بالفعل",
+        "ERX_SUPERSEDED_AFTER_DISPENSE": "استُبدلت بعد صرف الدواء بالفعل",
+        "ERX_CANCELLED_AFTER_TRANSFER": "أُلغيت بعد تحويل الوصفة إلى صيدلية أخرى",
+        "ERX_SUPERSEDED_AFTER_TRANSFER": "استُبدلت بعد تحويل الوصفة إلى صيدلية أخرى",
+        "ERX_OPEN_DISPENSING_BLOCKED": "سُحبت أثناء وجود صرف مفتوح: حرّر حجزه",
+        "UNKNOWN": "معلّمة لمراجعة الصيدلي"
+      },
+      "issuer": {
+        "ISSUED_IN_ERROR": "صدرت بالخطأ",
+        "CLINICAL_CHANGE": "تغيّر سريري",
+        "PATIENT_REQUEST": "بطلب المريض",
+        "SAFETY": "مخاوف تتعلق بالسلامة",
+        "OTHER": "سبب آخر",
+        "AMENDED": "عدّلها الطبيب",
+        "UNKNOWN": "غير مذكور"
+      }
+    },
     "qtyInvalid": "أدخل عددًا صحيحًا 1 أو أكثر (لا يقل عمّا صُرف سابقًا).",
     "runChecks": "تشغيل فحوص السلامة",
     "signOff": "اعتماد وإتمام الصرف",

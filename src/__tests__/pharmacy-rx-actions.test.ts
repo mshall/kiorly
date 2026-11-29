@@ -1,4 +1,4 @@
-import { rxActions } from "@/modules/pharmacy/lib";
+import { reviewIndicator, rxActions } from "@/modules/pharmacy/lib";
 
 const pharmacist = { canValidate: true, canSign: true }, manager = { canValidate: true, canSign: false }, cashier = { canValidate: false, canSign: false };
 
@@ -37,5 +37,19 @@ describe("eRx: quantity the prescriber did not state", () => {
     expect(parseConfirmQuantity("5", 5)).toBe(5);
     for (const bad of ["", "0", "-3", "2.5", "abc", "100001", "1e2"]) expect(parseConfirmQuantity(bad)).toBeNull();
     expect(parseConfirmQuantity("3", 5)).toBeNull();
+  });
+});
+
+describe("eRx needs-review indicator", () => {
+  it("a prescription the prescriber cancelled or replaced offers no action, whatever its status", () => {
+    for (const st of ["RECEIVED", "VALIDATED", "PARTIALLY_DISPENSED", "DISPENSED"]) for (const e of ["CANCELLED", "SUPERSEDED"]) expect(rxActions(st, pharmacist, e)).toMatchObject({ validate: false, reject: false, dispense: false, footer: false });
+    expect(rxActions("VALIDATED", pharmacist, null).dispense).toBe(true);
+  });
+  it("indicator: withdrawn state, open review with a reason key, resolved, and nothing for a normal Rx", () => {
+    expect(reviewIndicator(undefined).show).toBe(false);
+    expect(reviewIndicator({}).show).toBe(false);
+    expect(reviewIndicator({ erxState: "CANCELLED", needsReview: true, reviewReason: "ERX_CANCELLED_AFTER_DISPENSE", erxReasonCode: "SAFETY" })).toEqual({ show: true, withdrawn: "CANCELLED", open: true, resolved: false, reasonKey: "pharmacy.rx.review.reason.ERX_CANCELLED_AFTER_DISPENSE", issuerKey: "pharmacy.rx.review.issuer.SAFETY" });
+    expect(reviewIndicator({ erxState: "SUPERSEDED", needsReview: false, reviewResolvedAt: "2026-11-30T10:00:00Z", erxReasonCode: "AMENDED" })).toMatchObject({ show: true, withdrawn: "SUPERSEDED", open: false, resolved: true, reasonKey: null, issuerKey: "pharmacy.rx.review.issuer.AMENDED" });
+    expect(reviewIndicator({ erxState: "CANCELLED", needsReview: true, reviewReason: "SOMETHING_NEW", erxReasonCode: "???" })).toMatchObject({ reasonKey: "pharmacy.rx.review.reason.UNKNOWN", issuerKey: "pharmacy.rx.review.issuer.UNKNOWN" });
   });
 });
