@@ -18,6 +18,10 @@ export interface Bootstrap {
   modules: ModuleDef[];
   upgrade?: UpgradeBlock | null;
   permissions?: string[];
+  /** Resolved feature flags for this user's org (key -> on). Absent or a missing key means OFF (the Dental module is invisible unless `dental.staff_app` is true). */
+  flags?: Record<string, boolean>;
+  /** Resolved entitlements for the org (e.g. `dental.access`). Absent means none. */
+  entitlements?: string[];
   device: { id: string; status: string } | null;
 }
 

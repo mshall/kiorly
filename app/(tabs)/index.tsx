@@ -79,7 +79,7 @@ export default function Home() {
 
       {products.map((p, idx) => {
         const s = sessions[p]!; const b = s.bootstrap; const entitled = isEntitled(p); const accent = accentFor(p, scheme);
-        const tiles = tilesFor(p, b?.modules);
+        const tiles = tilesFor(p, b?.modules, b);
         const Summary = SUMMARY[p];
         return (
           <FadeIn key={p} delay={80 * (idx + 1)}>

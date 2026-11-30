@@ -1,5 +1,7 @@
 import type { Product } from "@/api/products";
 import type { IconName } from "@/components/Icon";
+import type { Bootstrap, ModuleDef } from "@/api/types";
+import { dentalTilesFor } from "@/modules/dental/logic";
 
 /** Module tiles. `key` is the `modules[].key` returned by `/mobile/bootstrap`; the route files live under app/<product>/. Titles: i18n `tiles.<key>.title|desc`. */
 export interface Tile { key: string; product: Product; route: string; icon: IconName; /** shown as a quick action on Home */ quick?: boolean }
@@ -41,10 +43,11 @@ export const TILES: Tile[] = [
 export const tileByKey = (k: string) => TILES.find((t) => t.key === k);
 
 /** Tiles the signed-in user may open: enabled modules from the product bootstrap (entitlement off => none). */
-export function tilesFor(product: Product, modules: { key: string; enabled: boolean }[] | undefined): Tile[] {
-  if (!modules) return [];
+export function tilesFor(product: Product, modules: Pick<ModuleDef, "key" | "enabled">[] | undefined, bootstrap?: Pick<Bootstrap, "user" | "flags" | "entitlements"> | null): Tile[] {
+  const dental = product === "clinic" ? dentalTilesFor(bootstrap) : [];
+  if (!modules) return dental;
   const on = new Set(modules.filter((m) => m.enabled).map((m) => m.key));
-  return TILES.filter((t) => t.product === product && on.has(t.key));
+  return [...TILES.filter((t) => t.product === product && on.has(t.key)), ...dental];
 }
 
 /** Deep-link target for a push / inbox item (`data` from the product). Used by the inbox and by notification taps. */

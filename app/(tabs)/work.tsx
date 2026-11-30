@@ -56,12 +56,12 @@ export default function Work() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { sessions, products, isEntitled } = useSessions();
-  const anyTiles = products.some((p) => tilesFor(p, sessions[p]?.bootstrap?.modules).length);
+  const anyTiles = products.some((p) => tilesFor(p, sessions[p]?.bootstrap?.modules, sessions[p]?.bootstrap).length);
   return (
     <Screen style={{ paddingTop: insets.top + 8 }} title={t("work.title")} testID="work">
       {!anyTiles && !products.some((p) => !isEntitled(p)) ? <EmptyState icon="list" title={t("work.empty")} hint={t("work.emptyHint")} /> : null}
       {products.map((p, i) => {
-        const accent = accentFor(p, scheme); const b = sessions[p]?.bootstrap; const tiles = tilesFor(p, b?.modules); const entitled = isEntitled(p);
+        const accent = accentFor(p, scheme); const b = sessions[p]?.bootstrap; const tiles = tilesFor(p, b?.modules, b); const entitled = isEntitled(p);
         return (
           <FadeIn key={p} delay={60 * i}>
             <View style={{ gap: 10, marginTop: 14 }} testID={`work-${p}`}>
