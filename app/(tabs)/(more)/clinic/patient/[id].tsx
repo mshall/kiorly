@@ -57,6 +57,7 @@ export default function PatientDetail() {
           </Row>
           <Row gap={8}>
             {canSignClinical(boot) ? <Button small variant="secondary" icon="flask" title={t("clinic.labOrders.open")} onPress={() => router.push(`/clinic/lab-orders?patientId=${id}` as never)} style={{ flex: 1 }} testID="patient-lab-orders" /> : null}
+            {canSignClinical(boot) ? <Button small variant="secondary" icon="image" title={t("clinic.radiology.open")} onPress={() => router.push(`/clinic/radiology-referrals?patientId=${id}` as never)} style={{ flex: 1 }} testID="patient-radiology" /> : null}
             {hasModule(boot, "clinic.vitals") ? <Button small variant="secondary" icon="activity" title={t("clinic.vitals.title")} onPress={() => router.push(`/clinic/vitals?patientId=${id}` as never)} style={{ flex: 1 }} testID="patient-vitals" /> : null}
           </Row>
         </Card>

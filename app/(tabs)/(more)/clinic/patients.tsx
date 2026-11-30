@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Row, Screen } from "@/components/ui";
+import { Button, Row, Screen } from "@/components/ui";
 import { ListRow, QueryView } from "@/components/kit";
 import { ScanField } from "@/components/scanner";
 import { useRead, usePullRefresh } from "@/hooks/useRead";
@@ -31,6 +31,7 @@ export default function Patients() {
             style={{ minHeight: 48, borderRadius: radius, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, fontSize: 16, fontFamily: fontFamily(i18n.language, "regular"), textAlign: ar ? "right" : "left" }} />
         </View>
       </Row>
+      <Button small variant="secondary" icon="users" title={t("clinic.registrations.open")} onPress={() => router.push("/clinic/registrations" as never)} testID="patients-registrations" />
       <ScanField placeholder={t("clinic.patients.scanMrn")} onCode={(c) => { setQ(c); return true; }} />
       <View style={{ gap: 10, marginTop: 12 }}>
         {res.isError && !res.data ? <ClinicError error={res.error} onRetry={() => void res.refetch()} /> : (

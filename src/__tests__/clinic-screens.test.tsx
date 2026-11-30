@@ -14,6 +14,7 @@ jest.mock("@/api/client", () => {
 });
 const mockBoot: { current: Bootstrap } = { current: undefined as unknown as Bootstrap };
 jest.mock("@/auth/SessionProvider", () => ({ useSessions: () => ({ sessions: { clinic: { email: "doc@x.test", bootstrap: mockBoot.current } }, products: ["clinic"], isEntitled: () => true }) }));
+jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default: { addEventListener: jest.fn(() => jest.fn()) } }));
 const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }), useLocalSearchParams: () => mockParams, Stack: { Screen: () => null } }));
