@@ -8,7 +8,7 @@ import { formatDay, formatMoney, formatTime } from "@/lib/format";
 import { useTheme } from "@/theme";
 import { Avatar } from "@/modules/clinic/Avatar";
 import { ClinicError, Title, useClinicBoot, useLang } from "@/modules/clinic/shared";
-import { hasModule, patientName } from "@/modules/clinic/helpers";
+import { canSignClinical, hasModule, patientName } from "@/modules/clinic/helpers";
 import { statusLabel } from "@/lib/status";
 
 interface Summary {
@@ -56,6 +56,7 @@ export default function PatientDetail() {
             </View>
           </Row>
           <Row gap={8}>
+            {canSignClinical(boot) ? <Button small variant="secondary" icon="flask" title={t("clinic.labOrders.open")} onPress={() => router.push(`/clinic/lab-orders?patientId=${id}` as never)} style={{ flex: 1 }} testID="patient-lab-orders" /> : null}
             {hasModule(boot, "clinic.vitals") ? <Button small variant="secondary" icon="activity" title={t("clinic.vitals.title")} onPress={() => router.push(`/clinic/vitals?patientId=${id}` as never)} style={{ flex: 1 }} testID="patient-vitals" /> : null}
           </Row>
         </Card>
