@@ -74,3 +74,19 @@ done   # development* print both plugins, every other profile prints []
 ```
 
 Limit worth knowing: the `expo-dev-client` npm package stays in `package.json` (development builds need it) and Expo autolinking still compiles its native modules, whose release variants are no-ops; what is gone from the other profiles is the config-plugin native wiring. Local release builds (`npm run build:android:test`, APP_ENV `preview`) follow the same rule, so Metro with `--dev-client` needs a development build, not that APK.
+
+
+---
+
+## Status and documentation (1 Dec 2026)
+
+Kiorly staff app (Expo, `com.kiorly.app`): Clinic, Nurse, Pharmacy, Lab, Dental.
+
+| Area | Status |
+|---|---|
+| Screens for radiology referrals, eRx cancel and supersede, registration inbox, lab orders | **BUILT**; screen tests pass; real-device and store checks **UNVERIFIED** |
+| Sync with the backend | `_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md` |
+
+Run and test: see the sections above.
+
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/architecture/SYSTEM_DIAGRAMS.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
