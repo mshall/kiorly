@@ -21,6 +21,17 @@ Later runs only need Metro: `npx expo start --dev-client --port 8091`, then open
 
 **Layout direction.** First launch is Arabic; `I18nManager.forceRTL` only applies after a JS reload, so `bootstrapI18n()` returns `needsRestart` and `handleRestart()` (src/i18n/restart.ts) calls `reloadAppAsync` once (guarded against loops for 60 s). In Expo Go it cannot reload and shows a one-time "close and reopen" banner instead. Verified on a real dev build: see `_docs/mobile/DEVICE_TEST_REPORT_2026-11-20.md`.
 
+## Clinic: radiology, eRx lifecycle and registrations (sync of 30 Nov 2026)
+Matrix of every feature by app: [`_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md`](../_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md).
+
+| Screen | Route | Clinic API | Logic and tests |
+|---|---|---|---|
+| Radiology referrals (patient page > Radiology referrals) | `clinic/radiology-referrals?patientId=` | `/clinical/radiology-referrals` (create draft, edit, issue, amend, cancel) | `src/modules/clinic/radiologyReferrals.ts`, `clinic-radiology-erx-registrations.test.ts` |
+| eRx lifecycle (Prescriptions > Signed > a prescription) | `clinic/prescriptions` | `/encounters/:id/prescription/state`, `/cancel` | `src/modules/clinic/erx.ts` |
+| Registration requests (Patients > Registration requests) | `clinic/registrations` | `/registration/submissions` (match, accept link or create, reject) | `src/modules/clinic/registrations.ts` |
+
+All three follow the lab-orders rules: a clinical write is **never queued** (offline shows "nothing was sent"), server refusals are classified (`PRACTITIONER_NOT_VERIFIED`, `RADIOLOGY_REFERRAL_NO_CONSENT`, duplicates with an explicit "issue anyway", `SUBMISSION_NOT_PENDING`), strings are EN/AR with Western digits (`clinic.radiology.*`, `clinic.erx.*`, `clinic.registrations.*`). Registration review never merges charts and never shows more than masked identifiers for existing patients.
+
 ## Push notifications
 
 What is real and testable today (no credentials needed): permission flow, token registration (mock token when Expo cannot issue one), token upload to `PUT /mobile/devices/:id/push-token`, one router for every notification (`src/lib/notifications.ts`: critical lab alert, SOS, `order.received`, upgrade request, plus the existing Rx / lab / clinic ids), tap while running / backgrounded / cold start, foreground banner + haptic + inbox refresh, app-icon badge = unread inbox + open alerts.
