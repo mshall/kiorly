@@ -88,6 +88,6 @@ describe("radiology worklists", () => {
     expect(await screen.findByTestId("exam-ACC-1")).toBeTruthy(); expect(JSON.stringify(mockRequest.mock.calls[0])).toContain("/worklists/technician"); a.unmount();
     mockRequest.mockClear(); mockRequest.mockResolvedValue([{ report_id: "r1", accession: "ACC-2", modality: "MR", state: "DRAFT" }]);
     await wrap(<Reporting />); expect(await screen.findByTestId("exam-ACC-2")).toBeTruthy(); expect(JSON.stringify(mockRequest.mock.calls[0])).toContain("/worklists/radiologist");
-    expect(screen.queryAllByRole("button").length).toBe(0); // read only: no sign or release control
+    expect(screen.queryByText("Sign")).toBeNull(); // the list only opens reports; signing happens on the report screen
   });
 });

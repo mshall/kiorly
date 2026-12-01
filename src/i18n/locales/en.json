@@ -438,6 +438,10 @@
       "reporting": {
         "title": "Reporting worklist",
         "desc": "Reports to write or review"
+      },
+      "critical": {
+        "title": "Critical results",
+        "desc": "Findings waiting for acknowledgement"
       }
     }
   },
@@ -629,6 +633,9 @@
         },
         "reporting": {
           "default": "Keep track of reports waiting to be written or reviewed."
+        },
+        "critical": {
+          "default": "Never miss a critical finding: acknowledge it here."
         }
       },
       "dental": {
@@ -696,8 +703,8 @@
     "nextDay": "Next day",
     "scheduleEmpty": "No bookings on this day.",
     "worklistEmpty": "Nothing waiting.",
-    "technicianNote": "Acquisition is recorded in the technician workspace on the web.",
-    "reportingNote": "Reports are written, signed and released on the web workspace. This list is read only.",
+    "technicianNote": "Start, finish and quality-check examinations.",
+    "reportingNote": "Write, send for review, sign and release reports.",
     "state": {
       "PENDING_PAYMENT": "Awaiting payment",
       "CONFIRMED": "Confirmed",
@@ -712,7 +719,75 @@
       "IMAGES_RECEIVED": "Images received",
       "DRAFT": "Draft report",
       "IN_REVIEW": "In review",
-      "OTHER": "Other"
-    }
+      "OTHER": "Other",
+      "REQUESTED": "Requested",
+      "SIGNED": "Signed",
+      "RELEASED": "Released",
+      "QC_PASSED": "Quality passed",
+      "QC_FAILED": "Quality failed",
+      "INCOMPLETE": "Incomplete",
+      "TRANSFER_FAILED": "Transfer failed",
+      "REPEAT_REQUIRED": "Repeat required",
+      "RESCHEDULED": "Rescheduled",
+      "AWAITING_SCREENING": "Awaiting screening",
+      "SUPERSEDED": "Superseded"
+    },
+    "actions": {
+      "start": "Start exam",
+      "complete": "Acquisition complete",
+      "incomplete": "Mark incomplete",
+      "qcPass": "Quality passed",
+      "qcFail": "Quality failed",
+      "confirm": "Confirm",
+      "checkIn": "Check in",
+      "noShow": "No-show",
+      "cancel": "Cancel booking"
+    },
+    "confirmAsk": "Are you sure?",
+    "confirmYes": "Yes, do it",
+    "done": "Done.",
+    "report": {
+      "title": "Report",
+      "technique": "Technique",
+      "findings": "Findings",
+      "impression": "Impression",
+      "language": "Report language",
+      "save": "Save draft",
+      "review": "Send for peer review",
+      "sign": "Sign",
+      "release": "Release",
+      "saved": "Draft saved.",
+      "readOnly": "This version can no longer be edited.",
+      "version": "Version",
+      "lockedNote": "Signing and release are final for this version. Later changes are made as an addendum or amendment on the web."
+    },
+    "critical": {
+      "empty": "No critical results.",
+      "acknowledge": "Acknowledge",
+      "acknowledged": "Acknowledged",
+      "waiting": "Waiting",
+      "phone": "Phone the clinician now",
+      "level": "Escalation level",
+      "note": "Acknowledge only when you have personally received the finding."
+    },
+    "err": {
+      "generic": "That did not work. Check the details and try again.",
+      "FORBIDDEN": "Your role does not allow this.",
+      "NOT_ASSIGNED_RADIOLOGIST": "Only the assigned radiologist can do this.",
+      "SIGNED_IMMUTABLE": "A signed report cannot be edited.",
+      "PEER_REVIEW_REQUIRED": "Another radiologist must approve this report first.",
+      "SELF_REVIEW_FORBIDDEN": "You cannot review your own report.",
+      "INVALID_TRANSITION": "That step is not possible now.",
+      "CANNOT_START": "The exam cannot start yet: check identity, screening, referral and machine.",
+      "CANNOT_RELEASE": "The report cannot be released yet.",
+      "EMPTY_REPORT": "Findings and impression are required.",
+      "CREDENTIAL_NOT_VERIFIED": "Your professional credential is not verified.",
+      "LICENCE_EXPIRED": "Your licence has expired.",
+      "NOT_AUTHORISED_TO_ACKNOWLEDGE": "Only the responsible clinician can acknowledge.",
+      "SLOT_UNAVAILABLE": "That time is not available.",
+      "STAFF_NOT_QUALIFIED": "You are not qualified for this machine.",
+      "VERSION_CONFLICT": "Someone else changed this. Refresh and try again."
+    },
+    "offline": "You are offline. Actions are not sent until you are back online."
   }
 }
