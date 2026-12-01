@@ -22,7 +22,7 @@ Later runs only need Metro: `npx expo start --dev-client --port 8091`, then open
 **Layout direction.** First launch is Arabic; `I18nManager.forceRTL` only applies after a JS reload, so `bootstrapI18n()` returns `needsRestart` and `handleRestart()` (src/i18n/restart.ts) calls `reloadAppAsync` once (guarded against loops for 60 s). In Expo Go it cannot reload and shows a one-time "close and reopen" banner instead. Verified on a real dev build: see `_docs/mobile/DEVICE_TEST_REPORT_2026-11-20.md`.
 
 ## Clinic: radiology, eRx lifecycle and registrations (sync of 30 Nov 2026)
-Matrix of every feature by app: [`_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md`](../_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md).
+Matrix of every feature by app: [`_docs/mobile/MOBILE_STATUS_AND_TESTING.md`](../_docs/mobile/MOBILE_STATUS_AND_TESTING.md).
 
 | Screen | Route | Clinic API | Logic and tests |
 |---|---|---|---|
@@ -86,8 +86,8 @@ Kiorly staff app (Expo, `com.kiorly.app`): Clinic, Nurse, Pharmacy, Lab, Dental.
 |---|---|
 | Screens for radiology referrals, eRx cancel and supersede, registration inbox, lab orders | **BUILT**; screen tests pass; real-device and store checks **UNVERIFIED** |
 | Radiology product (schedule, worklists, report editor, critical results) and Dental product (schedule by chair, odontogram, plans, perio, sterilization, lab work orders) | **BUILT**; jest 599 pass; run on the iOS Simulator against the real local APIs on 1 Dec 2026 (SIM-LIVE, Arabic only); sign-in defect found and fixed; Android, real device and production sign-in (Passport client) **UNVERIFIED** |
-| Sync with the backend | `_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md`, `_docs/mobile/APP_SYNC_MATRIX_2026-12-01.md` |
+| Sync with the backend | `_docs/mobile/MOBILE_STATUS_AND_TESTING.md`, `_docs/mobile/MOBILE_STATUS_AND_TESTING.md` |
 
 Run and test: see the sections above.
 
-Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/architecture/SYSTEM_DIAGRAMS.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.

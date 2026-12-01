@@ -168,7 +168,7 @@ Sign-in is **per product**: the app keeps one session per product, so one person
 * Providers are mocked: push is `MOBILE_PUSH_MODE=mock` (stored as inbox rows); real push/Expo tokens are refused until the provider go-live pass. Lab login is dev-login (no password); clinic and pharmacy use product login (e-mail + password), not Passport (Passport public-client flow is backlog).
 * Native paths (biometrics, camera, push tokens, expo-location) are unit-tested with mocks and degrade on web; no simulator or device run is documented. Offline queue is stored unencrypted in AsyncStorage (backlog in `Docs/SECURITY.md`).
 * `.env.example` (3010 / 3100 / 3200) and `.env.local` (git-ignored, same values on 21 Nov 2026; it used to point at 3011 / 3190 / 3250) are two different things: `.env.local` wins, so edit it, not `.env.example`, to point the app at another stack.
-* `README.md` now exists (a pointer to this document).
+* `LAB_MANUALS.md` now exists (a pointer to this document).
 * Pharmacy and Lab web dev ports now default to 5192 / 5193 (5190 / 5191 clash with the Clinic *main* checkout); this app's 8082 and the patient app's 8081 do not clash.
 * Matrix note: for `demo-lab` a `signatory` also has no `reagents`, and the Lab demo seed keeps one critical alert (`DEMO-OPEN-ALERT-001`, demo-lab) OPEN with a far deadline; the other lab critical alerts are ESCALATED (or ACKNOWLEDGED by tests).
 * `admin@kiorly.com` still uses the legacy password `demo`; every other demo clinic login uses `Demo@12345`.

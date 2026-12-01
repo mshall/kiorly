@@ -1,6 +1,6 @@
 # Universal Links and App Links (staff app)
 
-The host the app claims is **build configuration**, never a literal in code (ADR-059, `_docs/environments/ENVIRONMENT_CONFIGURATION_STANDARD.md` rule 1). It is the Kiorly Home host of the environment: registry service `kiorly.app` (`_docs/registry/service-url-registry.yaml`, `app_links.staff_app_host_service`).
+The host the app claims is **build configuration**, never a literal in code (ADR-059, `_docs/environments/ENVIRONMENTS.md` rule 1). It is the Kiorly Home host of the environment: registry service `kiorly.app` (`_docs/registry/service-url-registry.yaml`, `app_links.staff_app_host_service`).
 
 ## Build variable
 
