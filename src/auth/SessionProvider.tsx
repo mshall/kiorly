@@ -83,6 +83,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const ensureDevice = useCallback(async (p: Product, s: Session, b: Bootstrap): Promise<Session> => {
     if (!b.entitlement.enabled) return { ...s, deviceRecordId: undefined, deviceToken: undefined };
+    // Radiology and Dental have no device registry (their sessions are tenant tokens, not device-bound): there is no /mobile/devices route to call, and calling it made every sign-in fail (found on the iOS simulator, 1 Dec 2026).
+    if (p === "radiology" || p === "dental") return { ...s, deviceRecordId: undefined, deviceToken: undefined };
     if (s.deviceRecordId && s.deviceToken && b.device?.status === "ACTIVE") return s;
     const r = await api.post<{ id: string; deviceToken: string }>(p, "/mobile/devices", { deviceId: s.deviceId, platform: platform(), name: deviceName(), appVersion: APP_VERSION });
     return { ...s, deviceRecordId: r.id, deviceToken: r.deviceToken };

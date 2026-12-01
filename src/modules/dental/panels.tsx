@@ -32,14 +32,14 @@ export function ChartPanel({ ref, reload }: PanelCtx) {
       <Row style={{ flexWrap: "wrap" }}><Badge tone={exam.status === "SIGNED" ? "success" : "warning"} label={exam.status === "SIGNED" ? t("dental.w.chart.signed") : t("dental.w.chart.draft")} /><Badge tone="muted" label={t("dental.w.chart.version", { n: exam.version })} /></Row>
       <Segmented<Numbering> testID="numbering" accessibilityLabel={t("dental.w.chart.numbering")} value={num} onChange={setNum} options={NUMBERINGS.map((n) => ({ value: n, label: t(`dental.odontogram.${n}`) }))} />
       {rowsFor(exam.dentition).map((r) => (["upper", "lower"] as const).map((arch) => (
-        <ScrollView key={`${r.id}-${arch}`} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }} testID={`row-${r.id}-${arch}`}>
+        <View key={`${r.id}-${arch}`} style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, paddingVertical: 4 }} testID={`row-${r.id}-${arch}`}>
           {r[arch].map((fdi) => { const fs = toothFindings(exam, fdi); const on = sel === fdi; const missing = fs.some((f) => f.condition === "MISSING");
             return <Pressable key={fdi} testID={`tooth-${fdi}`} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${t("dental.odontogram.tooth", { code: formatTooth(fdi, num), name: toothName(t, fdi) })}${fs.length ? `: ${fs.map((f) => (conditionKnown(f.condition) ? t(`dental.condition.${f.condition}`) : t("dental.odontogram.otherFinding"))).join(", ")}` : ""}`}
-              onPress={() => { setSel(fdi); setSurf([]); setErr(null); }} style={{ width: 46, minHeight: 56, borderRadius: radius, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.border, alignItems: "center", justifyContent: "center", opacity: missing ? 0.45 : 1, backgroundColor: colors.raised }}>
+              onPress={() => { setSel(fdi); setSurf([]); setErr(null); }} style={{ width: 40, minHeight: 56, borderRadius: radius, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.border, alignItems: "center", justifyContent: "center", opacity: missing ? 0.45 : 1, backgroundColor: colors.raised }}>
               <T variant="small" weight="semibold" forceLatin>{formatTooth(fdi, num)}</T>
               <T variant="caption" muted forceLatin>{missing ? "✕" : fs.length ? fs.map((f) => f.condition.slice(0, 2)).join("·") : "·"}</T>
             </Pressable>; })}
-        </ScrollView>)))}
+        </View>)))}
       {exam.status === "SIGNED" ? <Banner tone="warning" body={t("dental.w.chart.readOnly")} /> : null}
       {editable ? <Button title={t("dental.w.chart.sign")} variant="secondary" testID="chart-sign" onPress={() => setSigning(true)} /> : null}
       <Confirm visible={signing} title={t("dental.w.chart.signTitle")} body={t("dental.w.chart.signBody")} confirm={t("dental.w.chart.sign")} busy={w.busy} testID="sign-sheet" onClose={() => setSigning(false)} onConfirm={async () => { if (await w.run(() => post(`/exams/${exam.id}/sign`, { expectedRev: exam.rev }), t("dental.w.chart.signed"))) { setSigning(false); reload(); void q.refetch(); } }} />
