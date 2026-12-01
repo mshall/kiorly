@@ -1,7 +1,6 @@
 import type { Product } from "@/api/products";
 import type { IconName } from "@/components/Icon";
 import type { Bootstrap, ModuleDef } from "@/api/types";
-import { dentalTilesFor } from "@/modules/dental/logic";
 import { RADIOLOGY_TILES } from "@/modules/radiology/logic";
 import { DENTAL_PRODUCT_TILES } from "@/modules/dental/product";
 
@@ -48,10 +47,10 @@ export const tileByKey = (k: string) => TILES.find((t) => t.key === k);
 
 /** Tiles the signed-in user may open: enabled modules from the product bootstrap (entitlement off => none). */
 export function tilesFor(product: Product, modules: Pick<ModuleDef, "key" | "enabled">[] | undefined, bootstrap?: Pick<Bootstrap, "user" | "flags" | "entitlements"> | null): Tile[] {
-  const dental = product === "clinic" ? dentalTilesFor(bootstrap) : [];
-  if (!modules) return dental;
+  void bootstrap;
+  if (!modules) return [];
   const on = new Set(modules.filter((m) => m.enabled).map((m) => m.key));
-  return [...TILES.filter((t) => t.product === product && on.has(t.key)), ...dental];
+  return TILES.filter((t) => t.product === product && on.has(t.key));
 }
 
 /** Deep-link target for a push / inbox item (`data` from the product). Used by the inbox and by notification taps. */

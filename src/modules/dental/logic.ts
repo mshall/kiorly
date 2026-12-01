@@ -1,41 +1,8 @@
 /**
- * Kiorly Dental module (ADR-095): visibility gate, tooth numbering and the sterilization-pack status mapping.
+ * Kiorly Dental module (ADR-095): tooth numbering and condition display helpers. Module visibility comes from the Dental API bootstrap (modules).
  * The app talks to product APIs only; nothing here is imported from the dental engine (`kiorly-radiology/packages/dental-domain`),
  * the numbering tables below are a display-side copy covered by tests (FDI 36 = Universal 19 = Palmer LL6).
  */
-import type { Bootstrap } from "@/api/types";
-import type { Tile } from "@/modules/registry";
-
-export const DENTAL_FLAG = "dental.staff_app";
-export const DENTAL_CHARTING_FLAG = "dental.enabled";
-export const DENTAL_ENTITLEMENT = "dental.access";
-export const DENTAL_ROLES = ["DENTIST", "DENTAL_ASSISTANT"] as const;
-
-type Gate = Partial<Pick<Bootstrap, "flags" | "entitlements">> & { user?: Pick<Bootstrap["user"], "role" | "roles"> };
-
-/**
- * The Dental module is visible only when ALL hold: the resolved flag `dental.staff_app` is true (absent = OFF), the org has the `dental.access` entitlement,
- * and the user is a dentist or dental assistant. The sterilization check is a safety control (ADR-025): once the module is visible it is always offered.
- */
-export function dentalVisible(b: Gate | null | undefined): boolean {
-  if (!b || b.flags?.[DENTAL_FLAG] !== true) return false;
-  if (!b.entitlements?.includes(DENTAL_ENTITLEMENT)) return false;
-  const roles = new Set([b.user?.role, ...(b.user?.roles ?? [])].filter(Boolean) as string[]);
-  return DENTAL_ROLES.some((r) => roles.has(r));
-}
-/** Chairs and the odontogram are clinical read screens: they additionally need the dental charting flag. Sterilization never does. */
-export const dentalChartingVisible = (b: Gate | null | undefined) => dentalVisible(b) && b?.flags?.[DENTAL_CHARTING_FLAG] === true;
-
-export const DENTAL_TILES: Tile[] = [
-  { key: "dental.chairs", product: "clinic", route: "/dental/chairs", icon: "calendar", quick: true },
-  { key: "dental.odontogram", product: "clinic", route: "/dental/odontogram", icon: "stethoscope" },
-  { key: "dental.sterilization", product: "clinic", route: "/dental/sterilization", icon: "shield", quick: true },
-];
-export function dentalTilesFor(b: Gate | null | undefined): Tile[] {
-  if (!dentalVisible(b)) return [];
-  const charting = dentalChartingVisible(b);
-  return DENTAL_TILES.filter((t) => t.key === "dental.sterilization" || charting);
-}
 
 // ---- Tooth numbering (FDI canonical; Universal and Palmer are display formats) ----
 export type Numbering = "FDI" | "UNIVERSAL" | "PALMER";

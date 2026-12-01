@@ -641,6 +641,18 @@
       "dental": {
         "workorders": {
           "default": "Follow crowns and dentures at the lab and catch late ones."
+        },
+        "schedule": {
+          "default": "Run the day: confirm, check in and seat patients by chair."
+        },
+        "patients": {
+          "default": "Search a patient and chart teeth, plans and notes on your phone."
+        },
+        "recalls": {
+          "default": "See who is due back and send a reminder."
+        },
+        "sterilization": {
+          "default": "Record cycles and check an instrument pack is safe before use."
         }
       }
     },

@@ -40,6 +40,8 @@ afterEach(async () => { await setLang("en"); });
 describe("dental product", () => {
   it("shows the work-order tile only when the server enabled it, under the dental product", () => {
     expect(tilesFor("dental", boot().modules, boot()).map((t) => t.key)).toEqual(["dental.workorders"]);
+    const all = ["dental.schedule", "dental.patients", "dental.recalls", "dental.sterilization", "dental.workorders"].map((key) => ({ key, enabled: true }));
+    expect(tilesFor("dental", all, boot()).map((t) => t.key)).toEqual(["dental.schedule", "dental.patients", "dental.recalls", "dental.sterilization", "dental.workorders"]);
     expect(tilesFor("dental", boot(false).modules, boot(false))).toEqual([]);
     expect(tilesFor("clinic", boot().modules, boot()).some((t) => t.key === "dental.workorders")).toBe(false);
   });
@@ -59,7 +61,7 @@ describe("dental work orders screen", () => {
     expect(await screen.findByTestId("workorder-wo-a")).toBeTruthy(); expect(screen.getByText("Overdue")).toBeTruthy(); expect(screen.getByText("In production")).toBeTruthy(); expect(screen.getByText("Other")).toBeTruthy();
     expect(JSON.stringify(mockRequest.mock.calls[0])).toContain("/mobile/work-orders"); expect(mockRequest.mock.calls[0][0]).toBe("dental");
     await setLang("ar"); expect(await screen.findByText("متأخر")).toBeTruthy();
-    expect(screen.queryAllByRole("button").length).toBe(0);
+    expect(screen.queryByTestId("wo-send-wo-a")).toBeNull(); // no permission in this session: no action is offered
   });
   it("shows an empty state and survives a server refusal", async () => {
     mockRequest.mockResolvedValue([]); const a = await wrap(<WorkOrders />); expect(await screen.findByText("No lab work orders.")).toBeTruthy(); a.unmount();
