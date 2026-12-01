@@ -85,7 +85,8 @@ Kiorly staff app (Expo, `com.kiorly.app`): Clinic, Nurse, Pharmacy, Lab, Dental.
 | Area | Status |
 |---|---|
 | Screens for radiology referrals, eRx cancel and supersede, registration inbox, lab orders | **BUILT**; screen tests pass; real-device and store checks **UNVERIFIED** |
-| Sync with the backend | `_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md` |
+| Radiology product (schedule, worklists, report editor, critical results) and Dental product (schedule by chair, odontogram, plans, perio, sterilization, lab work orders) | **BUILT**; jest 599 pass; run on the iOS Simulator against the real local APIs on 1 Dec 2026 (SIM-LIVE, Arabic only); sign-in defect found and fixed; Android, real device and production sign-in (Passport client) **UNVERIFIED** |
+| Sync with the backend | `_docs/mobile/APP_SYNC_MATRIX_2026-11-30.md`, `_docs/mobile/APP_SYNC_MATRIX_2026-12-01.md` |
 
 Run and test: see the sections above.
 
