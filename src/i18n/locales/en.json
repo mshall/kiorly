@@ -106,7 +106,8 @@
     "radiologyOrg": "Radiology organisation",
     "radiologyRole": "Role (reception, technician, radiologist, admin)",
     "dentalOrg": "Dental organisation",
-    "dentalRole": "Role (dentist, hygienist, assistant, admin)"
+    "dentalRole": "Role (dentist, hygienist, assistant, admin)",
+    "notFound": "We could not find that organisation or service. Check the code and try again."
   },
   "tabs": {
     "home": "Home",

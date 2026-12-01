@@ -51,7 +51,7 @@ export default function SignIn() {
       haptic.error();
       const err = e as ApiError;
       if (err.code === "MFA_REQUIRED" || err.code === "MFA_CODE_REQUIRED") { setNeedMfa(true); setError(t("signIn.mfa")); }
-      else setError(err.isNetwork ? t("signIn.network") : err.status === 401 || err.status === 400 || err.status === 404 ? t("signIn.invalid") : err.message);
+      else setError(err.isNetwork ? t("signIn.network") : err.status === 404 ? t("signIn.notFound") : err.status === 401 || err.status === 400 ? t("signIn.invalid") : err.message);
     } finally { setBusy(false); }
   };
   const submitPassport = async () => {

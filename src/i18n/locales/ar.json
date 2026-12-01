@@ -104,9 +104,10 @@
     "planEnterprise": "مؤسسات",
     "nurseHint": "يسجّل الممرضون والمساعدون والمنسّقون الدخول بحساب كيورلي كلينك، وتصل مباشرةً إلى زيارات اليوم المنزلية.",
     "radiologyOrg": "مركز الأشعة",
-    "radiologyRole": "الدور (reception أو technician أو radiologist أو admin)",
+    "radiologyRole": "الدور (⁨reception⁩ أو ⁨technician⁩ أو ⁨radiologist⁩ أو ⁨admin⁩)",
     "dentalOrg": "مركز الأسنان",
-    "dentalRole": "الدور (dentist أو hygienist أو assistant أو admin)"
+    "dentalRole": "الدور (⁨dentist⁩ أو ⁨hygienist⁩ أو ⁨assistant⁩ أو ⁨admin⁩)",
+    "notFound": "لم نعثر على هذه المؤسسة أو الخدمة. تحقق من الرمز وحاول مرة أخرى."
   },
   "tabs": {
     "home": "الرئيسية",

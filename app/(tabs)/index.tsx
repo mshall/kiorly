@@ -49,7 +49,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.ground }}>
     <BrandHeader>
-      <IconButton icon="search" label={t("common.search")} testID="open-search" onPress={() => go("/search")} />
+      {products.some((p) => p !== "radiology" && p !== "dental") ? <IconButton icon="search" label={t("common.search")} testID="open-search" onPress={() => go("/search")} /> : null}
       <IconButton icon="logout" mirror label={t("signOutDlg.avatar")} testID="open-account-menu" onPress={() => setMenu(true)} />
     </BrandHeader>
     <Screen padded={false} refresh={<RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={colors.ink} />} style={{ paddingTop: space[2], paddingHorizontal: layout.gutter, gap: space[4] }} testID="home">
@@ -115,9 +115,12 @@ export default function Home() {
           </FadeIn>
         );
       })}
-      <SectionTitle title={t("home.quick")} />
-      <Button title={t("home.searchAll")} variant="secondary" icon="search" onPress={() => go("/search")} />
-      <Button title={t("scan.title")} variant="secondary" icon="scan" onPress={() => go("/scan")} testID="home-scan" />
+      {/* search and scan read Clinic, Pharmacy and Lab records: a Radiology- or Dental-only session has nothing behind them */}
+      {products.some((p) => p !== "radiology" && p !== "dental") ? (<>
+        <SectionTitle title={t("home.quick")} />
+        <Button title={t("home.searchAll")} variant="secondary" icon="search" onPress={() => go("/search")} />
+        <Button title={t("scan.title")} variant="secondary" icon="scan" onPress={() => go("/scan")} testID="home-scan" />
+      </>) : null}
     </Screen>
     </View>
   );
