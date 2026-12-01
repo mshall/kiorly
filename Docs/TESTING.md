@@ -1,9 +1,24 @@
-# Kiorly staff app test guide (DEV ONLY)
+# Testing guide
+
+How to run, seed and test. Synthetic data index: TESTING.md.
+
+> Consolidated 1 Dec 2026 from 2 documents; the earlier files stay in git history. Status labels are unchanged.
+
+## Contents
+
+1. Kiorly staff app test guide (DEV ONLY)
+2. Test data (DEV ONLY, fictional)
+
+---
+
+## Kiorly staff app test guide (DEV ONLY)
+
+_Former file: `Docs/TESTING.md`_
 
 > **DEV ONLY / synthetic.** All names, phones, e-mails, passwords, OTPs and TOTP seeds below are fake values for the local stack; they are refused when `NODE_ENV=production` and the sign-in quick-pick ("Test users (dev only)") is not in production builds. Providers are mocked (dev inbox / logs, PSP `sandbox-fake`, video `mock`). No tax-authority integration.
-> This guide is the repo's slice of the workspace guide `TEST_GUIDE.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
+> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
 
-## Run the stack and seed it
+### Run the stack and seed it
 
 ```bash
 # from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorex :4000, Pharmacy :3100, Lab :3200)
@@ -21,19 +36,19 @@ npm run check:dev-test-users
 
 The app talks to Clinic :3010, Pharmacy :3100 and Lab :3200 (`.env.local` wins over `.env.example`). Seeds: the three `*:mobile` seeds, already part of `scripts/seed-all.sh`.
 
-## The Test users (dev only) panel
+### The Test users (dev only) panel
 
 `src/dev/DevTestUsers.tsx` + `src/dev/demoAccounts.ts`, loaded behind `__DEV__ && EXPO_PUBLIC_DEV_TEST_USERS !== "false"`. Per product tile (Clinic, Nurse, Pharmacy, Lab) a chip fills the credentials (and the org for Lab), then press Sign in. Absent from production exports (`scripts/check-no-dev-test-users.mjs`).
 
 Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff password **`Demo@12345`** (older Clinic accounts `admin@kiorly.com`, `superadmin@kiorly.com`, `admin@drahmedshall.com`: **`demo`**); Lab dev-login has no password; Postgres `postgres` / `postgres`.
 
-## Test users: 3.6 Kiorly staff app (:8082)
+### Test users: 3.6 Kiorly staff app (:8082)
 
 The sign-in has four tiles: Clinic, Nurse, Pharmacy, Lab; the chips are per tile. Clinic: Dr Nadia, nurse.na, owner.na, receptionist, accountant, Basic owner / doctor / nurse. Nurse: Mona (solo), Heba (agency), Aya (aide), Dina (dispatcher), agency owner, nurse.na. Pharmacy: owner, pharmacist, manager (witness), cashier, solo owner, Basic owner. Lab: owner, signatory, tech, phleb, reception, Basic-lab director (org field is filled by the chip).
 
-## Flows
+### Flows
 
-### 4.8 Kiorly staff app (W1-W15)
+#### 4.8 Kiorly staff app (W1-W15)
 
 Run `cd kiorly && npm run web` and open http://localhost:8082 at phone width.
 
@@ -51,10 +66,32 @@ Run `cd kiorly && npm run web` and open http://localhost:8082 at phone width.
 
 More: `DEMO_DATA.md` (W1-W15).
 
-## Dev client builds versus release builds (28 Nov 2026)
+### Dev client builds versus release builds (28 Nov 2026)
 
 The dev client (`expo-dev-client`, the dev menu, `npx expo start --dev-client`) exists only in `development` and `development-simulator` builds. `preview`, `kx-test`, `kx-test-simulator`, `pilot`, `production` and the local `npm run build:android:test` APK are built without it, so you cannot attach Metro to them; to debug against kx-test use `npm run web:test` or a development build with the test environment variables. Check a profile with `EAS_BUILD_PROFILE=<profile> npx expo config --json` (see README, "Dev client only in development profiles").
 
-## Sign-in closed without a result (Android)
+### Sign-in closed without a result (Android)
 
 On Android the Passport sign-in runs in a Custom Tab. If the tab closes without a redirect (back button, or the phone number is not linked to a staff account of the chosen product and the page ended there) the sign-in screen shows "Sign-in did not finish" with Try again and Choose another product (EN/AR, `signIn.passportDismissed*`), instead of returning silently. Test: `src/__tests__/signin-passport.test.tsx`. An explicit cancel on iOS and web stays silent.
+
+---
+
+## Test data (DEV ONLY, fictional)
+
+_Former file: `Docs/TESTING.md`_
+
+Run the three APIs (clinic 3010, pharmacy 3100, lab 3200, or alternates with `EXPO_PUBLIC_*_API`) with the demo seeds applied (`clinics-management`: `db:seed:demo` + `db:seed:mobile`; `kiorly-pharmacy`: `seed:mobile`; `kiorly-lab`: `db:seed:mobile`; or `scripts/seed-all.sh`). Staff password `Demo@12345`. The sign-in screen has demo chips in dev builds.
+
+| Product | Plan | Login | Shows |
+|---|---|---|---|
+| Clinic Nile Care | PRO | `nadia.na@demo.kiorex.test` (doctor) / `nurse.na@` / `owner.na@` / `accountant.na@` / `frontdesk1.na@` / `manager.na@` (`@demo.kiorex.test`) | schedule/queue, sign prescription, approve a critical lab result, vitals, revenue (owner) |
+| Clinic Nurse solo | PRO (NURSE_PRO) | `mona@nurse-demo.kiorly.test` | home-visit rounds, SOS, sample collection |
+| Clinic agency | ENTERPRISE | `owner@nurse-demo.kiorly.test`, `admin@kiorly.com` | |
+| Clinic Corner Family Clinic | **BASIC** | `owner.basic@`, `doctor.basic@`, `nurse.basic@demo.kiorex.test` | upgrade screen + safety alert inbox |
+| Pharmacy Demo (CHAIN) | ENTERPRISE | `owner@`, `pharmacist@`, `manager@`, `cashier@`, `assistant@demo.kiorly.local` | Rx queue + override, barcode, receiving, count, expiry, witness countersign (reporter `pharmacist@`, witness `manager@`) |
+| Pharmacy Solo | PRO | `solo.owner@`, `solo.pharmacist@`, `solo.manager@`, `solo.cashier@demo.kiorly.local` | |
+| Pharmacy Corner (Lite) | **BASIC** | `owner.basic@`, `pharmacist.basic@`, `cashier.basic@demo.kiorly.local` | upgrade + alerts |
+| Lab `demo-lab` | PRO | org `demo-lab`, `owner|director|signatory|tech|phleb|reception|manager|supervisor@demo-lab.test` | phlebotomy, accession, critical values, validation (`signatory@` = pathologist) |
+| Lab `chain-lab` | ENTERPRISE | same pattern `@chain-lab.test` | |
+| Lab `basic-lab` | **BASIC** | org `basic-lab`, `director@basic-lab.test` | upgrade + alerts |
+Lab sign-in uses org slug + email (dev login, no password).

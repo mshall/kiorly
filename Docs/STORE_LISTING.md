@@ -103,4 +103,4 @@ EN: First release of Kiorly: the staff app for clinics, pharmacies and labs, in 
 AR: الإصدار الأول من كيورلي: تطبيق الموظفين للعيادات والصيدليات والمعامل، بالعربية والإنجليزية.
 
 ## Review notes
-See [STORE_RELEASE.md](STORE_RELEASE.md) (demo accounts, permissions) and [STORE_DECLARATIONS.md](STORE_DECLARATIONS.md) (privacy, data safety, rating, screenshots). Legal pages: [store-pages/](store-pages/index.html), all marked DRAFT - counsel review required.
+See [STORE.md](STORE.md) (demo accounts, permissions) and [STORE.md](STORE.md) (privacy, data safety, rating, screenshots). Legal pages: [store-pages/](store-pages/index.html), all marked DRAFT - counsel review required.

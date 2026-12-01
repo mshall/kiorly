@@ -1,6 +1,6 @@
 # Kiorly (staff mobile app): demo data and manual test guide (DEV ONLY)
 
-> **DEV ONLY / synthetic.** Kiorly is one Expo app for the staff of Kiorly Clinic, Pharmacy and Lab. It owns **no data**: everything comes from the three product APIs (`/mobile/*`), so the demo is "the three product demos + the mobile seeds". Workspace index: [../DEMO_DATA.md](../DEMO_DATA.md) · shared tables: [../TEST_DATA.md](../TEST_DATA.md) · seed notes: [Docs/TEST_DATA.md](Docs/TEST_DATA.md) · design: [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), [Docs/ENTITLEMENTS.md](Docs/ENTITLEMENTS.md), [Docs/OFFLINE_SYNC.md](Docs/OFFLINE_SYNC.md).
+> **DEV ONLY / synthetic.** Kiorly is one Expo app for the staff of Kiorly Clinic, Pharmacy and Lab. It owns **no data**: everything comes from the three product APIs (`/mobile/*`), so the demo is "the three product demos + the mobile seeds". Workspace index: [../DEMO_DATA.md](../DEMO_DATA.md) · shared tables: [../TESTING.md](../TESTING.md) · seed notes: [Docs/TESTING.md](Docs/TESTING.md) · design: [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), [Docs/OFFLINE_SYNC.md](Docs/OFFLINE_SYNC.md).
 > Matrices below come from `GET /mobile/bootstrap` called for every demo login against the running APIs on 21 Nov 2026 (clinic :3010, pharmacy :3100, lab :3200), not from documentation. Passwords are local development values (`Demo@12345`); lab uses dev-login without a password.
 
 ## 1. What this demo is for

@@ -1,6 +1,6 @@
 # NEEDS_HUMAN: Kiorly staff app store launch (only what the founder or counsel must do)
 
-Updated 23 Nov 2026. Everything an agent could do is already drafted: store copy ([STORE_LISTING.md](STORE_LISTING.md)), policy and terms pages ([store-pages/](store-pages/index.html)), store questionnaire answers and screenshot list ([STORE_DECLARATIONS.md](STORE_DECLARATIONS.md)). All of it is **DRAFT**: no legal review, no native Arabic review, nothing submitted, no store account exists, no page is hosted. Provider go-live items (real push, WhatsApp, PSPs) stay in each product's `Docs/NEEDS_HUMAN.md`.
+Updated 23 Nov 2026. Everything an agent could do is already drafted: store copy ([STORE_LISTING.md](STORE_LISTING.md)), policy and terms pages ([store-pages/](store-pages/index.html)), store questionnaire answers and screenshot list ([STORE.md](STORE.md)). All of it is **DRAFT**: no legal review, no native Arabic review, nothing submitted, no store account exists, no page is hosted. Provider go-live items (real push, WhatsApp, PSPs) stay in each product's `Docs/NEEDS_HUMAN.md`.
 
 ## Placeholders to confirm (one table)
 
@@ -22,14 +22,14 @@ Updated 23 Nov 2026. Everything an agent could do is already drafted: store copy
 1. Enrol the **company** (not an individual) at developer.apple.com/programs/enroll: needs the D-U-N-S number (item 3), a legal entity email on the company domain, and a person with authority to sign for the company. Fee USD 99 per year. Approval can take days.
 2. Certificates, Identifiers & Profiles > Identifiers > new App ID, bundle id `com.kiorly.app`; enable Push Notifications. Create an APNs auth key (.p8), keep the key id and team id for EAS (`eas credentials`).
 3. App Store Connect > My Apps > New App: platform iOS, name **Kiorly** (this reserves the name; build must follow within the reservation window), primary language English (add Arabic), bundle id `com.kiorly.app`, SKU `kiorly-app`.
-4. Paste the listing text and answers from STORE_LISTING.md and STORE_DECLARATIONS.md. Accept the free-apps agreement; tax and banking forms are not needed for a free app.
+4. Paste the listing text and answers from STORE_LISTING.md and STORE.md. Accept the free-apps agreement; tax and banking forms are not needed for a free app.
 5. Give the agent the team id, key id and app id so it can wire `eas.json` submit settings.
 
 ## 2. Google Play Console: create the app
 1. Create an **organisation** developer account at play.google.com/console (USD 25 once; needs D-U-N-S and identity verification, item 3). An organisation account avoids the closed-testing rule for new personal accounts.
 2. Create app > name **Kiorly: Clinic, Pharmacy & Lab**, default language English (add Arabic), App, Free. Package name `com.kiorly.app` is set by the first upload.
 3. Turn on Play App Signing. Create a Firebase project and add the Android app `com.kiorly.app` for FCM, then give the agent `google-services.json` through EAS secrets (never in git).
-4. Fill App content (privacy policy, ads, app access, Data safety, content rating, target audience, Health apps) with STORE_DECLARATIONS.md.
+4. Fill App content (privacy policy, ads, app access, Data safety, content rating, target audience, Health apps) with STORE.md.
 
 ## 3. D-U-N-S and company details
 1. Look up or request a D-U-N-S number for the legal entity (free through Apple's lookup at developer.apple.com/enroll/duns-lookup; allow up to about 30 days for a new number).
@@ -58,14 +58,14 @@ Send `privacy.en.html`, `privacy.ar.html`, `terms.en.html`, `terms.ar.html` to a
 Counsel's written approval is what lets the agent remove the DRAFT banner. No agent may record that sign-off.
 
 ## 7. Native Arabic reviewer pass
-1. Give a native Egyptian healthcare-literate reviewer `store-copy.json` (Arabic fields), `privacy.ar.html`, `terms.ar.html`, the Arabic FAQ in `support.html`, and the Arabic screenshot captions in STORE_DECLARATIONS.md.
+1. Give a native Egyptian healthcare-literate reviewer `store-copy.json` (Arabic fields), `privacy.ar.html`, `terms.ar.html`, the Arabic FAQ in `support.html`, and the Arabic screenshot captions in STORE.md.
 2. Ask them to check tone for clinics, pharmacies and labs (MSA with familiar Egyptian terms such as معمل), medical terms, brand spelling كيورلي / كيوريكس باسبورت, and the 30-character title (re-run `node Docs/scripts/check-store-limits.mjs` after edits).
 3. Decide the two wording changes in the placeholder table (subtitle "&", Arabic title without the definite article).
 
 ## 8. Kiorex Passport production client for the app
 1. In the production Passport (Cognito, needs the AWS account owner), create the public app client `kiorly` with authorization code + PKCE, no client secret, scopes `openid profile phone kx kx_org offline_access`, redirect `kiorly://auth/callback`, sign-out `kiorly://auth/logout`. Repeat for staging first.
 2. Give the agent the issuer URL; it sets `EXPO_PUBLIC_PASSPORT_ISSUER` in the EAS production environment, and each product API gets `AUTH_MODE=oidc` with `kiorly` as an accepted client. These need your go-ahead because they touch production.
-3. Reviewers need a **staging** API with demo data reachable from the internet (see STORE_RELEASE.md review notes). Deploying staging also needs your go-ahead.
+3. Reviewers need a **staging** API with demo data reachable from the internet (see STORE.md review notes). Deploying staging also needs your go-ahead.
 
 ## Not on this list (done as drafts, awaiting the items above)
 Arabic and English store text within length limits, the static pages, the Apple and Google questionnaire answers, the screenshot shot list. Screenshots themselves still have to be captured on a built app once staging exists.
@@ -81,7 +81,7 @@ The app needs **no code change** to go from mock push to real push; only build-t
 | `EAS_PROJECT_ID` | EAS env (all profiles) | from `eas init`; required for Expo push tokens (without it the app keeps the mock token) |
 | `GOOGLE_SERVICES_JSON` | EAS **file** secret per environment | Firebase Android config for `com.kiorly.app` (add `.dev` / `.preview` ids if you use `APP_ID_SUFFIX`) |
 | `GOOGLE_SERVICE_INFO_PLIST` | EAS **file** secret per environment | Firebase iOS config for `com.kiorly.app` |
-| `STAFF_LINK_HOST` | `eas.json` profile `env` (per environment) | Universal/app link host, compile time; see `Docs/APP_LINKS.md` |
+| `STAFF_LINK_HOST` | `eas.json` profile `env` (per environment) | Universal/app link host, compile time; see `Docs/ARCHITECTURE.md` |
 | `EXPO_PUBLIC_CLINIC_API`, `EXPO_PUBLIC_PHARMACY_API`, `EXPO_PUBLIC_LAB_API`, `EXPO_PUBLIC_PASSPORT_ISSUER` | EAS env per environment | HTTPS API bases / issuer |
 
 Commands: `eas env:create --environment production --name GOOGLE_SERVICES_JSON --type file --visibility secret --value ./google-services.json` (same for the plist and each profile), then `eas build -p android --profile preview` (APK) / `--profile production` (AAB). A `production` build **fails at config time** if either Firebase file is missing. Local placeholder notes: `config/firebase/README.md` (files are git-ignored).
