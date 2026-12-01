@@ -25,7 +25,7 @@ import { SignOutSheet } from "@/components/SignOutSheet";
 import { pick } from "@/lib/format";
 
 const NoSummary = (_p: { session: Session }) => null;
-const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary, radiology: NoSummary } as const;
+const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary, radiology: NoSummary, dental: NoSummary } as const;
 
 export default function Home() {
   const { t, i18n } = useTranslation();

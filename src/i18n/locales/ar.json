@@ -9,7 +9,8 @@
     "pharmacy": "الصيدلية",
     "lab": "المعمل",
     "nurse": "التمريض",
-    "radiology": "الأشعة"
+    "radiology": "الأشعة",
+    "dental": "الأسنان"
   },
   "common": {
     "close": "إغلاق",
@@ -103,7 +104,9 @@
     "planEnterprise": "مؤسسات",
     "nurseHint": "يسجّل الممرضون والمساعدون والمنسّقون الدخول بحساب كيورلي كلينك، وتصل مباشرةً إلى زيارات اليوم المنزلية.",
     "radiologyOrg": "مركز الأشعة",
-    "radiologyRole": "الدور (reception أو technician أو radiologist أو admin)"
+    "radiologyRole": "الدور (reception أو technician أو radiologist أو admin)",
+    "dentalOrg": "مركز الأسنان",
+    "dentalRole": "الدور (dentist أو hygienist أو assistant أو admin)"
   },
   "tabs": {
     "home": "الرئيسية",
@@ -626,6 +629,11 @@
         },
         "reporting": {
           "default": "تابع التقارير التي تنتظر الكتابة أو المراجعة."
+        }
+      },
+      "dental": {
+        "workorders": {
+          "default": "تابع التيجان والأطقم في المعمل وانتبه للمتأخر منها."
         }
       }
     },

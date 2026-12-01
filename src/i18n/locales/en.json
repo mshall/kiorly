@@ -9,7 +9,8 @@
     "pharmacy": "Pharmacy",
     "lab": "Lab",
     "nurse": "Nurse",
-    "radiology": "Radiology"
+    "radiology": "Radiology",
+    "dental": "Dental"
   },
   "common": {
     "close": "Close",
@@ -103,7 +104,9 @@
     "planEnterprise": "Enterprise",
     "nurseHint": "Nurses, aides and dispatchers sign in with their Kiorly Clinic account; you land on today's home visits.",
     "radiologyOrg": "Radiology organisation",
-    "radiologyRole": "Role (reception, technician, radiologist, admin)"
+    "radiologyRole": "Role (reception, technician, radiologist, admin)",
+    "dentalOrg": "Dental organisation",
+    "dentalRole": "Role (dentist, hygienist, assistant, admin)"
   },
   "tabs": {
     "home": "Home",
@@ -626,6 +629,11 @@
         },
         "reporting": {
           "default": "Keep track of reports waiting to be written or reviewed."
+        }
+      },
+      "dental": {
+        "workorders": {
+          "default": "Follow crowns and dentures at the lab and catch late ones."
         }
       }
     },
