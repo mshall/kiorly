@@ -11,6 +11,7 @@ import { Icon } from "@/components/Icon";
 import { BrandHeader } from "@/components/BrandHeader";
 import { FadeIn, SectionTitle, SyncChip, greetingKey } from "@/components/kit";
 import { useSessions } from "@/auth/SessionProvider";
+import type { Session } from "@/api/types";
 import { PRODUCT_META, accentFor, type Product } from "@/api/products";
 import { tilesFor } from "@/modules/registry";
 import { useAlerts } from "@/hooks/useAlerts";
@@ -23,7 +24,8 @@ import { isLite } from "@/lite/logic";
 import { SignOutSheet } from "@/components/SignOutSheet";
 import { pick } from "@/lib/format";
 
-const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary } as const;
+const NoSummary = (_p: { session: Session }) => null;
+const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary, radiology: NoSummary } as const;
 
 export default function Home() {
   const { t, i18n } = useTranslation();

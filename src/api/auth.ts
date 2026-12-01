@@ -12,6 +12,12 @@ export async function login(product: Product, c: Credentials): Promise<LoginResu
     const r = await api.post<{ token: string }>("lab", "/auth/dev-login", { orgSlug: (c.org ?? "").trim(), email: c.email.trim() }, { auth: null, quiet: true });
     return { token: r.token };
   }
+  if (product === "radiology") {
+    // Dev and simulated mode only (the server mounts /auth/dev-login only outside production); production signs in through Passport OIDC. The "email" field carries the role: reception, technician, radiologist or admin.
+    if (!__DEV__) throw new Error("RADIOLOGY_DEV_LOGIN_UNAVAILABLE");
+    const r = await api.post<{ token: string }>("radiology", "/auth/dev-login", { orgSlug: (c.org ?? "").trim(), role: c.email.trim().toLowerCase() }, { auth: null, quiet: true });
+    return { token: r.token };
+  }
   const body: Record<string, string> = { email: c.email.trim(), password: c.password ?? "" };
   if (c.mfaCode) body.mfaCode = c.mfaCode;
   const r = await api.post<{ accessToken: string; refreshToken?: string; sessionId?: string }>(product, "/auth/login", body, { auth: null, quiet: true });

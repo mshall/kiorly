@@ -8,7 +8,8 @@
     "clinic": "Clinic",
     "pharmacy": "Pharmacy",
     "lab": "Lab",
-    "nurse": "Nurse"
+    "nurse": "Nurse",
+    "radiology": "Radiology"
   },
   "common": {
     "close": "Close",
@@ -100,7 +101,9 @@
     "planBasic": "Basic",
     "planPro": "Pro",
     "planEnterprise": "Enterprise",
-    "nurseHint": "Nurses, aides and dispatchers sign in with their Kiorly Clinic account; you land on today's home visits."
+    "nurseHint": "Nurses, aides and dispatchers sign in with their Kiorly Clinic account; you land on today's home visits.",
+    "radiologyOrg": "Radiology organisation",
+    "radiologyRole": "Role (reception, technician, radiologist, admin)"
   },
   "tabs": {
     "home": "Home",
@@ -419,6 +422,20 @@
         "title": "Growth",
         "desc": "Share your Kiorex link and QR, see bookings from it"
       }
+    },
+    "radiology": {
+      "schedule": {
+        "title": "Day schedule",
+        "desc": "Bookings by equipment"
+      },
+      "technician": {
+        "title": "Technician worklist",
+        "desc": "Exams waiting for images"
+      },
+      "reporting": {
+        "title": "Reporting worklist",
+        "desc": "Reports to write or review"
+      }
     }
   },
   "lite": {
@@ -599,6 +616,17 @@
         "growth": {
           "default": "Share your Kiorex link and QR code, and see how many bookings your own link brings."
         }
+      },
+      "radiology": {
+        "schedule": {
+          "default": "See today's bookings by machine at a glance."
+        },
+        "technician": {
+          "default": "Know which exams are waiting for images."
+        },
+        "reporting": {
+          "default": "Keep track of reports waiting to be written or reviewed."
+        }
       }
     },
     "req": {
@@ -654,5 +682,29 @@
   "direction": {
     "restart": "Close and reopen the app to switch direction.",
     "gotIt": "Got it"
+  },
+  "radiology": {
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "scheduleEmpty": "No bookings on this day.",
+    "worklistEmpty": "Nothing waiting.",
+    "technicianNote": "Acquisition is recorded in the technician workspace on the web.",
+    "reportingNote": "Reports are written, signed and released on the web workspace. This list is read only.",
+    "state": {
+      "PENDING_PAYMENT": "Awaiting payment",
+      "CONFIRMED": "Confirmed",
+      "CHECKED_IN": "Checked in",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "NO_SHOW": "No-show",
+      "SCREENED": "Safety screening done",
+      "SCHEDULED_ON_EQUIPMENT": "Scheduled on equipment",
+      "ACQUIRED": "Images acquired",
+      "IMAGES_RECEIVED": "Images received",
+      "DRAFT": "Draft report",
+      "IN_REVIEW": "In review",
+      "OTHER": "Other"
+    }
   }
 }

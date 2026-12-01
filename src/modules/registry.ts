@@ -2,6 +2,7 @@ import type { Product } from "@/api/products";
 import type { IconName } from "@/components/Icon";
 import type { Bootstrap, ModuleDef } from "@/api/types";
 import { dentalTilesFor } from "@/modules/dental/logic";
+import { RADIOLOGY_TILES } from "@/modules/radiology/logic";
 
 /** Module tiles. `key` is the `modules[].key` returned by `/mobile/bootstrap`; the route files live under app/<product>/. Titles: i18n `tiles.<key>.title|desc`. */
 export interface Tile { key: string; product: Product; route: string; icon: IconName; /** shown as a quick action on Home */ quick?: boolean }
@@ -38,6 +39,7 @@ export const TILES: Tile[] = [
   { key: "lab.orders", product: "lab", route: "/lab/orders", icon: "file" },
   { key: "lab.reagents", product: "lab", route: "/lab/reagents", icon: "thermometer" },
   { key: "lab.growth", product: "lab", route: "/lab/growth", icon: "share" },
+  ...RADIOLOGY_TILES,
 ];
 
 export const tileByKey = (k: string) => TILES.find((t) => t.key === k);

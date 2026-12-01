@@ -72,7 +72,7 @@ export default function SignIn() {
       }
     } finally { setBusyPassport(false); }
   };
-  const valid = meta.login === "devlogin" ? email.includes("@") && org.length > 1 : email.includes("@") && password.length > 0;
+  const valid = product === "radiology" ? ["reception", "technician", "radiologist", "admin"].includes(email.trim().toLowerCase()) && org.length > 1 : meta.login === "devlogin" ? email.includes("@") && org.length > 1 : email.includes("@") && password.length > 0;
 
   const tint = scheme === "dark" ? "rgba(139,133,240,0.14)" : "rgba(55,48,163,0.07)";
   return (
@@ -127,9 +127,9 @@ export default function SignIn() {
             </View>
           ) : (
             <View style={{ gap: space[4] }} testID="signin-password-panel">
-              <Field label={t("signIn.email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" testID="signin-email" />
+              <Field label={t(product === "radiology" ? "signIn.radiologyRole" : "signIn.email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType={product === "radiology" ? "default" : "email-address"} autoComplete={product === "radiology" ? "off" : "email"} testID="signin-email" />
               {meta.login === "devlogin"
-                ? <Field label={t("signIn.org")} value={org} onChangeText={setOrg} autoCapitalize="none" placeholder={t("signIn.orgHint")} testID="signin-org" />
+                ? <Field label={t(product === "radiology" ? "signIn.radiologyOrg" : "signIn.org")} value={org} onChangeText={setOrg} autoCapitalize="none" placeholder={t("signIn.orgHint")} testID="signin-org" />
                 : <Field label={t("signIn.password")} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="password" testID="signin-password" onSubmitEditing={() => valid && void submit()} />}
               {needMfa ? <Field label={t("signIn.mfa")} value={mfa} onChangeText={setMfa} keyboardType="number-pad" testID="signin-mfa" /> : null}
               <Button title={t("signIn.submit")} onPress={() => void submit()} loading={busy} disabled={!valid} testID="signin-submit" />
