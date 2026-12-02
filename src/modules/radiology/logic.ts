@@ -13,7 +13,7 @@ export const RADIOLOGY_TILES: Tile[] = [
 ];
 
 export interface ScheduleRow { booking_id: string; modality: string; state: string; starts_at: string; ends_at: string; starts_local?: string; ends_local?: string; equipment_id: string; equipment_name: string; patient_name?: string }
-export interface ExamRow { id?: string; report_id?: string; accession: string; modality: string; state: string }
+export interface ExamRow { id?: string; report_id?: string; accession: string; modality: string; state: string; identity_confirmed?: boolean; booked_equipment_id?: string | null }
 
 /** Rows grouped per equipment, keeping the server's order (equipment name, then start). */
 export function groupByEquipment(rows: ScheduleRow[]): { id: string; name: string; items: ScheduleRow[] }[] {
@@ -27,16 +27,19 @@ export const shiftDay = (iso: string, days: number) => { const d = new Date(`${i
 export const hhmm = (iso: string) => new Date(iso).toISOString().slice(11, 16);
 /** The centre's own clock time when the server sent it (starts_local), otherwise UTC. */
 export const localTime = (r: { starts_at: string; starts_local?: string }, end = false, e?: { ends_at: string; ends_local?: string }) => (end ? (e?.ends_local ?? hhmm(e?.ends_at ?? r.starts_at)) : (r.starts_local ?? hhmm(r.starts_at)));
-export const KNOWN_STATES = ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW", "SCREENED", "SCHEDULED_ON_EQUIPMENT", "ACQUIRED", "IMAGES_RECEIVED", "DRAFT", "IN_REVIEW", "REQUESTED", "SIGNED", "RELEASED", "QC_PASSED", "QC_FAILED", "INCOMPLETE", "TRANSFER_FAILED", "REPEAT_REQUIRED", "RESCHEDULED", "AWAITING_SCREENING", "SUPERSEDED"] as const;
+export const KNOWN_STATES = ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW", "SCREENED", "SCHEDULED_ON_EQUIPMENT", "ACQUIRED", "IMAGES_RECEIVED", "DRAFT", "IN_REVIEW", "REQUESTED", "SIGNED", "RELEASED", "QC_PASSED", "QC_FAILED", "INCOMPLETE", "TRANSFER_FAILED", "REPEAT_REQUIRED", "RESCHEDULED", "AWAITING_SCREENING", "SUPERSEDED", "IDENTITY_HOLD", "SCREENING_HOLD"] as const;
 export const stateKnown = (s: string) => (KNOWN_STATES as readonly string[]).includes(s);
 export type WorklistKind = "technician" | "radiologist";
 
 // ---- actions (the server enforces every rule; these only decide which buttons to offer) ----
 export interface Act { key: string; path: string; body?: unknown; tone?: "primary" | "secondary" | "danger"; confirm?: boolean }
 const enc = encodeURIComponent;
-export function techActions(r: { id?: string; state: string }): Act[] {
+export function techActions(r: { id?: string; state: string; identity_confirmed?: boolean; booked_equipment_id?: string | null }): Act[] {
   const id = enc(r.id ?? "");
   switch (r.state) {
+    // pre-exam: the ID check is recorded against the signed-in user by the server; safety screening is a clinician decision on the web console
+    case "AWAITING_SCREENING": return r.identity_confirmed ? [] : [{ key: "idChecked", path: `/exams/${id}/identity`, body: { proof: { method: "ID_SIGHTED" } }, tone: "primary" }];
+    case "SCREENED": return r.booked_equipment_id ? [{ key: "placeOnMachine", path: `/exams/${id}/schedule`, body: { equipmentId: r.booked_equipment_id }, tone: "primary" }] : [];
     case "SCHEDULED_ON_EQUIPMENT": return [{ key: "start", path: `/exams/${id}/start`, tone: "primary" }];
     case "IN_PROGRESS": return [{ key: "complete", path: `/exams/${id}/acquisition`, body: { outcome: "COMPLETE" }, tone: "primary" }, { key: "incomplete", path: `/exams/${id}/acquisition`, body: { outcome: "INCOMPLETE" }, tone: "secondary", confirm: true }];
     case "IMAGES_RECEIVED": return [{ key: "qcPass", path: `/exams/${id}/qc`, body: { pass: true }, tone: "primary" }, { key: "qcFail", path: `/exams/${id}/qc`, body: { pass: false }, tone: "danger", confirm: true }];

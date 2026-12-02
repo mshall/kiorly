@@ -750,7 +750,9 @@
       "REPEAT_REQUIRED": "Repeat required",
       "RESCHEDULED": "Rescheduled",
       "AWAITING_SCREENING": "Awaiting screening",
-      "SUPERSEDED": "Superseded"
+      "SUPERSEDED": "Superseded",
+      "IDENTITY_HOLD": "Identity to resolve",
+      "SCREENING_HOLD": "Screening on hold"
     },
     "actions": {
       "start": "Start exam",
@@ -761,7 +763,9 @@
       "confirm": "Confirm",
       "checkIn": "Check in",
       "noShow": "No-show",
-      "cancel": "Cancel booking"
+      "cancel": "Cancel booking",
+      "idChecked": "ID checked",
+      "placeOnMachine": "Place on booked machine"
     },
     "confirmAsk": "Are you sure?",
     "confirmYes": "Yes, do it",

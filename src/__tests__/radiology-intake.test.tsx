@@ -23,7 +23,7 @@ let mockParams: Record<string, string> = {}; const mockPush = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }), useLocalSearchParams: () => mockParams, Stack: { Screen: () => null } }));
 
 import Intake from "../../app/(tabs)/(more)/radiology/intake";
-import { acceptBody, canAccept, intakeTone, withdrawn, RADIOLOGY_TILES } from "@/modules/radiology/logic";
+import { acceptBody, canAccept, intakeTone, withdrawn, RADIOLOGY_TILES, stateKnown } from "@/modules/radiology/logic";
 
 const boot = (permissions: string[]): Bootstrap => ({ apiVersion: 1, product: "radiology", serverTime: "", user: { id: "u", name: "u", email: "", role: "RADIOLOGIST", roles: ["RADIOLOGIST"] }, org: { id: "o", name: "Centre", plan: "PRO" }, entitlement: { key: "mobile_staff_app", enabled: true, requiredPlan: "PRO", reason: null }, safetyAlertsOnly: false, modules: [], upgrade: null, permissions, flags: {}, entitlements: [], device: null } as unknown as Bootstrap);
 let qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -54,6 +54,17 @@ describe("referral inbox logic", () => {
     expect(acceptBody(ROWS[0] as never, { patientKey: " pk1 ", consentToken: " ct ", procedureCode: "CT-HEAD", bodyRegion: "head" })).toEqual({ source: "kiorex", referralId: "cr-1", patientKey: "pk1", consentToken: "ct", procedureCode: "CT-HEAD", bodyRegion: "HEAD" });
     expect(acceptBody(ROWS[0] as never, { patientKey: "pk1", consentToken: "", procedureCode: "CT-HEAD", bodyRegion: "HEAD" })).toBeNull();
     expect(acceptBody(ROWS[0] as never, { patientKey: "pk1", consentToken: "ct", procedureCode: "CT HEAD!", bodyRegion: "HEAD" })).toBeNull();
+  });
+});
+
+describe("pre-exam technician actions", () => {
+  it("offers ID checked until the identity is confirmed, and placing on the booked machine once screened; screening itself stays a clinician decision", () => {
+    expect(techActions({ id: "e1", state: "AWAITING_SCREENING", identity_confirmed: false }).map((a) => [a.key, a.path, a.body])).toEqual([["idChecked", "/exams/e1/identity", { proof: { method: "ID_SIGHTED" } }]]);
+    expect(techActions({ id: "e1", state: "AWAITING_SCREENING", identity_confirmed: true })).toEqual([]);
+    expect(techActions({ id: "e1", state: "SCREENED", booked_equipment_id: "ct 1" }).map((a) => [a.key, a.body])).toEqual([["placeOnMachine", { equipmentId: "ct 1" }]]);
+    expect(techActions({ id: "e1", state: "SCREENED", booked_equipment_id: null })).toEqual([]);
+    expect(stateKnown("IDENTITY_HOLD") && stateKnown("SCREENING_HOLD")).toBe(true);
+    for (const l of ["en", "ar"]) for (const k of ["idChecked", "placeOnMachine"]) expect(typeof (resources as any)[l].translation.radiology.actions[k]).toBe("string");
   });
 });
 

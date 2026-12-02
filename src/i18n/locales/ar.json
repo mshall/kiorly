@@ -750,7 +750,9 @@
       "REPEAT_REQUIRED": "يلزم تكرار",
       "RESCHEDULED": "أُعيد جدولته",
       "AWAITING_SCREENING": "بانتظار الفحص المسبق",
-      "SUPERSEDED": "مستبدَل"
+      "SUPERSEDED": "مستبدَل",
+      "IDENTITY_HOLD": "هوية بانتظار الحل",
+      "SCREENING_HOLD": "فحص السلامة معلّق"
     },
     "actions": {
       "start": "بدء الفحص",
@@ -761,7 +763,9 @@
       "confirm": "تأكيد",
       "checkIn": "تسجيل الحضور",
       "noShow": "لم يحضر",
-      "cancel": "إلغاء الحجز"
+      "cancel": "إلغاء الحجز",
+      "idChecked": "تم التحقق من الهوية",
+      "placeOnMachine": "الوضع على الجهاز المحجوز"
     },
     "confirmAsk": "هل أنت متأكد؟",
     "confirmYes": "نعم، نفّذ",
