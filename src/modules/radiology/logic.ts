@@ -9,6 +9,7 @@ export const RADIOLOGY_TILES: Tile[] = [
   { key: "radiology.technician", product: "radiology", route: "/radiology/technician", icon: "scan", quick: true },
   { key: "radiology.reporting", product: "radiology", route: "/radiology/reporting", icon: "file" },
   { key: "radiology.critical", product: "radiology", route: "/radiology/critical", icon: "alert" },
+  { key: "radiology.intake", product: "radiology", route: "/radiology/intake", icon: "clipboard" },
 ];
 
 export interface ScheduleRow { booking_id: string; modality: string; state: string; starts_at: string; ends_at: string; starts_local?: string; ends_local?: string; equipment_id: string; equipment_name: string; patient_name?: string }
@@ -59,5 +60,19 @@ export function reportButtons(state: string): ("save" | "review" | "sign" | "rel
 export const reportBody = (f: { language: "en" | "ar"; technique: string; findings: string; impression: string }) => ({ content: { language: f.language, technique: f.technique, findings: f.findings, impression: f.impression }, aiAssisted: false });
 export interface CriticalRow { id: string; report_id: string; accession: string; acknowledged: boolean; description: string; raised_at: string; manual_fallback: boolean; level: number }
 /** Server error codes this app words itself; anything else shows the generic message (no raw server text). */
-export const KNOWN_ERRORS = ["FORBIDDEN", "NOT_ASSIGNED_RADIOLOGIST", "SIGNED_IMMUTABLE", "PEER_REVIEW_REQUIRED", "SELF_REVIEW_FORBIDDEN", "INVALID_TRANSITION", "CANNOT_START", "CANNOT_RELEASE", "EMPTY_REPORT", "CREDENTIAL_NOT_VERIFIED", "LICENCE_EXPIRED", "NOT_AUTHORISED_TO_ACKNOWLEDGE", "SLOT_UNAVAILABLE", "STAFF_NOT_QUALIFIED", "VERSION_CONFLICT"] as const;
+export const KNOWN_ERRORS = ["FORBIDDEN", "NOT_ASSIGNED_RADIOLOGIST", "SIGNED_IMMUTABLE", "PEER_REVIEW_REQUIRED", "SELF_REVIEW_FORBIDDEN", "INVALID_TRANSITION", "CANNOT_START", "CANNOT_RELEASE", "EMPTY_REPORT", "CREDENTIAL_NOT_VERIFIED", "LICENCE_EXPIRED", "NOT_AUTHORISED_TO_ACKNOWLEDGE", "SLOT_UNAVAILABLE", "STAFF_NOT_QUALIFIED", "VERSION_CONFLICT", "REFERRAL_NOT_VALID", "REFERRAL_WITHDRAWN", "INVALID_INPUT"] as const;
 export const errorKey = (code?: string) => ((KNOWN_ERRORS as readonly string[]).includes(code ?? "") ? `radiology.err.${code}` : "radiology.err.generic");
+
+// ---- referral inbox: referrals another product announced (Clinic through Kiorex). The centre accepts one with the patient's consent token. ----
+export type IntakeStatus = "RECEIVED" | "CANCELLED" | "SUPERSEDED" | "CONSENT_REVOKED";
+export interface IntakeRow { source: string; referral_id: string; version: number; status: IntakeStatus | string; modality: string | null; priority: string | null; valid_until: string | null; local_referral_id?: string | null }
+export const intakeTone = (s: string): "success" | "warning" | "danger" | "muted" => (s === "RECEIVED" ? "success" : s === "SUPERSEDED" ? "warning" : s === "CANCELLED" || s === "CONSENT_REVOKED" ? "danger" : "muted");
+/** Only a RECEIVED announcement that has not been accepted yet can be accepted; a withdrawn one shows why work stopped. */
+export const canAccept = (r: IntakeRow) => r.status === "RECEIVED" && !r.local_referral_id;
+export const withdrawn = (r: IntakeRow) => r.status === "CANCELLED" || r.status === "SUPERSEDED" || r.status === "CONSENT_REVOKED";
+/** The body the API expects; trims and uppercases the body region. Returns null when a required field is missing (the button stays disabled). */
+export function acceptBody(r: IntakeRow, f: { patientKey: string; consentToken: string; procedureCode: string; bodyRegion: string }) {
+  const v = { patientKey: f.patientKey.trim(), consentToken: f.consentToken.trim(), procedureCode: f.procedureCode.trim(), bodyRegion: f.bodyRegion.trim().toUpperCase().replace(/\s+/g, "_") };
+  if (!v.patientKey || !v.consentToken || !/^[A-Za-z0-9_.-]{1,40}$/.test(v.procedureCode) || !/^[A-Z_]{2,30}$/.test(v.bodyRegion)) return null;
+  return { source: r.source, referralId: r.referral_id, ...v };
+}

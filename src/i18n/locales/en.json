@@ -443,6 +443,10 @@
       "critical": {
         "title": "Critical results",
         "desc": "Findings waiting for acknowledgement"
+      },
+      "intake": {
+        "title": "Referral inbox",
+        "desc": "Referrals sent to this centre"
       }
     }
   },
@@ -637,6 +641,9 @@
         },
         "critical": {
           "default": "Never miss a critical finding: acknowledge it here."
+        },
+        "intake": {
+          "default": "Accept referrals other clinics send to this centre, with the patient's consent code."
         }
       },
       "dental": {
@@ -799,8 +806,41 @@
       "NOT_AUTHORISED_TO_ACKNOWLEDGE": "Only the responsible clinician can acknowledge.",
       "SLOT_UNAVAILABLE": "That time is not available.",
       "STAFF_NOT_QUALIFIED": "You are not qualified for this machine.",
-      "VERSION_CONFLICT": "Someone else changed this. Refresh and try again."
+      "VERSION_CONFLICT": "Someone else changed this. Refresh and try again.",
+      "REFERRAL_NOT_VALID": "The referral could not be verified. Check the consent code with the patient.",
+      "REFERRAL_WITHDRAWN": "This referral was cancelled, replaced, or the patient withdrew consent.",
+      "INVALID_INPUT": "Some details are missing or not in the expected format."
     },
-    "offline": "You are offline. Actions are not sent until you are back online."
+    "offline": "You are offline. Actions are not sent until you are back online.",
+    "intake": {
+      "note": "Referrals another clinic issued for this centre. They carry the examination type only; the clinical reason stays with the issuing clinic. Accept one with the consent code the patient was given.",
+      "empty": "No referrals waiting.",
+      "priority": "Priority",
+      "prio": {
+        "ROUTINE": "Routine",
+        "URGENT": "Urgent",
+        "STAT": "Immediate"
+      },
+      "status": {
+        "RECEIVED": "Waiting",
+        "CANCELLED": "Cancelled",
+        "SUPERSEDED": "Replaced",
+        "CONSENT_REVOKED": "Consent withdrawn"
+      },
+      "why": {
+        "CANCELLED": "The issuing clinic cancelled this referral. Bookings and exams that have not started cannot go ahead.",
+        "SUPERSEDED": "The issuing clinic replaced this referral with a new version. Use the new version; work not started under this one cannot go ahead.",
+        "CONSENT_REVOKED": "The patient withdrew consent. Work that has not started cannot go ahead, and shares with others were ended."
+      },
+      "accept": "Accept referral",
+      "accepted": "Accepted: it can now be booked.",
+      "patientKey": "Patient record key",
+      "consentToken": "Consent code from the patient",
+      "procedureCode": "Procedure code",
+      "bodyRegion": "Body region (for example HEAD)",
+      "confirm": "Accept",
+      "cancel": "Cancel",
+      "done": "Referral accepted"
+    }
   }
 }
