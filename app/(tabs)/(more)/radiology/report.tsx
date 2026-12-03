@@ -6,13 +6,14 @@ import { Badge, Banner, Button, Field, Row, Screen, T, useToast } from "@/compon
 import { QueryView, Segmented } from "@/components/kit";
 import { useRead, usePullRefresh } from "@/hooks/useRead";
 import { useAct } from "@/modules/radiology/useAct";
+import ViewerButton from "@/modules/radiology/ViewerButton";
 import { currentVersion, reportBody, reportButtons, stateKnown, type ReportLite } from "@/modules/radiology/logic";
 
 /** Report editor for the assigned radiologist: save the draft, send for peer review, sign, release. Signed and released text is read only; later changes are addenda on the web. */
 export default function RadiologyReport() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, examId } = useLocalSearchParams<{ id: string; examId?: string }>();
   const q = useRead<ReportLite>("radiology", `/reports/${encodeURIComponent(String(id ?? ""))}`, { enabled: !!id });
   const refresh = usePullRefresh(q);
   const act = useAct(async () => { await q.refetch(); });
@@ -35,6 +36,7 @@ export default function RadiologyReport() {
           <View style={{ gap: 12 }}>
             <Row style={{ justifyContent: "space-between" }}><T variant="small" muted>{`${t("radiology.report.version")} ${v.versionNo}`}</T><Badge tone={v.state === "RELEASED" ? "success" : "ocean"} label={stateKnown(v.state) ? t(`radiology.state.${v.state}`) : t("radiology.state.OTHER")} /></Row>
             {act.error ? <Banner tone="danger" body={act.error} testID="act-error" /> : null}
+            {examId ? <ViewerButton examId={String(examId)} testID="report-viewer" /> : null}
             {!editable ? <Banner tone="ink" body={t("radiology.report.lockedNote")} testID="report-locked" /> : null}
             <Segmented value={f.language} onChange={(l) => editable && setF({ ...f, language: l })} accessibilityLabel={t("radiology.report.language")} options={[{ value: "en" as const, label: "English" }, { value: "ar" as const, label: "العربية" }]} testID="report-lang" />
             <Field label={t("radiology.report.technique")} value={f.technique} onChangeText={(x) => setF({ ...f, technique: x })} editable={editable} multiline testID="report-technique" />

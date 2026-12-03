@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge, Banner, Button, Card, Checkbox, Chip, Field, Row, Screen, Sheet, T, useToast } from "@/components/ui";
@@ -32,6 +32,7 @@ export default function Round() {
   const toast = useToast();
   const qc = useQueryClient();
   const { email } = useClinicBoot();
+  const router = useRouter();
   const q = useRead<Visit>("clinic", `/home-visits/${id}`, { refetchInterval: 20_000 });
   const v = q.data;
   const orders = useRead<{ items?: LabOrder[] } | LabOrder[]>("clinic", "/nurse/lab-orders", { query: { appointmentId: v?.appointmentId }, enabled: !!v?.appointmentId });
@@ -103,6 +104,7 @@ export default function Round() {
                 {v.navigationUrl ? <Button small variant="secondary" icon="navigation" title={t("clinic.round.navigate")} onPress={() => void Linking.openURL(v.navigationUrl!)} /> : null}
               </View>
             )}
+            <Button small variant="secondary" icon="pill" title={t("clinic.mar.open")} onPress={() => router.push(`/clinic/medications?patientId=${encodeURIComponent(v.patient.id)}&appointmentId=${encodeURIComponent(v.appointmentId)}` as never)} testID="round-medications" />
             {v.patient.phone ? <Button small variant="ghost" icon="phone" title={v.patient.phone} onPress={() => void Linking.openURL(`tel:${v.patient.phone}`)} /> : null}
             {/* step tracker */}
             <Row gap={4}>{STEPS.map((s, i) => <View key={s} style={{ flex: 1, gap: 4 }}><View style={{ height: 6, borderRadius: 3, backgroundColor: i <= step ? colors.ink2 : colors.subtle }} /><T variant="caption" muted numberOfLines={1}>{t(`clinic.rounds.state.${s}`)}</T></View>)}</Row>

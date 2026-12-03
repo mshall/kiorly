@@ -29,6 +29,7 @@ export const mockToken = (deviceId: string) => `mock-${deviceId}`;
 
 /** Registers the device's push token. NEVER prompts: it only reads the current permission; the OS prompt is raised by `requestPushPermission()` after our own explainer (see `src/lib/pushPermission.ts`). */
 export async function registerPush(product: Product, s: Session): Promise<"registered" | "mock" | "skipped"> {
+  if (product === "radiology") return registerRadiologyPush();
   if (!s.deviceRecordId) return "skipped";
   let token = mockToken(s.deviceId); let provider: "expo" | "mock" = "mock";
   let d: PushDiag = { provider: "mock", reason: Platform.OS === "web" ? "web" : "pending", token, message: "" };
@@ -89,3 +90,17 @@ void ensureNotificationChannels(Platform.OS, Notifications).catch(() => {});
 
 /** Forget the local push token state when the last account signs out (the server row is removed with the device record). */
 export const resetPushDiag = () => setDiag({ provider: "mock", reason: "pending", token: null, message: "" });
+
+
+/** Radiology has no device records: the token goes to `POST /v1/push/devices` and the Radiology API pushes through the ADR-101 hub path it is configured with.
+ *  Only a real Expo token is registered; a simulator or a build without a project id keeps the in-app inbox and sends nothing. */
+export async function registerRadiologyPush(): Promise<"registered" | "mock" | "skipped"> {
+  if (Platform.OS === "web") return "skipped";
+  try {
+    const perm = await Notifications.getPermissionsAsync(); const projectId = getProjectId();
+    if (!perm.granted || !projectId) return "mock";
+    const t = await Notifications.getExpoPushTokenAsync({ projectId });
+    await api.post("radiology", "/push/devices", { platform: "expo", token: t.data });
+    return "registered";
+  } catch { return "mock"; }
+}
