@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Badge, Banner, Button, Card, Row, Screen, T } from "@/components/ui";
 import { QueryView, SectionTitle } from "@/components/kit";
@@ -15,6 +15,7 @@ interface BookingRow { id: string; state: string; modality: string; starts_at: s
 /** Day schedule per machine. Reception sees names and can confirm, check in, mark no-show or cancel; other roles see the anonymous schedule. The API decides who may do what. */
 export default function RadiologySchedule() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { sessions } = useSessions();
   const canRegister = !!sessions.radiology?.bootstrap?.permissions?.includes("radiology.register");
   const [date, setDate] = useState(todayIso());
@@ -45,6 +46,7 @@ export default function RadiologySchedule() {
                 </Row>
                 {r.patient_name ? <T>{r.patient_name}</T> : null}
                 <T variant="small" muted>{stateKnown(r.state) ? t(`radiology.state.${r.state}`) : t("radiology.state.OTHER")}</T>
+                {canRegister ? <Button small variant="secondary" icon="card" title={t("deskPay.open")} onPress={() => router.push({ pathname: "/pay/collect", params: { product: "radiology", id: r.booking_id, title: r.patient_name ?? r.modality } } as never)} testID={`pay-open-${r.booking_id}`} /> : null}
                 <ActionRow acts={bookingActions(r.state, canRegister).map((a) => ({ ...a, path: bookingPath(a, r.booking_id) }))} busy={act.busy} onRun={(a) => void act.run(a.key, "post", a.path)} testID={`acts-${r.booking_id}`} />
               </Card>
             ))}
