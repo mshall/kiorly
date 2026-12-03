@@ -48,7 +48,7 @@ export default function CollectPayment() {
       {p.title ? <T variant="h2" accessibilityRole="header">{p.title}</T> : null}
       {p.balanceMinor ? <KV k={t("deskPay.due")} v={money(Number(p.balanceMinor), p.currency ?? "EGP", lang)} /> : null}
       {!online ? <Banner tone="warning" body={t("deskPay.offline")} testID="pay-offline" /> : null}
-      {fail ? <Banner tone={fail === "FEATURE_DISABLED" || fail === "ONLINE_PAY_NOT_CONFIGURED" ? "ink" : "warning"} body={errText(fail)} testID={`pay-fail-${fail}`} /> : null}
+      {fail ? <Banner tone={fail === "FEATURE_DISABLED" || fail === "ONLINE_PAY_NOT_CONFIGURED" || fail === "MARKETPLACE_PAYMENT_NOT_ENABLED" ? "ink" : "warning"} body={errText(fail)} testID={`pay-fail-${fail}`} /> : null}
 
       <SectionTitle title={t("deskPay.online")} />
       {!on ? <Banner tone="ink" body={t("deskPay.err.FEATURE_DISABLED")} testID="pay-off" /> : link ? (

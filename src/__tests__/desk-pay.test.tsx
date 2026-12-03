@@ -46,6 +46,10 @@ beforeEach(() => {
 afterEach(async () => { markOnline(true); await setLang("ar"); });
 
 describe("front-desk pay logic", () => {
+  it("a new 72-hour link (REQUIRES_METHOD) is waiting; a Kiorex booking refusal is worded", () => {
+    expect(payUi("REQUIRES_METHOD")).toBe("pending"); expect(openLink([{ intentId: "l", purpose: "FULL", amountMinor: 1, currency: "EGP", status: "REQUIRES_METHOD", payUrl: "https://pay.example.test/l/abc" }])?.intentId).toBe("l");
+    expect(classifyPayError(new ApiError(409, "HTTP_409", "m", { error: "MARKETPLACE_PAYMENT_NOT_ENABLED" }))).toBe("MARKETPLACE_PAYMENT_NOT_ENABLED");
+  });
   it("counts only SUCCEEDED or PARTIALLY_REFUNDED as paid", () => {
     expect(payUi("SUCCEEDED")).toBe("paid"); expect(payUi("PARTIALLY_REFUNDED")).toBe("paid"); expect(payUi("AUTHORIZED")).toBe("pending"); expect(payUi("PROCESSING")).toBe("pending"); expect(payUi("FAILED")).toBe("failed"); expect(payUi("REFUNDED")).toBe("refunded");
   });

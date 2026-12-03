@@ -40,7 +40,7 @@ export function parseAmount(text: string): number | null {
   const t = text.trim().replace(/,/g, "."); if (!/^\d{1,9}(\.\d{1,2})?$/.test(t)) return null;
   const [a, b = ""] = t.split("."); const v = Number(a) * 100 + Number((b + "00").slice(0, 2)); return v > 0 ? v : null;
 }
-export const PAY_REFUSALS = ["FEATURE_DISABLED", "ONLINE_PAY_NOT_CONFIGURED", "PAY_NOT_CONFIGURED", "PAY_UNAVAILABLE", "NOTHING_DUE", "OVERPAYMENT", "REFUND_EXCEEDS_PAID", "REFUND_TOO_LARGE", "USE_KIORLY_PAY", "VERSION_CONFLICT"] as const;
+export const PAY_REFUSALS = ["FEATURE_DISABLED", "ONLINE_PAY_NOT_CONFIGURED", "PAY_NOT_CONFIGURED", "PAY_UNAVAILABLE", "NOTHING_DUE", "OVERPAYMENT", "REFUND_EXCEEDS_PAID", "REFUND_TOO_LARGE", "USE_KIORLY_PAY", "VERSION_CONFLICT", "MARKETPLACE_PAYMENT_NOT_ENABLED"] as const;
 export type PayFailure = "offline" | "unknown" | "forbidden" | (typeof PAY_REFUSALS)[number] | "generic";
 export function classifyPayError(e: unknown): PayFailure {
   if (!(e instanceof ApiError)) return "generic";
