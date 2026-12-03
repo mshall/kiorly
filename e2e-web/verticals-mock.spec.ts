@@ -6,7 +6,7 @@ const SHOTS = process.env.SHOTS_DIR ?? new URL('../Docs/screenshots/verticals/',
 mkdirSync(SHOTS, { recursive: true });
 const J = (body: unknown, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: JSON.stringify(body) });
 const ENT = { key: 'mobile_staff_app', enabled: true, requiredPlan: 'PRO', reason: null };
-const boot = (product: string, role: string, extra: Record<string, unknown> = {}) => ({ apiVersion: 1, product, serverTime: new Date().toISOString(), user: { id: 'u1', name: role === 'NURSE' ? 'Sara Adel' : 'Dr Omar Khaled', email: 'u@demo.test', role, roles: [role] }, org: { id: 'o1', name: 'Demo', plan: 'PRO' }, entitlement: ENT, safetyAlertsOnly: false, modules: [], upgrade: null, permissions: ['radiology.view', 'radiology.report', 'radiology.images.view', 'dental.billing.view'], flags: { 'dental.staff_app': true, 'nurse.mar': true }, device: { status: 'ACTIVE' }, ...extra });
+const boot = (product: string, role: string, extra: Record<string, unknown> = {}) => ({ apiVersion: 1, product, serverTime: new Date().toISOString(), user: { id: 'u1', name: role === 'NURSE' ? 'Sara Adel' : 'Dr Omar Khaled', email: 'u@demo.test', role, roles: [role] }, org: { id: 'o1', name: 'Demo', plan: 'PRO' }, entitlement: ENT, safetyAlertsOnly: false, modules: [], upgrade: null, permissions: ['radiology.view', 'radiology.report', 'radiology.images.view', 'radiology.register', 'dental.billing.view', 'dental.billing.manage'], flags: { 'dental.staff_app': true, 'nurse.mar': true, 'dental.kiorly_pay': true }, device: { status: 'ACTIVE' }, ...extra });
 
 type Calls = { method: string; url: string; body: unknown }[];
 async function mockAll(page: Page, calls: Calls, over: Record<string, unknown> = {}) {
@@ -28,6 +28,11 @@ async function mockAll(page: Page, calls: Calls, over: Record<string, unknown> =
       'GET clinic/nurse/mar/patients/p1/orders': { items: [{ id: 'o1', patientId: 'p1', source: 'PHOTO', prescriberName: 'Dr Laila Hassan', orderedOn: '2026-12-01', expiresOn: '2099-12-31', controlled: false, status: 'ACTIVE', lines: [{ medicineName: 'Ceftriaxone 1 g', dose: '1 g', route: 'IV', frequency: 'once daily' }] }, { id: 'o2', patientId: 'p1', source: 'SHARED', prescriberName: 'Dr Laila Hassan', orderedOn: '2026-12-01', expiresOn: '2099-12-31', controlled: true, status: 'ACTIVE', lines: [{ medicineName: 'Morphine 10 mg', dose: '5 mg', route: 'SC' }] }] },
       'GET clinic/nurse/mar/patients/p1/administrations': { items: [{ id: 'g1', medicineName: 'Paracetamol 1 g', dose: '1 g', route: 'PO', administeredAt: '2026-12-02T08:00:00Z', doctorOrderId: 'o1' }] },
       'POST clinic/nurse/mar/administrations': { id: 'g2' },
+      'GET radiology/me': { kiorlyPay: true },
+      'GET radiology/bookings/b1/online-payments': [{ intentId: 'pi0', purpose: 'DEPOSIT', model: 'STANDALONE', amountMinor: 50000, currency: 'EGP', status: 'SUCCEEDED', capturedMinor: 50000, refundedMinor: 0, payUrl: null, refunds: [] }],
+      'POST radiology/bookings/b1/online-payments': { intentId: 'pi1', purpose: 'FULL', model: 'STANDALONE', amountMinor: 150000, currency: 'EGP', status: 'REQUIRES_ACTION', payUrl: 'https://pay.mock.test/c/pi1', replayed: false },
+      'GET dental/invoices/i1/online-payments': { payments: [] },
+      'POST dental/invoices/i1/online-payments': { intentId: 'pd1', purpose: 'PARTIAL', model: 'STANDALONE', amountMinor: 50000, currency: 'EGP', status: 'REQUIRES_ACTION', payUrl: 'https://pay.mock.test/c/pd1' },
     };
     if (k in R) { const v = R[k] as { __status?: number; body?: unknown }; return v && typeof v === 'object' && '__status' in v ? r.fulfill(J(v.body, v.__status)) : r.fulfill(J(v)); }
     if (req.method() === 'GET') return r.fulfill(J([]));
@@ -89,6 +94,40 @@ for (const lang of ['en', 'ar'] as const) {
       await shot(page, `staff-nurse-record-dose-${lang}`);
       await page.getByTestId('mar-confirm').click();
       await expect.poll(() => calls.filter((c) => c.url === 'POST clinic/nurse/mar/administrations').map((c) => c.body)).toEqual([{ patientId: 'p1', doctorOrderId: 'o2', visitAppointmentId: 'a1', medicineName: 'Morphine 10 mg', dose: '5 mg', route: 'SC', witnessName: 'Nurse Hana' }]);
+    });
+  });
+}
+
+for (const lang of ['en', 'ar'] as const) {
+  test.describe(`staff front-desk pay (${lang})`, () => {
+    test('radiology: create a payment link, QR shown, status paid only from the signed status', async ({ page }) => {
+      const calls: Calls = []; let created = false;
+      await mockAll(page, calls, {});
+      await page.route(/radiology\.mock\.test\/v1\/bookings\/b1\/online-payments/, async (r) => {
+        if (r.request().method() === 'OPTIONS') return r.fulfill(J({}));
+        if (r.request().method() === 'POST') { created = true; calls.push({ method: 'POST', url: 'POST radiology/bookings/b1/online-payments', body: r.request().postDataJSON() }); return r.fulfill(J({ intentId: 'pi1', purpose: 'FULL', amountMinor: 150000, currency: 'EGP', status: 'REQUIRES_ACTION', payUrl: 'https://pay.mock.test/c/pi1' }, 201)); }
+        return r.fulfill(J([...(created ? [{ intentId: 'pi1', purpose: 'FULL', amountMinor: 150000, currency: 'EGP', status: 'REQUIRES_ACTION', payUrl: 'https://pay.mock.test/c/pi1' }] : []), { intentId: 'pi0', purpose: 'DEPOSIT', amountMinor: 50000, currency: 'EGP', status: 'SUCCEEDED', payUrl: null, refunds: [] }]));
+      });
+      await signIn(page, 'radiology', lang);
+      await page.goto('/pay/collect?product=radiology&id=b1&title=Mona%20Hassan');
+      await expect(page.getByTestId('pay-create-link')).toBeVisible();
+      await shot(page, `staff-pay-radiology-start-${lang}`);
+      await page.getByTestId('pay-create-link').click();
+      await expect(page.getByTestId('pay-qr')).toBeVisible();
+      await expect(page.getByTestId('pay-state-pi1')).toHaveText(lang === 'en' ? 'Waiting for the patient' : 'بانتظار المريض');
+      await expect(page.getByTestId('pay-state-pi0')).toHaveText(lang === 'en' ? 'Paid' : 'مدفوع');
+      expect(calls.filter((c) => c.url === 'POST radiology/bookings/b1/online-payments').map((c) => c.body)).toEqual([{ purpose: 'FULL', channel: 'pos' }]);
+      await page.waitForTimeout(4000); // let the confirmation toast fade before the picture
+      await shot(page, `staff-pay-radiology-qr-${lang}`);
+    });
+    test('dental: part payment link and cash on the invoice', async ({ page }) => {
+      const calls: Calls = []; await mockAll(page, calls); await signIn(page, 'dental', lang);
+      await page.goto('/pay/collect?product=dental&id=i1&title=INV-2026-0012&balanceMinor=100000&currency=EGP&rev=4');
+      await expect(page.getByTestId('pay-amount')).toBeVisible();
+      await page.getByTestId('pay-cash-amount').fill('200'); await page.getByTestId('pay-record-cash').click();
+      await expect.poll(() => calls.filter((c) => c.url === 'POST dental/invoices/i1/payments').map((c) => c.body)).toEqual([{ amountMinor: 20000, method: 'CASH', expectedRev: 4 }]);
+      await page.getByTestId('pay-amount').fill('500');
+      await shot(page, `staff-pay-dental-${lang}`);
     });
   });
 }
