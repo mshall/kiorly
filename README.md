@@ -32,6 +32,18 @@ Matrix of every feature by app: [`_docs/mobile/MOBILE_STATUS_AND_TESTING.md`](..
 
 All three follow the lab-orders rules: a clinical write is **never queued** (offline shows "nothing was sent"), server refusals are classified (`PRACTITIONER_NOT_VERIFIED`, `RADIOLOGY_REFERRAL_NO_CONSENT`, duplicates with an explicit "issue anyway", `SUBMISSION_NOT_PENDING`), strings are EN/AR with Western digits (`clinic.radiology.*`, `clinic.erx.*`, `clinic.registrations.*`). Registration review never merges charts and never shows more than masked identifiers for existing patients.
 
+## Radiology, Dental and Nurse verticals (3 Dec 2026)
+Matrix, commits and method: workspace `_docs/mobile/MOBILE_STATUS_AND_TESTING.md`, section "Radiology, Dental and Nurse verticals in both apps".
+
+| Screen | Where | API | Tests |
+|---|---|---|---|
+| Image viewer launch | Radiology worklists and the report screen ("Open images") | `POST /v1/exams/:id/viewer-launch` (5-minute token; the server writes VIEWER_LAUNCHED, then IMAGE_VIEWED; the app opens https only) | `verticals-mobile-screens.test.tsx`, `e2e-web/verticals-mock.spec.ts` |
+| Radiology push | after sign-in, with notification permission | `POST /v1/push/devices` (real Expo token only) | n/a (simulators get no token) |
+| Dental billing | Dental patient > Billing tab | `GET /v1/invoices?patientRef=` (read only) | both |
+| Nurse medications | Home visit > Medications | `/nurse/mar/patients/:id/orders`, `/administrations`, `POST /nurse/mar/administrations` (flag `nurse.mar`; a controlled medicine needs a witness; never queued offline) | both |
+
+Hermetic web flows (no backend): build with `EXPO_PUBLIC_{CLINIC,PHARMACY,LAB}_API=http://<p>.mock.test/api/v1 EXPO_PUBLIC_{RADIOLOGY,DENTAL}_API=http://<p>.mock.test/v1 npx expo export --platform web --output-dir $WEB_DIR`, then `cd e2e-web && WEB_DIR=$WEB_DIR npx playwright test -c verticals.config.ts`. EN and AR screenshots: `Docs/screenshots/verticals/`.
+
 ## Push notifications
 
 What is real and testable today (no credentials needed): permission flow, token registration (mock token when Expo cannot issue one), token upload to `PUT /mobile/devices/:id/push-token`, one router for every notification (`src/lib/notifications.ts`: critical lab alert, SOS, `order.received`, upgrade request, plus the existing Rx / lab / clinic ids), tap while running / backgrounded / cold start, foreground banner + haptic + inbox refresh, app-icon badge = unread inbox + open alerts.
