@@ -9,7 +9,7 @@ import { useRead, usePullRefresh } from "@/hooks/useRead";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { usePh } from "@/modules/pharmacy/hooks";
-import { anyQuantityUnconfirmed, canOverride, drugName, errText, hasScreen, needsQuantityConfirm, parseConfirmQuantity, reviewIndicator, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
+import { anyQuantityUnconfirmed, canOverride, drugName, errText, remainingQty, hasScreen, needsQuantityConfirm, parseConfirmQuantity, reviewIndicator, rxActions, summarizeChecks, validReason, type SafetyCheck } from "@/modules/pharmacy/lib";
 import { useTheme } from "@/theme";
 import { haptic } from "@/lib/haptics";
 import { uid } from "@/offline/queue";
@@ -52,7 +52,7 @@ export default function RxDetail() {
       if (v?.validated === false) throw new Error(v.issues?.map((i) => i.message ?? i.code).join(", ") || "Prescription failed validation");
       await rx.refetch();
     }
-    const items = (rx.data?.lines ?? []).filter((l) => l.drugId ?? l.drug?.id).map((l) => ({ prescriptionLineId: l.id, drugId: (l.drugId ?? l.drug?.id) as string, quantity: l.quantity ?? 1 }));
+    const items = (rx.data?.lines ?? []).filter((l) => (l.drugId ?? l.drug?.id) && remainingQty(l) > 0).map((l) => ({ prescriptionLineId: l.id, drugId: (l.drugId ?? l.drug?.id) as string, quantity: remainingQty(l) }));
     const d = await api.post<Dispensing>("pharmacy", "/dispensings", { prescriptionId: id, items });
     setDisp(d);
   });

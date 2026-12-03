@@ -21,6 +21,17 @@ export const pharmacyStrings = {
   "controlledBadge": "Controlled",
   "coldChain": "Cold chain",
   "offlineOnly": "You are offline. This action needs a connection.",
+  "err": {
+    "PATIENT_MISMATCH": "This prescription belongs to another patient.",
+    "RX_EXPIRED": "The prescription has expired and cannot be dispensed.",
+    "CONTROLLED_NOT_PERMITTED": "Controlled medicines cannot be dispensed from an electronic prescription.",
+    "PARTIAL_REASON_REQUIRED": "Record why less than the prescribed quantity is dispensed.",
+    "PARTIAL_NOT_PERMITTED": "This pharmacy dispenses electronic prescriptions in full only.",
+    "EXCEEDS_PRESCRIBED": "More than the remaining prescribed quantity.",
+    "RX_CANCELLED": "The prescriber cancelled this prescription.",
+    "RX_SUPERSEDED": "The prescriber replaced this prescription with a new version.",
+    "UPLOAD_QUARANTINED": "The file did not pass the security scan and was not saved."
+  },
   "rx": {
     "title": "Prescription",
     "detail": "Prescription",
@@ -288,6 +299,17 @@ export const pharmacyStrings = {
   "controlledBadge": "خاضع للرقابة",
   "coldChain": "سلسلة تبريد",
   "offlineOnly": "أنت غير متصل. هذا الإجراء يحتاج إلى اتصال.",
+  "err": {
+    "PATIENT_MISMATCH": "هذه الوصفة تخص مريضًا آخر.",
+    "RX_EXPIRED": "انتهت صلاحية الوصفة ولا يمكن صرفها.",
+    "CONTROLLED_NOT_PERMITTED": "لا يمكن صرف الأدوية الخاضعة للرقابة من وصفة إلكترونية.",
+    "PARTIAL_REASON_REQUIRED": "سجّل سبب صرف كمية أقل من الموصوفة.",
+    "PARTIAL_NOT_PERMITTED": "تصرف هذه الصيدلية الوصفات الإلكترونية كاملة فقط.",
+    "EXCEEDS_PRESCRIBED": "الكمية أكبر من المتبقي في الوصفة.",
+    "RX_CANCELLED": "ألغى الطبيب هذه الوصفة.",
+    "RX_SUPERSEDED": "استبدل الطبيب هذه الوصفة بنسخة جديدة.",
+    "UPLOAD_QUARANTINED": "لم يجتز الملف الفحص الأمني ولم يُحفظ."
+  },
   "rx": {
     "title": "وصفة",
     "detail": "الوصفة",

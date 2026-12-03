@@ -103,8 +103,13 @@ export const errText = (e: unknown, t: (k: string) => string) => {
   if (isRoleDenied(e)) return t("common.notAllowed");
   if (e instanceof ApiError && e.isNetwork) return t("pharmacy.offlineOnly");
   if (e instanceof ApiError && e.code === "WITNESS_MUST_DIFFER") return t("pharmacy.controlled.mustDiffer");
+  // Pharmacy API dispensing codes (2 Dec 2026 closure): a localised sentence instead of the API's English message
+  if (e instanceof ApiError && e.code && (PH_ERR_CODES as readonly string[]).includes(e.code)) return t(`pharmacy.err.${e.code}`);
   return (e as Error)?.message || t("common.failed");
 };
+export const PH_ERR_CODES = ["PATIENT_MISMATCH", "RX_EXPIRED", "CONTROLLED_NOT_PERMITTED", "PARTIAL_REASON_REQUIRED", "PARTIAL_NOT_PERMITTED", "EXCEEDS_PRESCRIBED", "RX_CANCELLED", "RX_SUPERSEDED", "UPLOAD_QUARANTINED"] as const;
+/** The quantity still to dispense on a prescription line (a partly dispensed line must not ask for the full quantity again: the API answers EXCEEDS_PRESCRIBED). */
+export const remainingQty = (l: { quantity?: number; qtyDispensed?: number }) => Math.max((l.quantity ?? 1) - (l.qtyDispensed ?? 0), 0);
 export const drugName = (d: { brandName?: string; brandNameAr?: string | null; name?: string } | null | undefined, ar: boolean) => (ar ? d?.brandNameAr || d?.brandName : d?.brandName) ?? d?.name ?? "";
 
 export const countDrugsKey = (id: string) => `kw-ph-count-${id}`;
