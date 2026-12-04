@@ -18,6 +18,7 @@ import { haptic } from "@/lib/haptics";
 import { SignOutSheet, type SignOutTarget } from "@/components/SignOutSheet";
 import { LiteBadge } from "@/components/lite";
 import { isLite } from "@/lite/logic";
+import { onboardingEnabled } from "@/modules/onboarding/logic";
 
 export default function Me() {
   const { t, i18n } = useTranslation();
@@ -54,6 +55,7 @@ export default function Me() {
         );
       })}
       <Button title={t("signIn.addAccount")} variant="secondary" icon="plus" onPress={() => router.push("/sign-in")} />
+      {onboardingEnabled(process.env.EXPO_PUBLIC_KIORLY_ONBOARDING, products.map((p) => sessions[p]?.bootstrap?.flags)) ? row("award", t("onboarding.title"), t("onboarding.meHint"), "/onboarding") : null}
 
       <SectionTitle title={t("me.security")} />
       <Card style={{ gap: 12 }}>

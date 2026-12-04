@@ -107,7 +107,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           if (needsExchange(p)) {
             // Radiology / Dental: trade the refreshed ID token (same nonce) for a new product session; any refusal ends the session (sign in again)
             if (!t.idToken || !s.passportNonce) return false;
-            try { const ps = await exchangeForProduct(p, { idToken: t.idToken, nonce: s.passportNonce }); await commit(p, { ...s, token: ps.token, refreshToken: t.refreshToken ?? s.refreshToken, idToken: t.idToken }); return true; }
+            try { const ps = await exchangeForProduct(p, { idToken: t.idToken, nonce: s.passportNonce }); await commit(p, { ...s, token: ps.token, refreshToken: t.refreshToken ?? s.refreshToken, idToken: t.idToken, passportAccessToken: t.accessToken }); return true; }
             catch { return false; }
           }
           await commit(p, { ...s, token: t.accessToken, refreshToken: t.refreshToken ?? s.refreshToken, idToken: t.idToken ?? s.idToken });
@@ -167,7 +167,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (needsExchange(p)) {
       // Radiology and Dental answer their own session for the app's ID token (POST /v1/auth/passport, client "mobile")
       const ps = await signInToProduct(p, tokens.idToken!, nonce, chooseOrg ?? (async (orgs) => orgs[0]?.id ?? null));
-      return establish(p, { ...base, token: ps.token, userName: ps.displayName || label, passportNonce: nonce, productOrgId: ps.orgId });
+      return establish(p, { ...base, token: ps.token, userName: ps.displayName || label, passportNonce: nonce, productOrgId: ps.orgId, passportAccessToken: tokens.accessToken });
     }
     return establish(p, { ...base, token: tokens.accessToken });
   }, [establish]);
