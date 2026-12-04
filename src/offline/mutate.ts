@@ -1,7 +1,7 @@
 import { api, request, type Method } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type { Product } from "@/api/products";
-import { enqueue, flush, uid, type Precondition } from "./queue";
+import { enqueue, flush, getQueue, loadQueue, uid, type Precondition } from "./queue";
 import { markOnline } from "./network";
 
 export interface MutateOpts {
@@ -11,12 +11,22 @@ export interface MutateOpts {
   queueable?: boolean;
   precondition?: Precondition;
   idempotencyKey?: string;
+  /** S14: queue after this op (never sent before it). */
+  after?: string;
+  /** S14: clinical write (see QueuedOp.clinical). */
+  clinical?: boolean;
 }
 export type MutateResult<T> = { queued: false; data: T } | { queued: true; opId: string };
 
 /** Send now; if the device is offline and the write is queueable, persist it and report `queued`. */
 export async function mutate<T = unknown>(product: Product, method: Method, path: string, body: unknown, o: MutateOpts): Promise<MutateResult<T>> {
   const idempotencyKey = o.idempotencyKey ?? uid() + uid();
+  const extra = { ...(o.after ? { after: o.after } : {}), ...(o.clinical ? { clinical: true } : {}) };
+  if (o.after && o.queueable) {
+    // its prerequisite is still waiting: this one must not overtake it, even if the network is back for a moment
+    await loadQueue();
+    if (getQueue().some((x) => x.id === o.after)) { const op = await enqueue({ product, owner: o.owner, method, path, body, label: o.label, precondition: o.precondition, idempotencyKey, ...extra }); return { queued: true, opId: op.id }; }
+  }
   try {
     const data = await request<T>(product, method, path, { body: body ?? {}, idempotencyKey });
     markOnline(true);
@@ -25,7 +35,7 @@ export async function mutate<T = unknown>(product: Product, method: Method, path
     if (e instanceof ApiError && e.isNetwork) {
       markOnline(false);
       if (o.queueable) {
-        const op = await enqueue({ product, owner: o.owner, method, path, body, label: o.label, precondition: o.precondition, idempotencyKey });
+        const op = await enqueue({ product, owner: o.owner, method, path, body, label: o.label, precondition: o.precondition, idempotencyKey, ...extra });
         return { queued: true, opId: op.id };
       }
     }

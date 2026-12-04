@@ -2,7 +2,8 @@ import type { Product } from "@/api/products";
 import type { IconName } from "@/components/Icon";
 import type { Bootstrap, ModuleDef } from "@/api/types";
 import { RADIOLOGY_TILES } from "@/modules/radiology/logic";
-import { DENTAL_PRODUCT_TILES } from "@/modules/dental/product";
+import { DENTAL_PRODUCT_TILES, DENTAL_DESK_TILES, dentalDeskTiles } from "@/modules/dental/product";
+import { FIELD_TILE, fieldAvailable } from "@/modules/field/logic";
 
 /** Module tiles. `key` is the `modules[].key` returned by `/mobile/bootstrap`; the route files live under app/<product>/. Titles: i18n `tiles.<key>.title|desc`. */
 export interface Tile { key: string; product: Product; route: string; icon: IconName; /** shown as a quick action on Home */ quick?: boolean }
@@ -41,15 +42,19 @@ export const TILES: Tile[] = [
   { key: "lab.growth", product: "lab", route: "/lab/growth", icon: "share" },
   ...RADIOLOGY_TILES,
   ...DENTAL_PRODUCT_TILES,
+  ...DENTAL_DESK_TILES,
+  FIELD_TILE,
 ];
 
 export const tileByKey = (k: string) => TILES.find((t) => t.key === k);
 
 /** Tiles the signed-in user may open: enabled modules from the product bootstrap (entitlement off => none). */
-export function tilesFor(product: Product, modules: Pick<ModuleDef, "key" | "enabled">[] | undefined, bootstrap?: Pick<Bootstrap, "user" | "flags" | "entitlements"> | null): Tile[] {
-  void bootstrap;
+export function tilesFor(product: Product, modules: Pick<ModuleDef, "key" | "enabled">[] | undefined, bootstrap?: (Pick<Bootstrap, "user" | "flags" | "entitlements"> & { org?: Partial<Bootstrap["org"]> & { packs?: string[] } }) | null): Tile[] {
   if (!modules) return [];
   const on = new Set(modules.filter((m) => m.enabled).map((m) => m.key));
+  // Derived tiles (world-class wave 2): the server's module list stays the source; these appear only next to a module the server enabled.
+  if (product === "clinic" && fieldAvailable(bootstrap, on)) on.add(FIELD_TILE.key);
+  if (product === "dental") for (const k of dentalDeskTiles(on, (bootstrap as { permissions?: string[] } | null | undefined)?.permissions ?? [])) on.add(k);
   return TILES.filter((t) => t.product === product && on.has(t.key));
 }
 

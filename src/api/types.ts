@@ -12,7 +12,7 @@ export interface Bootstrap {
   product: Product;
   serverTime: string;
   user: { id: string; name: string; email: string; role: string; roles: string[]; locale?: string; isOwner?: boolean; branchId?: string; signatory?: boolean };
-  org: { id: string; name: string; nameAr?: string; slug?: string; plan: Plan; rawPlan?: string; edition?: string; mode?: string };
+  org: { id: string; name: string; nameAr?: string; slug?: string; plan: Plan; rawPlan?: string; edition?: string; mode?: string; /** Clinic add-on packs (e.g. `pack_physio`), when the server sends them. */ packs?: string[]; marketCode?: string | null };
   entitlement: Entitlement;
   safetyAlertsOnly: boolean;
   modules: ModuleDef[];
@@ -42,6 +42,10 @@ export interface Session {
   auth?: "password" | "passport";
   /** Passport id_token, kept only for RP-initiated sign-out (`id_token_hint`). SecureStore only. */
   idToken?: string;
+  /** Radiology and Dental: the nonce sent with the Passport sign-in, kept to trade a refreshed ID token for a new product session (SecureStore only). */
+  passportNonce?: string;
+  /** Radiology and Dental: the practice this product session belongs to (chosen at sign-in when the person has several). */
+  productOrgId?: string;
   userName: string;
   email: string;
   deviceId: string;        // client-generated install id

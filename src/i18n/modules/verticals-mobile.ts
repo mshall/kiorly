@@ -6,7 +6,7 @@ const en = {
   } },
   dental: { billing: {
     none: "No invoices for this patient", invoiced: "Invoiced", paid: "Paid", balance: "Balance due", due: "Due: {{amount}}", drafts_one: "{{count}} draft invoice not issued yet", drafts_other: "{{count}} draft invoices not issued yet",
-    state: { DRAFT: "Draft", UNPAID: "Unpaid", PARTIALLY_PAID: "Part paid", PAID: "Paid", OVERPAID: "Overpaid", VOID: "Void" }, webOnly: "Issuing invoices, payments and refunds are done on the web.",
+    state: { DRAFT: "Draft", UNPAID: "Unpaid", PARTIALLY_PAID: "Part paid", PAID: "Paid", OVERPAID: "Overpaid", VOID: "Void" }, webOnly: "Refunds and voids are done on the web.",
   } },
   clinic: { mar: {
     title: "Medications", open: "Medications", needPatient: "Open this screen from a home visit.", orders: "Doctor's orders", given: "Given recently", noOrders: "No doctor's orders for this patient", noGiven: "Nothing recorded yet",
@@ -24,7 +24,7 @@ const ar = {
   } },
   dental: { billing: {
     none: "لا توجد فواتير لهذا المريض", invoiced: "المفوتر", paid: "المدفوع", balance: "الرصيد المستحق", due: "المستحق: {{amount}}", drafts_one: "مسودة فاتورة واحدة لم تصدر", drafts_other: "مسودات فواتير لم تصدر: {{count}}",
-    state: { DRAFT: "مسودة", UNPAID: "غير مدفوعة", PARTIALLY_PAID: "مدفوعة جزئيًا", PAID: "مدفوعة", OVERPAID: "مدفوعة بالزيادة", VOID: "ملغاة" }, webOnly: "إصدار الفواتير والمدفوعات والاسترداد يتم من الويب.",
+    state: { DRAFT: "مسودة", UNPAID: "غير مدفوعة", PARTIALLY_PAID: "مدفوعة جزئيًا", PAID: "مدفوعة", OVERPAID: "مدفوعة بالزيادة", VOID: "ملغاة" }, webOnly: "الاسترداد وإلغاء الفواتير يتمان من الويب.",
   } },
   clinic: { mar: {
     title: "الأدوية", open: "الأدوية", needPatient: "افتح هذه الشاشة من زيارة منزلية.", orders: "أوامر الطبيب", given: "أُعطيت مؤخرًا", noOrders: "لا توجد أوامر طبيب لهذا المريض", noGiven: "لم يُسجَّل شيء بعد",

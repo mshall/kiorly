@@ -8,7 +8,7 @@ import { KV, SectionTitle, StatTile } from "@/components/kit";
 import { EmptyState } from "@/components/states";
 import { useQueue, useSyncStatus } from "@/hooks/useRead";
 import { useOnline } from "@/offline/network";
-import { resolve, type QueuedOp } from "@/offline/queue";
+import { dependentsOf, resolve, type QueuedOp } from "@/offline/queue";
 import { syncNow } from "@/offline/mutate";
 import { useSessions } from "@/auth/SessionProvider";
 import { PRODUCT_META } from "@/api/products";
@@ -25,7 +25,13 @@ export default function SyncCentre() {
   const [sel, setSel] = useState<QueuedOp | null>(null);
   const [busy, setBusy] = useState(false);
   const run = async () => { setBusy(true); try { for (const sess of Object.values(sessions)) await syncNow(sess!.email); await qc.invalidateQueries(); } finally { setBusy(false); } };
-  const act = async (a: "keepMine" | "retry" | "discard") => { if (!sel) return; await resolve(sel.id, a); setSel(null); if (a !== "discard") void run(); toast.show(a === "discard" ? t("sync.discard") : t("sync.keepMine")); };
+  const [confirmClinical, setConfirmClinical] = useState(false);
+  const act = async (a: "keepMine" | "retry" | "discard") => {
+    if (!sel) return;
+    // S14: a clinical record (vitals, visit note, sign-off) is never thrown away with one tap
+    if (a === "discard" && sel.clinical && !confirmClinical) { setConfirmClinical(true); return; }
+    await resolve(sel.id, a, { confirmClinical: true }); setSel(null); setConfirmClinical(false); if (a !== "discard") void run(); toast.show(a === "discard" ? t("sync.discard") : t("sync.keepMine"));
+  };
   return (
     <Screen testID="sync-centre">
       <Stack.Screen options={{ title: t("sync.title") }} />
@@ -43,8 +49,9 @@ export default function SyncCentre() {
           {o.error ? <T variant="caption" muted>{o.error}</T> : null}
         </Card>
       ))}
-      <Sheet visible={!!sel} onClose={() => setSel(null)} title={sel?.status === "conflict" ? t("sync.conflictTitle") : sel?.label ?? ""} testID="conflict-sheet"
-        footer={<View style={{ gap: 8 }}><Button title={sel?.status === "conflict" ? t("sync.keepMine") : t("sync.retry")} onPress={() => void act(sel?.status === "conflict" ? "keepMine" : "retry")} testID="conflict-keep" /><Button variant="secondary" title={t("sync.discard")} onPress={() => void act("discard")} testID="conflict-discard" /></View>}>
+      <Sheet visible={!!sel} onClose={() => { setSel(null); setConfirmClinical(false); }} title={sel?.status === "conflict" ? t("sync.conflictTitle") : sel?.label ?? ""} testID="conflict-sheet"
+        footer={<View style={{ gap: 8 }}><Button title={sel?.status === "conflict" ? t("sync.keepMine") : t("sync.retry")} onPress={() => void act(sel?.status === "conflict" ? "keepMine" : "retry")} testID="conflict-keep" /><Button variant="secondary" title={confirmClinical ? t("wcStaff.field.discardClinicalConfirm") : t("sync.discard")} onPress={() => void act("discard")} testID="conflict-discard" /></View>}>
+        {confirmClinical ? <Banner tone="danger" body={t("wcStaff.field.discardClinicalBody", { count: dependentsOf(sel?.id ?? "").length })} testID="discard-clinical" /> : null}
         {sel?.status === "conflict" ? <Banner tone="warning" body={t("sync.conflictBody")} /> : null}
         {sel ? (
           <>

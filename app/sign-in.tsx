@@ -5,8 +5,9 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { layeredShadow, radii, space, useTheme } from "@/theme";
-import { Banner, Button, Field, T } from "@/components/ui";
-import { Segmented } from "@/components/kit";
+import { Banner, Button, Field, Sheet, T } from "@/components/ui";
+import { ListRow, Segmented } from "@/components/kit";
+import type { OrgOption } from "@/auth/productExchange";
 import { Icon } from "@/components/Icon";
 import { BrandHeader } from "@/components/BrandHeader";
 import { LanguageMenu } from "@/components/LanguageMenu";
@@ -31,6 +32,10 @@ export default function SignIn() {
   const [mfa, setMfa] = useState(""); const [needMfa, setNeedMfa] = useState(false);
   // Android Custom Tab closed without a redirect: shown as a message with Try again / Choose another product (never a silent return to this screen)
   const [dismissed, setDismissed] = useState(false);
+  // Radiology / Dental: a person linked to several practices picks one (the product answers ORG_CHOICE_REQUIRED with a 5-minute ticket)
+  const [orgPick, setOrgPick] = useState<{ orgs: OrgOption[]; done: (id: string | null) => void } | null>(null);
+  const chooseOrg = (orgs: OrgOption[]) => new Promise<string | null>((done) => setOrgPick({ orgs, done }));
+  const pickOrg = (id: string | null) => { orgPick?.done(id); setOrgPick(null); };
   const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null); const gridY = useRef(0);
   const [busy, setBusy] = useState(false); const [busyPassport, setBusyPassport] = useState(false); const [error, setError] = useState<string | null>(null);
   const meta = PRODUCT_META[product];
@@ -57,7 +62,7 @@ export default function SignIn() {
   const submitPassport = async () => {
     setError(null); setDismissed(false); setBusyPassport(true);
     try {
-      const b = await signInPassport(product, i18n.language);
+      const b = await signInPassport(product, i18n.language, chooseOrg);
       haptic.success(); void rememberSignInMethod("passport"); void rememberSignInEntry(entry);
       router.replace(b.entitlement.enabled ? (entry === "nurse" ? "/clinic/rounds" : "/(tabs)") as never : (`/upgrade?product=${product}` as never));
     } catch (e) {
@@ -68,6 +73,8 @@ export default function SignIn() {
         haptic.error();
         const err = e as ApiError; const name = t(PRODUCT_META[product].nameKey);
         if (err.isNetwork) setError(t("signIn.network"));
+        else if (err.code === "ORG_CHOICE_CANCELLED") setError(null);
+        else if (err.code === "NOT_STAFF") setError(t("signIn.passportNotLinked", { product: name }));
         else { const k = passportFailureKind(err.status, err.code); setError(k === "not_linked" ? t("signIn.passportNotLinked", { product: name }) : k === "not_supported" ? t("signIn.passportUnsupported", { product: name }) : err.message); }
       }
     } finally { setBusyPassport(false); }
@@ -139,6 +146,12 @@ export default function SignIn() {
 
         <View style={{ height: insets.bottom + space[5] }} />
       </ScrollView>
+      <Sheet visible={!!orgPick} onClose={() => pickOrg(null)} title={t("signIn.choosePractice")} testID="org-choice">
+        <View style={{ gap: 8 }}>
+          <T muted>{t("signIn.choosePracticeHint")}</T>
+          {(orgPick?.orgs ?? []).map((o) => <ListRow key={o.id} testID={`org-${o.id}`} icon="home" title={o.name} onPress={() => pickOrg(o.id)} />)}
+        </View>
+      </Sheet>
     </KeyboardAvoidingView>
   );
 }

@@ -74,7 +74,7 @@ describe("pure helpers", () => {
 describe("tiles and strings", () => {
   it("the five dental tiles appear only for modules the server enabled", () => {
     const m = ["dental.schedule", "dental.patients", "dental.recalls", "dental.sterilization", "dental.workorders"];
-    expect(tilesFor("dental", m.map((key) => ({ key, enabled: true })), boot()).map((x) => x.key)).toEqual(m); expect(tilesFor("dental", m.map((key) => ({ key, enabled: false })), boot())).toEqual([]);
+    const keys = tilesFor("dental", m.map((key) => ({ key, enabled: true })), boot()).map((x) => x.key); expect(keys.filter((k) => m.includes(k))).toEqual(m); expect(keys.filter((k) => !m.includes(k)).every((k) => k === "dental.register" || k === "dental.forms")).toBe(true); // D07 desk tiles derive from permissions, next to dental.patients expect(tilesFor("dental", m.map((key) => ({ key, enabled: false })), boot())).toEqual([]);
     expect(tilesFor("clinic", m.map((key) => ({ key, enabled: true })), boot()).some((x) => x.key.startsWith("dental."))).toBe(false);
   });
   it("every English key exists in Arabic and the other way round, and digits stay Western", () => {

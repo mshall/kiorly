@@ -62,6 +62,21 @@ export async function request<T = unknown>(product: Product, method: Method, pat
   return json as T;
 }
 
+/** Multipart upload (photos). Same auth, device and idempotency headers as `request`; never queued offline and never kept on the phone after sending. */
+export async function upload<T = unknown>(product: Product, path: string, form: FormData, opts: { idempotencyKey?: string; timeoutMs?: number } = {}): Promise<T> {
+  const auth = authGetter(product);
+  const headers: Record<string, string> = { Accept: "application/json", "X-Kiorly-Client": CLIENT_HEADER };
+  if (auth?.token) headers.Authorization = `Bearer ${auth.token}`;
+  if (auth?.deviceRecordId && auth.deviceToken) { headers["X-Kiorly-Device"] = auth.deviceRecordId; headers["X-Kiorly-Device-Token"] = auth.deviceToken; }
+  if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
+  let res: Response;
+  try { res = await fetch(buildUrl(product, path), { method: "POST", headers, body: form }); }
+  catch (e) { throw new ApiError(0, "NETWORK", (e as Error)?.message || "Network request failed"); }
+  const text = await res.text(); let json: unknown = null; if (text) { try { json = JSON.parse(text); } catch { json = null; } }
+  if (!res.ok) { const err = parseErrorBody(res.status, json, res.statusText || "Upload failed"); errorHook(product, err); throw err; }
+  return json as T;
+}
+
 export const api = {
   get: <T = unknown>(p: Product, path: string, opts?: ReqOpts) => request<T>(p, "GET", path, opts),
   post: <T = unknown>(p: Product, path: string, body?: unknown, opts?: ReqOpts) => request<T>(p, "POST", path, { ...opts, body: body ?? {} }),

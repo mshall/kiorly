@@ -31,6 +31,7 @@ export default function Expiry() {
         {(d) => (
           <View style={{ gap: 12 }}>
             <Row gap={10}><StatTile label={t("pharmacy.expired")} value={d.expiry.expired.lots} tone="danger" icon="alert" hint={`${d.expiry.expired.units} ${t("common.units")}`} /><StatTile label={t("pharmacy.expiry.lowStock")} value={d.lowStock.count} tone="warning" icon="box" /></Row>
+            <ListRow testID="open-stock" icon="list" title={t("wcStaff.ph.stock")} subtitle={t("wcStaff.ph.stockHint")} onPress={() => router.push("/pharmacy/stock" as never)} />
             <Card style={{ gap: 8 }}>
               <T weight="semibold">{t("pharmacy.expiry.buckets")}</T>
               <BarChart color={colors.ink2} data={[{ label: t("pharmacy.expired"), value: d.expiry.expired.lots }, { label: "30d", value: d.expiry.within30.lots }, { label: "60d", value: d.expiry.within60.lots }, { label: "90d", value: d.expiry.within90.lots }]} />

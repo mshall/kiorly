@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, configureClient } from "@/api/client";
 import { login as doLogin, refreshTokens, type Credentials } from "@/api/auth";
 import { endPassportSession, refreshTokens as refreshPassport, revokeRefreshToken, signInWithPassport } from "@/auth/passport";
+import { exchangeForProduct, needsExchange, signInToProduct, type OrgOption } from "@/auth/productExchange";
 import { APP_VERSION, PRODUCTS, type Product } from "@/api/products";
 import type { Bootstrap, Session } from "@/api/types";
 import type { ApiError } from "@/api/errors";
@@ -23,7 +24,7 @@ interface Ctx {
   dismissNotice: () => void;
   signIn: (p: Product, c: Credentials) => Promise<Bootstrap>;
   /** Kiorex Passport (OIDC authorization code + PKCE) sign-in for one product; the product API verifies the Passport access token. */
-  signInPassport: (p: Product, lang?: string) => Promise<Bootstrap>;
+  signInPassport: (p: Product, lang?: string, chooseOrg?: (orgs: OrgOption[]) => Promise<string | null>) => Promise<Bootstrap>;
   signOut: (p: Product) => Promise<void>;
   signOutAll: () => Promise<void>;
   refreshBootstrap: (p: Product) => Promise<Bootstrap | null>;
@@ -103,6 +104,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (s.auth === "passport") {
           const t = await refreshPassport(s.refreshToken, { previousIdToken: s.idToken });
           if (!t) return false;
+          if (needsExchange(p)) {
+            // Radiology / Dental: trade the refreshed ID token (same nonce) for a new product session; any refusal ends the session (sign in again)
+            if (!t.idToken || !s.passportNonce) return false;
+            try { const ps = await exchangeForProduct(p, { idToken: t.idToken, nonce: s.passportNonce }); await commit(p, { ...s, token: ps.token, refreshToken: t.refreshToken ?? s.refreshToken, idToken: t.idToken }); return true; }
+            catch { return false; }
+          }
           await commit(p, { ...s, token: t.accessToken, refreshToken: t.refreshToken ?? s.refreshToken, idToken: t.idToken ?? s.idToken });
           return true;
         }
@@ -153,10 +160,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return establish(p, { product: p, auth: "password", token: res.token, refreshToken: res.refreshToken, userName: c.email, email: c.email.trim().toLowerCase(), deviceId: await installId(), signedInAt: new Date().toISOString() });
   }, [establish]);
 
-  const signInPassport = useCallback(async (p: Product, lang?: string) => {
-    const { tokens, claims } = await signInWithPassport({ lang });
+  const signInPassport = useCallback(async (p: Product, lang?: string, chooseOrg?: (orgs: OrgOption[]) => Promise<string | null>) => {
+    const { tokens, claims, nonce } = await signInWithPassport({ lang });
     const label = String(claims.name ?? claims.phone_number ?? claims.sub ?? "");
-    return establish(p, { product: p, auth: "passport", token: tokens.accessToken, refreshToken: tokens.refreshToken, idToken: tokens.idToken, userName: label, email: String(claims.sub ?? label).toLowerCase(), deviceId: await installId(), signedInAt: new Date().toISOString() });
+    const base = { product: p, auth: "passport" as const, refreshToken: tokens.refreshToken, idToken: tokens.idToken, userName: label, email: String(claims.sub ?? label).toLowerCase(), deviceId: await installId(), signedInAt: new Date().toISOString() };
+    if (needsExchange(p)) {
+      // Radiology and Dental answer their own session for the app's ID token (POST /v1/auth/passport, client "mobile")
+      const ps = await signInToProduct(p, tokens.idToken!, nonce, chooseOrg ?? (async (orgs) => orgs[0]?.id ?? null));
+      return establish(p, { ...base, token: ps.token, userName: ps.displayName || label, passportNonce: nonce, productOrgId: ps.orgId });
+    }
+    return establish(p, { ...base, token: tokens.accessToken });
   }, [establish]);
 
   const signOut = useCallback(async (p: Product) => {

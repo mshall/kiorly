@@ -7,7 +7,8 @@ import { QueryView, Segmented } from "@/components/kit";
 import { useRead, usePullRefresh } from "@/hooks/useRead";
 import BillingPanel from "@/modules/dental/BillingPanel";
 import type { Summary } from "@/modules/dental/work";
-import { ChartPanel, GumsPanel, NotesPanel, PlansPanel, type PanelCtx } from "@/modules/dental/panels";
+import { ChartPanel, NotesPanel, PlansPanel, type PanelCtx } from "@/modules/dental/panels";
+import { PerioPanel } from "@/modules/dental/PerioPanel";
 
 type Tab = "chart" | "gums" | "plans" | "billing" | "notes";
 /** One patient: medical alerts first, then the chart, gum chart, treatment plans and notes. Every write goes to the dental API and is checked there. */
@@ -19,6 +20,6 @@ export default function DentalPatient() {
       <T variant="h2" weight="semibold">{s.patient.profile?.fullName ?? s.patient.patientRef}</T><T variant="small" muted forceLatin>{s.patient.patientRef}</T>
       {s.patient.alerts.length ? <Banner tone="danger" title={t("dental.w.patient.alerts")} testID="alerts" children={<View style={{ gap: 4, flexDirection: "row", flexWrap: "wrap" }}>{s.patient.alerts.map((a, i) => <Badge key={i} tone={a.kind === "ALLERGY" || a.kind === "ANTICOAGULANT" ? "danger" : "warning"} label={a.text} />)}</View>} /> : null}
       <Segmented<Tab> testID="patient-tabs" value={tab} onChange={setTab} options={(["chart", "gums", "plans", "billing", "notes"] as const).map((k) => ({ value: k, label: t(`dental.w.patient.${k}`) }))} />
-      {tab === "chart" ? <ChartPanel {...ctx} /> : tab === "gums" ? <GumsPanel {...ctx} /> : tab === "plans" ? <PlansPanel {...ctx} /> : tab === "billing" ? <BillingPanel patientRef={r} /> : <NotesPanel {...ctx} />}</View>; }}</QueryView>
+      {tab === "chart" ? <ChartPanel {...ctx} /> : tab === "gums" ? <PerioPanel {...ctx} /> : tab === "plans" ? <PlansPanel {...ctx} /> : tab === "billing" ? <BillingPanel patientRef={r} /> : <NotesPanel {...ctx} />}</View>; }}</QueryView>
   </Screen>;
 }

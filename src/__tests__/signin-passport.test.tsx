@@ -37,7 +37,7 @@ describe("sign-in screen: Kiorex Passport", () => {
     await wrap(<SignIn />);
     await fireEvent.press(screen.getByTestId("product-pharmacy"));
     await fireEvent.press(screen.getByTestId("signin-passport"));
-    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("pharmacy", "en"));
+    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("pharmacy", "en", expect.any(Function)));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(tabs)"));
     expect(mockSignIn).not.toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe("sign-in screen: Kiorex Passport", () => {
     await wrap(<SignIn />);
     await fireEvent.press(screen.getByTestId("product-nurse"));
     await fireEvent.press(screen.getByTestId("signin-passport"));
-    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("clinic", "en"));
+    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("clinic", "en", expect.any(Function)));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/clinic/rounds"));
   });
   it("a Basic org lands on the upgrade screen", async () => {
@@ -75,7 +75,7 @@ describe("sign-in screen: Kiorex Passport", () => {
     mockSignInPassport.mockResolvedValueOnce(entitled);
     await fireEvent.press(screen.getByTestId("signin-retry"));
     await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledTimes(2));
-    expect(mockSignInPassport).toHaveBeenLastCalledWith("pharmacy", "en");
+    expect(mockSignInPassport).toHaveBeenLastCalledWith("pharmacy", "en", expect.any(Function));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(tabs)"));
     expect(screen.queryByTestId("signin-dismissed")).toBeNull();
   });

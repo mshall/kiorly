@@ -103,7 +103,7 @@ describe("sign-in screen keeps the four entry tiles and adds the two methods", (
     await wrap(<SignIn />);
     await fireEvent.press(screen.getByTestId("product-lab"));
     await fireEvent.press(screen.getByTestId("signin-passport"));
-    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("lab", "en"));
+    await waitFor(() => expect(mockSignInPassport).toHaveBeenCalledWith("lab", "en", expect.any(Function)));
     expect(await stored("kiorly.signin.entry", "lab")).toBe("lab");
     await cleanup();
     await wrap(<SignIn />);

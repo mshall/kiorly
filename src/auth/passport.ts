@@ -140,7 +140,7 @@ export async function buildAuthRequest(d: Discovery, o: { lang?: string; loginHi
 }
 
 /** Opens the Passport sign-in in the system browser session (iOS ASWebAuthenticationSession, Android Custom Tab, popup on web) and returns the tokens. */
-export async function signInWithPassport(o: { lang?: string; fetchImpl?: typeof fetch } = {}): Promise<{ tokens: PassportTokens; claims: Record<string, unknown> }> {
+export async function signInWithPassport(o: { lang?: string; fetchImpl?: typeof fetch } = {}): Promise<{ tokens: PassportTokens; claims: Record<string, unknown>; nonce: string }> {
   const f = o.fetchImpl ?? fetch;
   const d = await discover(PASSPORT_ISSUER, f);
   const { request, nonce } = await buildAuthRequest(d, { lang: o.lang });
@@ -157,7 +157,7 @@ export async function signInWithPassport(o: { lang?: string; fetchImpl?: typeof 
   const tokens = await exchangeCode({ code, codeVerifier: request.codeVerifier, redirectUri: redirectUri(), discovery: d, fetchImpl: f });
   if (!tokens.idToken) throw new PassportError("no_id_token", "Passport returned no id_token");
   const claims = checkIdToken(tokens.idToken, { issuer: d.issuer ?? PASSPORT_ISSUER, clientId: PASSPORT_CLIENT_ID, nonce });
-  return { tokens, claims };
+  return { tokens, claims, nonce };
 }
 
 // ---- RP-initiated logout ------------------------------------------------------------------------------------------------------------------

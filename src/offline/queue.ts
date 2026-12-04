@@ -30,6 +30,10 @@ export interface QueuedOp {
   /** Server copy captured when a conflict was detected, shown in the resolution sheet. */
   serverState?: unknown;
   precondition?: Precondition;
+  /** S14: this op replays only after the op with this id has gone through (a queued sign-off never signs before its queued record edit). */
+  after?: string;
+  /** S14: a clinical write (vitals, visit record, sign-off). Discarding one needs an explicit confirmation; a discarded record takes its queued sign-off with it. */
+  clinical?: boolean;
 }
 export type Transport = (op: QueuedOp) => Promise<unknown>;
 export type Reader = (product: Product, path: string) => Promise<Record<string, unknown>>;
@@ -95,6 +99,7 @@ export async function flush(opts: { owner: string; send: Transport; read?: Reade
   try {
     for (const op of [...ops]) {
       if (op.owner !== opts.owner || op.status !== "pending") continue;
+      if (op.after && ops.some((o) => o.id === op.after)) continue; // its prerequisite is still queued (or in conflict): wait
       try {
         if (op.precondition && opts.read) {
           const server = await opts.read(op.product, op.precondition.path);
@@ -116,11 +121,21 @@ export async function flush(opts: { owner: string; send: Transport; read?: Reade
 }
 
 /** Conflict / failure resolution. keepMine = replay with a fresh base (user decided their edit wins; server copy is shown first), discard = drop it. */
-export async function resolve(id: string, action: "keepMine" | "retry" | "discard") {
+export async function resolve(id: string, action: "keepMine" | "retry" | "discard", o: { confirmClinical?: boolean } = {}): Promise<boolean> {
   await loadQueue();
-  if (action === "discard") remove(id);
+  if (action === "discard") {
+    const op = ops.find((x) => x.id === id);
+    if (op?.clinical && !o.confirmClinical) return false;
+    // ops chained after a discarded one are dropped with it (a sign-off without its record edit would sign the wrong version)
+    const drop = new Set([id]); let grew = true;
+    while (grew) { grew = false; for (const x of ops) if (x.after && drop.has(x.after) && !drop.has(x.id)) { drop.add(x.id); grew = true; } }
+    ops = ops.filter((x) => !drop.has(x.id));
+  }
   else patchOp(id, { status: "pending", error: undefined, serverState: undefined, attempts: 0, precondition: undefined });
   await persist(); emit();
+  return true;
 }
+/** Ops that depend on `id` (shown before a discard). */
+export const dependentsOf = (id: string) => ops.filter((x) => x.after === id);
 export async function clearOwner(owner?: string) { await loadQueue(); ops = owner ? ops.filter((o) => o.owner !== owner) : []; await persist(); emit(); }
 export const __resetForTests = () => { ops = []; loaded = true; flushing = false; lastSyncAt = null; listeners.clear(); };
