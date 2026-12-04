@@ -15,7 +15,7 @@ import { useOnline } from "@/offline/network";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme";
 import { getPosition } from "@/modules/clinic/location";
-import { FIELD_VITALS, canQueue, hiddenBy, recordPrecondition, emergencyNumber, fieldErrorKey, noteReady, parseVitals, recordSigned, vitalsBody, type FieldVisit, type FieldVital, type VisitRecord } from "@/modules/field/logic";
+import { activePlans, physioNoteBody, physioNoteReady, type PhysioNote, type PhysioPlanRow, FIELD_VITALS, canQueue, hiddenBy, recordPrecondition, emergencyNumber, fieldErrorKey, noteReady, parseVitals, recordSigned, vitalsBody, type FieldVisit, type FieldVital, type VisitRecord } from "@/modules/field/logic";
 
 export interface CardCtx { v: FieldVisit; email: string; offlineOn: boolean; onProgress: (p: Partial<{ vitals: boolean; recorded: boolean; signed: boolean }>) => void }
 const useErr = () => { const { t } = useTranslation(); return (e: unknown) => { const a = e as ApiError; const k = fieldErrorKey(a); return k === "common.failed" && a?.message ? a.message : t(k); }; };
@@ -142,6 +142,35 @@ export function HepCard({ v }: CardCtx) {
       <Button small variant="secondary" icon="share" title={t("wcStaff.field.hepShare")} disabled={!online || !p.hasHomeProgramme} loading={busy === p.id} testID={`hep-share-${p.id}`}
         onPress={async () => { setBusy(p.id); try { await api.post("clinic", `/clinical/physio/plans/${p.id}/home-programme/share`, {}); haptic.success(); toast.show(t("wcStaff.field.hepShared"), "success"); } catch (e) { toast.show(err(e), "error"); } finally { setBusy(null); } }} />
     </Row>)}
+  </Card>;
+}
+
+// ------------------------------------------------------------------------------------------------ physio progress note (pack_physio; online: each note uses a planned session)
+export function PhysioNoteCard({ v, onProgress }: CardCtx) {
+  const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline();
+  const plans = useRead<PhysioPlanRow[] | { items?: PhysioPlanRow[] }>("clinic", `/clinical/physio/patients/${v.patient.id}/plans`, { enabled: online });
+  const [n, setN] = useState<PhysioNote>({ subjective: "", intervention: "", response: "", nextPlan: "" }); const [busy, setBusy] = useState(false); const [overCap, setOverCap] = useState(false); const [done, setDone] = useState<{ remaining: number } | null>(null);
+  if (hiddenBy(plans.error as ApiError | null)) return null;
+  const plan = activePlans(plans.data)[0];
+  if (!plan) return null;
+  const save = async (ack: boolean) => {
+    if (!physioNoteReady(n)) return; setBusy(true);
+    try { const r = await api.post<{ sessionsRemaining: number }>("clinic", `/clinical/physio/plans/${plan.id}/progress-notes`, physioNoteBody(n, v.appointmentId, ack)); haptic.success(); setOverCap(false); setDone({ remaining: r?.sessionsRemaining ?? 0 }); onProgress({ recorded: true, signed: true }); toast.show(t("wcStaff.field.physioSaved"), "success"); }
+    catch (e) { const a = e as ApiError; if (a?.code === "AUTHORISED_SESSIONS_EXCEEDED" || a?.details?.code === "AUTHORISED_SESSIONS_EXCEEDED") setOverCap(true); else toast.show(err(e), "error"); }
+    finally { setBusy(false); }
+  };
+  const set = (k: keyof PhysioNote) => (x: string) => setN((o) => ({ ...o, [k]: x }));
+  return <Card style={{ gap: 8 }} testID="field-physio-note">
+    <T weight="semibold">{t("wcStaff.field.physioNote")}</T>
+    {done ? <Banner tone="success" body={t("wcStaff.field.physioRemaining", { count: done.remaining })} testID="physio-done" /> : <>
+      <Field label={t("wcStaff.field.physio.subjective")} value={n.subjective} onChangeText={set("subjective")} multiline testID="physio-subjective" />
+      <Field label={t("wcStaff.field.physio.intervention")} value={n.intervention} onChangeText={set("intervention")} multiline testID="physio-intervention" />
+      <Field label={t("wcStaff.field.physio.response")} value={n.response} onChangeText={set("response")} multiline testID="physio-response" />
+      <Field label={t("wcStaff.field.physio.nextPlan")} value={n.nextPlan} onChangeText={set("nextPlan")} testID="physio-next" />
+      {!online ? <Banner tone="warning" body={t("wcStaff.field.physioOnline")} /> : null}
+      {overCap ? <Banner tone="warning" body={t("wcStaff.field.overCap")} testID="physio-overcap"><Button small title={t("wcStaff.field.overCapContinue")} onPress={() => void save(true)} loading={busy} testID="physio-ack" /></Banner> : null}
+      <Button title={t("wcStaff.field.physioSave")} onPress={() => void save(false)} loading={busy} disabled={!online || !physioNoteReady(n)} testID="physio-save" />
+    </>}
   </Card>;
 }
 

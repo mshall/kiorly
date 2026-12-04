@@ -62,3 +62,15 @@ export function changeBars(c: PerioCompare, limit = 12): { site: string; delta: 
   const rows = [...c.worsened.map((x) => ({ site: x.site, delta: Math.max(x.pdTo - x.pdFrom, x.calTo - x.calFrom), kind: "worse" as const })), ...c.improved.map((x) => ({ site: x.site, delta: Math.min(x.pdTo - x.pdFrom, x.calTo - x.calFrom), kind: "better" as const }))];
   return rows.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, limit);
 }
+
+/** `GET /v1/patients/:ref/perio-trend`: depth per site over the last four charts (oldest first; null = not measured that time). */
+export interface PerioTrend { charts: { id: string; version: number; status: string; takenAt?: string }[]; sites: Record<string, (number | null)[]>; worsenedBy2mm: string[] }
+/** Sites to show: the server's "worse by 2 mm or more" first, then the deepest latest readings; at most `limit`. */
+export function trendRows(tr: PerioTrend | undefined, limit = 10): { site: string; values: (number | null)[]; worse: boolean }[] {
+  if (!tr || tr.charts.length < 2) return [];
+  const worse = new Set(tr.worsenedBy2mm);
+  const last = (v: (number | null)[]) => [...v].reverse().find((x) => x !== null) ?? -1;
+  return Object.entries(tr.sites).filter(([, v]) => v.filter((x) => x !== null).length >= 2)
+    .sort(([a, va], [b, vb]) => Number(worse.has(b)) - Number(worse.has(a)) || last(vb) - last(va) || a.localeCompare(b))
+    .slice(0, limit).map(([site, values]) => ({ site, values, worse: worse.has(site) }));
+}

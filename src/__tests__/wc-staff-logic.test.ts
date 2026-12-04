@@ -1,10 +1,10 @@
 import { ApiError } from "@/api/errors";
 import * as q from "@/offline/queue";
 import { tilesFor } from "@/modules/registry";
-import { FIELD_KEY, hiddenBy, recordPrecondition, canQueue, emergencyNumber, featureShown, fieldAvailable, fieldErrorKey, fieldKind, fieldOfflineOn, isClinicalWrite, nextStep, parseVitals, routeStats, sortRoute, vitalsBody } from "@/modules/field/logic";
+import { activePlans, physioNoteBody, physioNoteReady, FIELD_KEY, hiddenBy, recordPrecondition, canQueue, emergencyNumber, featureShown, fieldAvailable, fieldErrorKey, fieldKind, fieldOfflineOn, isClinicalWrite, nextStep, parseVitals, routeStats, sortRoute, vitalsBody } from "@/modules/field/logic";
 import { approvalView, approveErrorKey, stockQuery, stockTone } from "@/modules/pharmacy/owner";
 import { billableItems, canApproveForms, canBill, canRegister, deskErrorKey, draftInvoiceBody, legalRefOk, registrationBody, sortForms, validateRegistration, type RegistrationForm } from "@/modules/dental/frontdesk";
-import { changeBars, clampPd, clampRec, hasFurcation, previousChart, siteTone, validateTooth } from "@/modules/dental/perio";
+import { trendRows, changeBars, clampPd, clampRec, hasFurcation, previousChart, siteTone, validateTooth } from "@/modules/dental/perio";
 import { dentalDeskTiles } from "@/modules/dental/product";
 import { exchangeBody, needsExchange, orgChoiceOf, OrgChoiceRequired, signInToProduct } from "@/auth/productExchange";
 import type { PlanView } from "@/modules/dental/work";
@@ -101,6 +101,17 @@ describe("field module (S13)", () => {
   });
 });
 
+describe("physio session note (S13)", () => {
+  test("active plan, readiness, body; Clinic errorCode refusals are worded", () => {
+    expect(activePlans([{ id: "a", status: "DISCHARGED" }, { id: "b", status: "ACTIVE" }]).map((p) => p.id)).toEqual(["b"]); expect(activePlans({ items: [] })).toEqual([]); expect(activePlans(undefined)).toEqual([]);
+    const n = { subjective: " Less pain ", intervention: "Knee mobilisation", response: "", nextPlan: " Add squats " };
+    expect(physioNoteReady(n)).toBe(true); expect(physioNoteReady({ ...n, intervention: " " })).toBe(false);
+    expect(physioNoteBody(n, "ap1")).toEqual({ appointmentId: "ap1", subjective: "Less pain", intervention: "Knee mobilisation", response: "", nextPlan: "Add squats" });
+    expect(physioNoteBody(n, "ap1", true)).toMatchObject({ acknowledgeOverCap: true });
+    expect(fieldErrorKey({ status: 409, code: "CONFLICT", details: { errorCode: "PHYSIO_SESSIONS_EXHAUSTED" } })).toBe("wcStaff.field.err.PHYSIO_SESSIONS_EXHAUSTED");
+  });
+});
+
 describe("offline field writes (S14)", () => {
   beforeEach(() => q.__resetForTests());
   test("only vitals, note, sign-off, depart and finish queue, and only with clinic.field_offline on", () => {
@@ -194,6 +205,14 @@ describe("perio grid (D06)", () => {
     expect(previousChart(rows, "p4")?.id).toBe("p2"); expect(previousChart(rows, "p1")).toBeNull(); expect(previousChart(rows, "zz")).toBeNull();
     expect(changeBars({ worsened: [{ site: "16MB", pdFrom: 3, pdTo: 5, calFrom: 3, calTo: 6 }], improved: [{ site: "26B", pdFrom: 6, pdTo: 4, calFrom: 6, calTo: 4 }, { site: "11B", pdFrom: 5, pdTo: 1, calFrom: 5, calTo: 1 }], changedTeeth: 3 }))
       .toEqual([{ site: "11B", delta: -4, kind: "better" }, { site: "16MB", delta: 3, kind: "worse" }, { site: "26B", delta: -2, kind: "better" }]);
+  });
+});
+
+describe("perio trend (D06)", () => {
+  test("worse-by-2mm sites first, then deepest latest; needs two exams and two readings", () => {
+    const tr = { charts: [{ id: "a", version: 1, status: "SIGNED" }, { id: "b", version: 2, status: "SIGNED" }, { id: "c", version: 3, status: "DRAFT" }], sites: { "11B": [2, 2, 3], "16MB": [3, 4, 6], "26DB": [5, null, 7], "31L": [null, null, 4] }, worsenedBy2mm: ["16MB"] };
+    expect(trendRows(tr).map((r) => [r.site, r.worse])).toEqual([["16MB", true], ["26DB", false], ["11B", false]]);
+    expect(trendRows({ ...tr, charts: tr.charts.slice(0, 1) })).toEqual([]); expect(trendRows(undefined)).toEqual([]);
   });
 });
 

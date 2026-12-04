@@ -26,6 +26,7 @@ flowchart LR
   V --> F[Family update<br/>POST /nurse/visits/:appt/family-update]
   V --> H[Exercise programme<br/>POST /clinical/physio/plans/:id/home-programme/share]
   V --> S[SOS hold<br/>POST /home-visits/:id/sos]
+  V --> PN[Physio session note<br/>POST /clinical/physio/plans/:id/progress-notes]
   V --> M[Medicines, samples, abort<br/>existing round screen]
 ```
 
@@ -33,6 +34,8 @@ flowchart LR
 - A server that sends the flags map decides `clinic.field` alone (by role and profession). The edition and pack fallback applies only to older servers.
 - Parts hide on 404, and on 403 `FIELD_SCOPE_REQUIRED` or `PHYSIO_PACK_REQUIRED`.
 - A queued note is guarded by the record `rev`. The server also refuses a stale `expectedRev` with 409 `RECORD_CHANGED`; a second device's sign-off gets 409 `VISIT_RECORD_LOCKED`.
+
+**Physio session note** (pack_physio): written against the patient's active plan. It is online only, because each note uses one planned session. A session beyond the insurer's authorisation (`AUTHORISED_SESSIONS_EXCEEDED`) asks first, then resends with `acknowledgeOverCap`.
 
 ## Offline field writes (S14, flag `clinic.field_offline`, missing = off)
 
@@ -57,6 +60,7 @@ Rules that make sure a signed record is never lost:
 - "Save, next tooth" lets a hygienist chart alone.
 - Signing needs `dental.sign`.
 - Change since the last signed exam: `GET /perio/:id/compare/:other`, worst sites first.
+- Depth per site over the last four exams (`GET /v1/patients/:ref/perio-trend`): sites 2 mm or more worse come first.
 - Voice entry waits for the shared dictation service (S22).
 
 **D07: front desk.**

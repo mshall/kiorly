@@ -101,14 +101,16 @@ export const recordSigned = (r: VisitRecord | null | undefined) => !!r && (r.sta
 export const noteReady = (s: string) => s.trim().length >= 10;
 
 // ------------------------------------------------------------------------------------------------ errors
-const KNOWN = ["CONSENT_REQUIRED", "VISIT_RECORD_LOCKED", "RECORDED_AT_INVALID", "FIELD_SCOPE_REQUIRED", "PHYSIO_PACK_REQUIRED", "FEATURE_DISABLED", "SCOPE_NOT_ALLOWED", "RECORD_SIGNED", "RECORD_CHANGED", "NO_FAMILY_CONSENT", "NO_FAMILY_CONTACT", "NO_HOME_PROGRAMME", "OUTSIDE_COVERAGE", "PHOTO_TOO_LARGE", "UPLOAD_QUARANTINED"] as const;
+const KNOWN = ["PHYSIO_PLAN_CLOSED", "PHYSIO_SESSIONS_EXHAUSTED", "AUTHORISED_SESSIONS_EXCEEDED", "CONSENT_REQUIRED", "VISIT_RECORD_LOCKED", "RECORDED_AT_INVALID", "FIELD_SCOPE_REQUIRED", "PHYSIO_PACK_REQUIRED", "FEATURE_DISABLED", "SCOPE_NOT_ALLOWED", "RECORD_SIGNED", "RECORD_CHANGED", "NO_FAMILY_CONSENT", "NO_FAMILY_CONTACT", "NO_HOME_PROGRAMME", "OUTSIDE_COVERAGE", "PHOTO_TOO_LARGE", "UPLOAD_QUARANTINED"] as const;
 /** The server says this part does not apply to the organisation (or is not there yet): hide it instead of showing an error. */
 export const HIDE_CODES = ["FEATURE_DISABLED", "FIELD_SCOPE_REQUIRED", "PHYSIO_PACK_REQUIRED"] as const;
 export const hiddenBy = (e: { status?: number; code?: string } | null | undefined) => !!e && (e.status === 404 || (e.status === 403 && (HIDE_CODES as readonly string[]).includes(e.code ?? "")));
-export function fieldErrorKey(e: { status?: number; code?: string; isNetwork?: boolean } | null | undefined): string {
+export function fieldErrorKey(e: { status?: number; code?: string; isNetwork?: boolean; details?: Record<string, unknown> } | null | undefined): string {
   if (!e) return "common.failed";
   if (e.isNetwork || e.status === 0) return "wcStaff.field.err.OFFLINE";
-  if (e.code && (KNOWN as readonly string[]).includes(e.code)) return `wcStaff.field.err.${e.code}`;
+  // Clinic answers some refusals as { errorCode } next to the Nest error name
+  const code = [e.code, typeof e.details?.errorCode === "string" ? e.details.errorCode : undefined].find((c) => c && (KNOWN as readonly string[]).includes(c));
+  if (code) return `wcStaff.field.err.${code}`;
   if (e.status === 403) return "common.notAllowed";
   if (e.status === 404) return "wcStaff.field.err.NOT_AVAILABLE";
   return "common.failed";
@@ -116,3 +118,11 @@ export function fieldErrorKey(e: { status?: number; code?: string; isNetwork?: b
 
 /** Emergency number offered when SOS cannot reach the server (Egypt ambulance 123; per market when the bootstrap sends one). */
 export const emergencyNumber = (marketCode?: string | null) => (marketCode === "SA" ? "997" : marketCode === "AE" ? "998" : "123");
+
+// ------------------------------------------------------------------------------------------------ physio progress note (S13, pack_physio)
+export interface PhysioPlanRow { id: string; status: string; hasHomeProgramme?: boolean }
+export interface PhysioNote { subjective: string; intervention: string; response: string; nextPlan: string }
+export const activePlans = (rows: PhysioPlanRow[] | { items?: PhysioPlanRow[] } | undefined) => ((Array.isArray(rows) ? rows : rows?.items) ?? []).filter((p) => p.status === "ACTIVE");
+export const physioNoteReady = (n: PhysioNote) => n.intervention.trim().length >= 3 && (n.subjective.trim() + n.response.trim()).length >= 3;
+/** Body for `POST /clinical/physio/plans/:id/progress-notes`. Online only: each note uses one planned session (the server counts them). */
+export const physioNoteBody = (n: PhysioNote, appointmentId: string, acknowledgeOverCap = false) => ({ appointmentId, subjective: n.subjective.trim(), intervention: n.intervention.trim(), response: n.response.trim(), nextPlan: n.nextPlan.trim(), ...(acknowledgeOverCap ? { acknowledgeOverCap: true } : {}) });

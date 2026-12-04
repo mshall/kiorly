@@ -113,6 +113,20 @@ describe("field mode (S13, S14)", () => {
     await fireEvent.press(await screen.findByTestId("hep-share-pp1"));
     await waitFor(() => expect(calls).toEqual([{ method: "POST", path: "/clinical/physio/plans/pp1/home-programme/share", body: {}, key: undefined }]));
   });
+  it("physio session note: online, exact body; beyond the insurer's sessions asks before continuing", async () => {
+    mockParams = { id: "hv1" }; mockSessions.current = { ...mockSessions.current, clinic: { email: "p@x.test", bootstrap: clinicBoot({ org: { id: "o", name: "Move", plan: "PRO", edition: "CLINIC", packs: ["pack_physio"] }, flags: {}, modules: [{ key: "clinic.field", enabled: true, screens: [] }] }) } };
+    handlers["GET /home-visits/hv1"] = VISIT; handlers["GET /clinical/physio/patients/pt1/plans"] = [{ id: "pp1", status: "ACTIVE", hasHomeProgramme: false }];
+    let n = 0; handlers["POST /clinical/physio/plans/pp1/progress-notes"] = () => { n++; if (n === 1) throw new ApiError(409, "AUTHORISED_SESSIONS_EXCEEDED", "beyond"); return { sessionsRemaining: 3 }; };
+    await setLang("en"); await wrap(<FieldVisitScreen />);
+    expect(screen.queryByTestId("field-record")).toBeNull(); // nursing record is for nurses
+    await fireEvent.changeText(await screen.findByTestId("physio-subjective"), "Knee less stiff"); await fireEvent.changeText(screen.getByTestId("physio-intervention"), "Mobilisation and quad sets");
+    await fireEvent.press(screen.getByTestId("physio-save"));
+    await fireEvent.press(await screen.findByTestId("physio-ack"));
+    expect(await screen.findByText("Saved. 3 planned sessions left.")).toBeTruthy();
+    expect(calls.map((c) => c.body)).toEqual([
+      { appointmentId: "ap1", subjective: "Knee less stiff", intervention: "Mobilisation and quad sets", response: "", nextPlan: "" },
+      { appointmentId: "ap1", subjective: "Knee less stiff", intervention: "Mobilisation and quad sets", response: "", nextPlan: "", acknowledgeOverCap: true }]);
+  });
   it("offline without the flag: nothing is queued", async () => {
     mockParams = { id: "hv1" }; handlers["GET /home-visits/hv1"] = VISIT; handlers["POST /nurse/patients/pt1/vitals"] = new ApiError(0, "NETWORK", "offline");
     await setLang("en"); await wrap(<FieldVisitScreen />);
@@ -180,8 +194,10 @@ describe("perio grid (D06)", () => {
     handlers["GET /patients/p-1/perio"] = { charts: [{ id: "pr1", version: 1, status: "SIGNED" }, { id: "pr2", version: 2, status: "DRAFT" }] };
     handlers["GET /perio/pr2/compare/pr1"] = { worsened: [{ site: "16MB", pdFrom: 3, pdTo: 6, calFrom: 3, calTo: 6 }], improved: [], changedTeeth: 1 };
     handlers["PUT /perio/pr2/teeth/16"] = { id: "pr2" };
+    handlers["GET /patients/p-1/perio-trend"] = { charts: [{ id: "pr1", version: 1, status: "SIGNED" }, { id: "pr2", version: 2, status: "DRAFT" }], sites: { "16MB": [3, 6] }, worsenedBy2mm: ["16MB"] };
     await setLang("en"); await wrap(<PerioPanel ref="p-1" summary={summary as never} reload={jest.fn()} minor={false} />);
     expect(await screen.findByTestId("perio-compare")).toBeTruthy(); expect(screen.getByText("1 site worse")).toBeTruthy();
+    expect(await screen.findByTestId("trend-16MB")).toBeTruthy(); expect(screen.getByText("3 → 6 mm")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("perio-tooth-16"));
     for (let i = 0; i < 5; i++) await fireEvent.press(await screen.findByTestId("pd-MB-inc"));
     await fireEvent.press(screen.getByTestId("bop-MB")); await fireEvent.press(screen.getByTestId("plaque-DB")); await fireEvent.press(screen.getByTestId("furc-2"));

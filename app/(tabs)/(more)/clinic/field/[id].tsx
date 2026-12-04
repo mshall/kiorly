@@ -15,7 +15,7 @@ import { getPosition } from "@/modules/clinic/location";
 import { roundTone } from "@/modules/clinic/helpers";
 import { ClinicError, useClinicBoot } from "@/modules/clinic/shared";
 import { FIELD_STEPS, canQueue, featureShown, fieldErrorKey, fieldKind, fieldOfflineOn, isNurseOrg, isPhysioOrg, nextStep, type FieldVisit, type VisitProgress } from "@/modules/field/logic";
-import { FamilyCard, HepCard, PhotoCard, RecordCard, SosButton, VisitFacts, VitalsCard, type CardCtx } from "@/modules/field/cards";
+import { FamilyCard, HepCard, PhysioNoteCard, PhotoCard, RecordCard, SosButton, VisitFacts, VitalsCard, type CardCtx } from "@/modules/field/cards";
 
 /** One home visit in field mode (gaps S13, S14): travel, arrive, vitals, note and sign-off, photos, family update, exercise programme, depart. */
 export default function FieldVisitScreen() {
@@ -58,6 +58,7 @@ export default function FieldVisitScreen() {
         {inside ? <>
           <VitalsCard {...ctx} />
           {isNurseOrg(b) || kind !== "physio" ? <RecordCard {...ctx} /> : null}
+          {isPhysioOrg(b) ? <PhysioNoteCard {...ctx} /> : null}
           {featureShown(b, "nurse.wound_care") ? <PhotoCard {...ctx} /> : null}
           {isNurseOrg(b) && featureShown(b, "nurse.family_updates") ? <FamilyCard {...ctx} /> : null}
           {isPhysioOrg(b) && featureShown(b, "clinic.physio_hep_app") ? <HepCard {...ctx} /> : null}

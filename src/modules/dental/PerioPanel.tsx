@@ -10,7 +10,7 @@ import { ARCH_ROWS } from "@/modules/dental/logic";
 import { post, put } from "@/modules/dental/work";
 import { Confirm, OfflineNote, toothName, useDental, useWrite } from "@/modules/dental/shared";
 import type { PanelCtx } from "@/modules/dental/panels";
-import { FACIAL, ORAL, blankSite, changeBars, clampPd, clampRec, hasFurcation, isUpper, previousChart, siteTone, sitesMeasured, toothOf, validateTooth, type PerioChart, type PerioCompare, type PerioListRow, type PerioSite, type PerioTooth, type SiteMeasure } from "@/modules/dental/perio";
+import { FACIAL, ORAL, blankSite, changeBars, clampPd, clampRec, hasFurcation, isUpper, previousChart, siteTone, trendRows, type PerioTrend, sitesMeasured, toothOf, validateTooth, type PerioChart, type PerioCompare, type PerioListRow, type PerioSite, type PerioTooth, type SiteMeasure } from "@/modules/dental/perio";
 
 interface Summary { sitesMeasured: number; bopPercent: number; plaquePercent: number | null; meanPdMm: number; meanCalMm?: number; sitesAtOrAboveDeep: number; teethWithMobility?: number; teethWithFurcation?: number }
 const ORDER = [...ARCH_ROWS.permanent.upper, ...ARCH_ROWS.permanent.lower];
@@ -51,6 +51,7 @@ export function PerioPanel({ ref, summary, reload }: PanelCtx) {
         onConfirm={async () => { if (await w.run(() => post(`/perio/${c.id}/sign`, { expectedRev: c.rev }), t("dental.w.chart.signed"))) { setSigning(false); refetch(); reload(); } }} />
       <ToothEditor chart={c} fdi={sel} editable={draft} onClose={() => setSel(null)} onSaved={(next) => { refetch(); setSel(next); }} />
       <ComparePanel patientRef={ref} currentId={c.id} />
+      <TrendPanel patientRef={ref} />
     </> : null}
   </View>;
 }
@@ -123,4 +124,23 @@ function ComparePanel({ patientRef, currentId }: { patientRef: string; currentId
       </Row>)}
       {!bars.length ? <T variant="small" muted>{t("wcStaff.perio.noChange")}</T> : null}
     </Card>; }}</QueryView>;
+}
+
+/** Depth per site over the last four exams (Dental `perio-trend`): sites 2 mm or more worse first. Text values, never colour alone. */
+function TrendPanel({ patientRef }: { patientRef: string }) {
+  const { t } = useTranslation();
+  const q = useRead<PerioTrend>("dental", `/patients/${encodeURIComponent(patientRef)}/perio-trend`);
+  if (q.error instanceof ApiError && q.error.status === 404) return null;
+  const rows = trendRows(q.data);
+  if (!q.data || !rows.length) return null;
+  return <Card style={{ gap: 6 }} testID="perio-trend">
+    <T weight="semibold">{t("wcStaff.perio.trendTitle", { n: q.data.charts.length })}</T>
+    <T variant="caption" muted forceLatin>{q.data.charts.map((c) => `v${c.version}`).join(" → ")}</T>
+    {rows.map((r) => <Row key={r.site} gap={8} testID={`trend-${r.site}`} accessibilityLabel={t("wcStaff.perio.trendA11y", { site: r.site, values: r.values.map((v) => (v === null ? "-" : `${v}`)).join(", ") })}>
+      <T variant="small" forceLatin style={{ width: 48 }}>{r.site}</T>
+      <T variant="small" forceLatin style={{ flex: 1 }}>{r.values.map((v) => (v === null ? "–" : `${v}`)).join(" → ")} mm</T>
+      {r.worse ? <Badge tone="danger" label={t("wcStaff.perio.worse2")} /> : null}
+    </Row>)}
+    <T variant="caption" muted>{t("dental.w.gums.noStaging")}</T>
+  </Card>;
 }
