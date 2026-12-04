@@ -15,7 +15,7 @@ import { useOnline } from "@/offline/network";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme";
 import { getPosition } from "@/modules/clinic/location";
-import { FIELD_VITALS, canQueue, emergencyNumber, fieldErrorKey, noteReady, parseVitals, recordSigned, vitalsBody, type FieldVisit, type FieldVital, type VisitRecord } from "@/modules/field/logic";
+import { FIELD_VITALS, canQueue, hiddenBy, recordPrecondition, emergencyNumber, fieldErrorKey, noteReady, parseVitals, recordSigned, vitalsBody, type FieldVisit, type FieldVital, type VisitRecord } from "@/modules/field/logic";
 
 export interface CardCtx { v: FieldVisit; email: string; offlineOn: boolean; onProgress: (p: Partial<{ vitals: boolean; recorded: boolean; signed: boolean }>) => void }
 const useErr = () => { const { t } = useTranslation(); return (e: unknown) => { const a = e as ApiError; const k = fieldErrorKey(a); return k === "common.failed" && a?.message ? a.message : t(k); }; };
@@ -48,8 +48,7 @@ export function RecordCard({ v, email, offlineOn, onProgress }: CardCtx) {
   const [note, setNote] = useState(""); const [busy, setBusy] = useState<"save" | "sign" | null>(null); const [confirm, setConfirm] = useState(false);
   useEffect(() => { if (rec.data?.assessment && !note) setNote(rec.data.assessment); }, [rec.data?.assessment]); // eslint-disable-line react-hooks/exhaustive-deps
   const signed = recordSigned(rec.data);
-  const base = rec.data?.updatedAt ?? null;
-  const pre = base ? { path: `/nurse/visits/${v.appointmentId}/record`, field: "updatedAt", base } : undefined;
+  const pre = recordPrecondition(v.appointmentId, rec.data);
   const saveNote = async (): Promise<{ queued: boolean; opId?: string } | null> => {
     const r = await mutate("clinic", "PUT", `/nurse/visits/${v.appointmentId}/record`, { assessment: note.trim(), ...(rec.data?.rev !== undefined ? { expectedRev: rec.data.rev } : {}), recordedAt: new Date().toISOString() }, { label: `${t("wcStaff.field.note")} · ${v.patient.name}`, owner: email, queueable: canQueue("note", offlineOn), clinical: true, precondition: pre, idempotencyKey: `kw-note-${v.appointmentId}-${uid()}` });
     onProgress({ recorded: true });
@@ -85,7 +84,7 @@ export function PhotoCard({ v }: CardCtx) {
   const [perm, ask] = useCameraPermissions(); const [open, setOpen] = useState(false); const [kind, setKind] = useState<"WOUND" | "OTHER">("WOUND"); const [consent, setConsent] = useState(false); const [busy, setBusy] = useState(false);
   const cam = useRef<CameraView | null>(null);
   const list = useRead<{ items?: { id: string; kind: string; takenAt: string }[] }>("clinic", `/nurse/visits/${v.appointmentId}/photos`, { enabled: online });
-  const unavailable = list.error instanceof ApiError && (list.error.status === 404 || list.error.isFeatureDisabled);
+  const unavailable = hiddenBy(list.error as ApiError | null);
   if (unavailable) return null; // the Clinic server does not offer visit photos yet (or nurse.wound_care is off)
   const shoot = async () => {
     if (!cam.current) return; setBusy(true);
@@ -120,7 +119,7 @@ export function FamilyCard({ v }: CardCtx) {
   const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline(); const [busy, setBusy] = useState(false);
   const c = useRead<{ items?: { id: string; name: string; relation?: string; consentGranted?: boolean }[] } | { id: string; name: string; relation?: string; consentGranted?: boolean }[]>("clinic", `/nurse/patients/${v.patient.id}/family-contacts`, { enabled: online });
   const list = (Array.isArray(c.data) ? c.data : c.data?.items) ?? []; const ok = list.filter((x) => x.consentGranted);
-  if (c.error instanceof ApiError && (c.error.isFeatureDisabled || c.error.status === 404)) return null;
+  if (hiddenBy(c.error as ApiError | null)) return null;
   return <Card style={{ gap: 8 }} testID="field-family">
     <T weight="semibold">{t("wcStaff.field.family")}</T>
     <T variant="small" muted>{ok.length ? t("wcStaff.field.familyTo", { names: ok.map((x) => x.name).join("، ") }) : t("wcStaff.field.familyNone")}</T>
@@ -133,7 +132,7 @@ export function FamilyCard({ v }: CardCtx) {
 export function HepCard({ v }: CardCtx) {
   const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline(); const [busy, setBusy] = useState<string | null>(null);
   const plans = useRead<{ id: string; status: string; hasHomeProgramme?: boolean }[] | { items?: { id: string; status: string; hasHomeProgramme?: boolean }[] }>("clinic", `/clinical/physio/patients/${v.patient.id}/plans`, { enabled: online });
-  if (plans.error instanceof ApiError && (plans.error.status === 404 || plans.error.isFeatureDisabled)) return null;
+  if (hiddenBy(plans.error as ApiError | null)) return null;
   const list = ((Array.isArray(plans.data) ? plans.data : plans.data?.items) ?? []).filter((p) => p.status !== "DISCHARGED");
   if (!list.length) return null;
   return <Card style={{ gap: 8 }} testID="field-hep">

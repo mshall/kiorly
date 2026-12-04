@@ -23,6 +23,8 @@ export const fieldKind = (b: Boot): FieldKind => (isNurseOrg(b) && isPhysioOrg(b
 export function fieldAvailable(b: Boot | Pick<Bootstrap, "user">, on: ReadonlySet<string>): boolean {
   if (on.has(FIELD_KEY)) return true;
   const boot = b as Boot;
+  // A Clinic server that sends the flags map (cfd45788 and later) also decides `clinic.field` by role and profession: trust it alone.
+  if (boot?.flags && typeof boot.flags === "object") return false;
   return on.has("clinic.homevisits") && (isNurseOrg(boot) || isPhysioOrg(boot));
 }
 
@@ -92,12 +94,17 @@ export function parseVitals(input: Partial<Record<FieldVital, string>>): { ok: t
 export const vitalsBody = (v: Partial<Record<FieldVital, number>>, appointmentId: string, recordedAt: string) => ({ ...v, appointmentId, recordedAt });
 
 // ------------------------------------------------------------------------------------------------ record
-export interface VisitRecord { id?: string; status?: string; assessment?: string | null; rev?: number; updatedAt?: string; signedAt?: string | null }
+export interface VisitRecord { id?: string; status?: string; assessment?: string | null; rev?: number; updatedAt?: string; signedAt?: string | null; replayed?: boolean }
+/** Offline guard for a queued note: the record revision when the note was written (the server also refuses a stale expectedRev with RECORD_CHANGED). */
+export const recordPrecondition = (appointmentId: string, r: VisitRecord | null | undefined) => (r?.rev !== undefined ? { path: `/nurse/visits/${appointmentId}/record`, field: "rev", base: String(r.rev) } : r?.updatedAt ? { path: `/nurse/visits/${appointmentId}/record`, field: "updatedAt", base: r.updatedAt } : undefined);
 export const recordSigned = (r: VisitRecord | null | undefined) => !!r && (r.status === "SIGNED" || !!r.signedAt);
 export const noteReady = (s: string) => s.trim().length >= 10;
 
 // ------------------------------------------------------------------------------------------------ errors
-const KNOWN = ["FEATURE_DISABLED", "SCOPE_NOT_ALLOWED", "RECORD_SIGNED", "RECORD_CHANGED", "NO_FAMILY_CONSENT", "NO_FAMILY_CONTACT", "NO_HOME_PROGRAMME", "OUTSIDE_COVERAGE", "PHOTO_TOO_LARGE", "UPLOAD_QUARANTINED"] as const;
+const KNOWN = ["CONSENT_REQUIRED", "VISIT_RECORD_LOCKED", "RECORDED_AT_INVALID", "FIELD_SCOPE_REQUIRED", "PHYSIO_PACK_REQUIRED", "FEATURE_DISABLED", "SCOPE_NOT_ALLOWED", "RECORD_SIGNED", "RECORD_CHANGED", "NO_FAMILY_CONSENT", "NO_FAMILY_CONTACT", "NO_HOME_PROGRAMME", "OUTSIDE_COVERAGE", "PHOTO_TOO_LARGE", "UPLOAD_QUARANTINED"] as const;
+/** The server says this part does not apply to the organisation (or is not there yet): hide it instead of showing an error. */
+export const HIDE_CODES = ["FEATURE_DISABLED", "FIELD_SCOPE_REQUIRED", "PHYSIO_PACK_REQUIRED"] as const;
+export const hiddenBy = (e: { status?: number; code?: string } | null | undefined) => !!e && (e.status === 404 || (e.status === 403 && (HIDE_CODES as readonly string[]).includes(e.code ?? "")));
 export function fieldErrorKey(e: { status?: number; code?: string; isNetwork?: boolean } | null | undefined): string {
   if (!e) return "common.failed";
   if (e.isNetwork || e.status === 0) return "wcStaff.field.err.OFFLINE";

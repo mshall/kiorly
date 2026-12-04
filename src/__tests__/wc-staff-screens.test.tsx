@@ -91,9 +91,27 @@ describe("field mode (S13, S14)", () => {
     await fireEvent.press(screen.getByTestId("record-sign")); await fireEvent.press(await screen.findByTestId("sign-ok"));
     await waitFor(() => expect(getQueue()).toHaveLength(2));
     const [note, sign] = getQueue();
-    expect(note).toMatchObject({ method: "PUT", path: "/nurse/visits/ap1/record", clinical: true, precondition: { path: "/nurse/visits/ap1/record", field: "updatedAt", base: "t4" } });
+    expect(note).toMatchObject({ method: "PUT", path: "/nurse/visits/ap1/record", clinical: true, precondition: { path: "/nurse/visits/ap1/record", field: "rev", base: "4" } });
     expect(sign).toMatchObject({ method: "POST", path: "/nurse/visits/ap1/record/sign", clinical: true, after: note.id });
     expect(calls.filter((c) => c.path.endsWith("/sign"))).toEqual([]); // the sign-off was never sent ahead of the note
+  });
+  it("a server answer that does not apply to the organisation hides the part (photos FIELD_SCOPE_REQUIRED, plans PHYSIO_PACK_REQUIRED)", async () => {
+    mockParams = { id: "hv1" }; mockSessions.current = { ...mockSessions.current, clinic: { email: "n@x.test", bootstrap: clinicBoot({ org: { id: "o", name: "Care", plan: "PRO", edition: "NURSE", packs: ["pack_physio"] }, flags: { "clinic.field_offline": false } }) } };
+    handlers["GET /home-visits/hv1"] = VISIT;
+    handlers["GET /nurse/visits/ap1/photos"] = new ApiError(403, "FIELD_SCOPE_REQUIRED", "x"); handlers["GET /clinical/physio/patients/pt1/plans"] = new ApiError(403, "PHYSIO_PACK_REQUIRED", "x");
+    await setLang("en"); await wrap(<FieldVisitScreen />);
+    expect(await screen.findByTestId("field-vitals")).toBeTruthy();
+    await waitFor(() => expect(mockRequest.mock.calls.some((c) => c[2] === "/nurse/visits/ap1/photos")).toBe(true));
+    expect(screen.queryByTestId("field-photos")).toBeNull(); expect(screen.queryByTestId("field-hep")).toBeNull();
+  });
+  it("photos and the exercise programme show when the server has them", async () => {
+    mockParams = { id: "hv1" }; mockSessions.current = { ...mockSessions.current, clinic: { email: "n@x.test", bootstrap: clinicBoot({ org: { id: "o", name: "Care", plan: "PRO", edition: "NURSE", packs: ["pack_physio"] }, flags: {} }) } };
+    handlers["GET /home-visits/hv1"] = VISIT; handlers["GET /nurse/visits/ap1/photos"] = { items: [{ id: "ph1", kind: "WOUND", contentType: "image/jpeg", sizeBytes: 1000, createdAt: "2026-12-04T09:10:00Z" }] };
+    handlers["GET /clinical/physio/patients/pt1/plans"] = [{ id: "pp1", status: "ACTIVE", hasHomeProgramme: true }]; handlers["POST /clinical/physio/plans/pp1/home-programme/share"] = { ok: true };
+    await setLang("en"); await wrap(<FieldVisitScreen />);
+    expect(await screen.findByTestId("field-photos")).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId("hep-share-pp1"));
+    await waitFor(() => expect(calls).toEqual([{ method: "POST", path: "/clinical/physio/plans/pp1/home-programme/share", body: {}, key: undefined }]));
   });
   it("offline without the flag: nothing is queued", async () => {
     mockParams = { id: "hv1" }; handlers["GET /home-visits/hv1"] = VISIT; handlers["POST /nurse/patients/pt1/vitals"] = new ApiError(0, "NETWORK", "offline");

@@ -1,7 +1,7 @@
 import { ApiError } from "@/api/errors";
 import * as q from "@/offline/queue";
 import { tilesFor } from "@/modules/registry";
-import { FIELD_KEY, canQueue, emergencyNumber, featureShown, fieldAvailable, fieldErrorKey, fieldKind, fieldOfflineOn, isClinicalWrite, nextStep, parseVitals, routeStats, sortRoute, vitalsBody } from "@/modules/field/logic";
+import { FIELD_KEY, hiddenBy, recordPrecondition, canQueue, emergencyNumber, featureShown, fieldAvailable, fieldErrorKey, fieldKind, fieldOfflineOn, isClinicalWrite, nextStep, parseVitals, routeStats, sortRoute, vitalsBody } from "@/modules/field/logic";
 import { approvalView, approveErrorKey, stockQuery, stockTone } from "@/modules/pharmacy/owner";
 import { billableItems, canApproveForms, canBill, canRegister, deskErrorKey, draftInvoiceBody, legalRefOk, registrationBody, sortForms, validateRegistration, type RegistrationForm } from "@/modules/dental/frontdesk";
 import { changeBars, clampPd, clampRec, hasFurcation, previousChart, siteTone, validateTooth } from "@/modules/dental/perio";
@@ -51,6 +51,19 @@ describe("field module (S13)", () => {
     expect(fieldAvailable(nurse, hv)).toBe(true); expect(fieldAvailable(physio, hv)).toBe(true); expect(fieldAvailable(general, hv)).toBe(false);
     expect(fieldAvailable(nurse, new Set())).toBe(false);
     expect(fieldAvailable(general, new Set([FIELD_KEY]))).toBe(true); // the server decides when it sends the key
+  });
+  test("a Clinic server that sends the flags map decides the module alone (role and profession are its call)", () => {
+    const hv = new Set(["clinic.homevisits"]);
+    expect(fieldAvailable({ ...nurse, flags: {} }, hv)).toBe(false); expect(fieldAvailable({ ...nurse, flags: {} }, new Set([FIELD_KEY]))).toBe(true);
+  });
+  test("parts hide on 404 and on organisation-scope refusals only", () => {
+    expect(hiddenBy({ status: 403, code: "FIELD_SCOPE_REQUIRED" })).toBe(true); expect(hiddenBy({ status: 403, code: "PHYSIO_PACK_REQUIRED" })).toBe(true); expect(hiddenBy({ status: 404 })).toBe(true);
+    expect(hiddenBy({ status: 403, code: "FORBIDDEN" })).toBe(false); expect(hiddenBy({ status: 400, code: "CONSENT_REQUIRED" })).toBe(false); expect(hiddenBy(null)).toBe(false);
+    expect(fieldErrorKey({ status: 409, code: "VISIT_RECORD_LOCKED" })).toBe("wcStaff.field.err.VISIT_RECORD_LOCKED"); expect(fieldErrorKey({ status: 400, code: "RECORDED_AT_INVALID" })).toBe("wcStaff.field.err.RECORDED_AT_INVALID");
+  });
+  test("a queued note is guarded by the record revision", () => {
+    expect(recordPrecondition("ap1", { rev: 4 })).toEqual({ path: "/nurse/visits/ap1/record", field: "rev", base: "4" });
+    expect(recordPrecondition("ap1", { updatedAt: "t" })).toEqual({ path: "/nurse/visits/ap1/record", field: "updatedAt", base: "t" }); expect(recordPrecondition("ap1", null)).toBeUndefined();
   });
   test("tilesFor adds the Field tile only where it applies", () => {
     const mods = [{ key: "clinic.homevisits", enabled: true }];
