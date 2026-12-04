@@ -85,7 +85,7 @@ export function PhotoCard({ v }: CardCtx) {
   const cam = useRef<CameraView | null>(null);
   const list = useRead<{ items?: { id: string; kind: string; takenAt: string }[] }>("clinic", `/nurse/visits/${v.appointmentId}/photos`, { enabled: online });
   const unavailable = hiddenBy(list.error as ApiError | null);
-  if (unavailable) return null; // the Clinic server does not offer visit photos yet (or nurse.wound_care is off)
+  if (unavailable || (online && list.isLoading)) return null; // not offered here (or not loaded yet): never flash a card that then disappears
   const shoot = async () => {
     if (!cam.current) return; setBusy(true);
     try {
@@ -119,7 +119,7 @@ export function FamilyCard({ v }: CardCtx) {
   const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline(); const [busy, setBusy] = useState(false);
   const c = useRead<{ items?: { id: string; name: string; relation?: string; consentGranted?: boolean }[] } | { id: string; name: string; relation?: string; consentGranted?: boolean }[]>("clinic", `/nurse/patients/${v.patient.id}/family-contacts`, { enabled: online });
   const list = (Array.isArray(c.data) ? c.data : c.data?.items) ?? []; const ok = list.filter((x) => x.consentGranted);
-  if (hiddenBy(c.error as ApiError | null)) return null;
+  if (hiddenBy(c.error as ApiError | null) || c.isLoading) return null;
   return <Card style={{ gap: 8 }} testID="field-family">
     <T weight="semibold">{t("wcStaff.field.family")}</T>
     <T variant="small" muted>{ok.length ? t("wcStaff.field.familyTo", { names: ok.map((x) => x.name).join("، ") }) : t("wcStaff.field.familyNone")}</T>
@@ -132,7 +132,7 @@ export function FamilyCard({ v }: CardCtx) {
 export function HepCard({ v }: CardCtx) {
   const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline(); const [busy, setBusy] = useState<string | null>(null);
   const plans = useRead<{ id: string; status: string; hasHomeProgramme?: boolean }[] | { items?: { id: string; status: string; hasHomeProgramme?: boolean }[] }>("clinic", `/clinical/physio/patients/${v.patient.id}/plans`, { enabled: online });
-  if (hiddenBy(plans.error as ApiError | null)) return null;
+  if (hiddenBy(plans.error as ApiError | null) || plans.isLoading) return null;
   const list = ((Array.isArray(plans.data) ? plans.data : plans.data?.items) ?? []).filter((p) => p.status !== "DISCHARGED");
   if (!list.length) return null;
   return <Card style={{ gap: 8 }} testID="field-hep">
@@ -150,7 +150,7 @@ export function PhysioNoteCard({ v, onProgress }: CardCtx) {
   const { t } = useTranslation(); const toast = useToast(); const err = useErr(); const online = useOnline();
   const plans = useRead<PhysioPlanRow[] | { items?: PhysioPlanRow[] }>("clinic", `/clinical/physio/patients/${v.patient.id}/plans`, { enabled: online });
   const [n, setN] = useState<PhysioNote>({ subjective: "", intervention: "", response: "", nextPlan: "" }); const [busy, setBusy] = useState(false); const [overCap, setOverCap] = useState(false); const [done, setDone] = useState<{ remaining: number } | null>(null);
-  if (hiddenBy(plans.error as ApiError | null)) return null;
+  if (hiddenBy(plans.error as ApiError | null) || plans.isLoading) return null;
   const plan = activePlans(plans.data)[0];
   if (!plan) return null;
   const save = async (ack: boolean) => {

@@ -35,7 +35,9 @@ const tree = (ui: ReactElement) => {
 };
 const wrap = (ui: ReactElement) => { qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } }); return render(tree(ui)); };
 const setLang = (l: string) => act(async () => { await i18n.changeLanguage(l); });
-const press = async (id: string) => { fireEvent.press(screen.getByTestId(id)); await new Promise((r) => setTimeout(r, 30)); }; // fireEvent is act-wrapped by the library; the wait lets the async action finish
+/** Press, then let the async action and the query refetch it triggers settle (condition-based, no fixed sleep: a 30 ms wait was flaky on cold runs). */
+const settle = () => act(async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); });
+const press = async (id: string) => { await fireEvent.press(await screen.findByTestId(id)); await settle(); };
 beforeEach(async () => { await setLang("en"); mockBoot.current = boot(["radiology.view"]); mockRequest.mockReset(); mockPost.mockReset().mockResolvedValue({}); mockPut.mockReset().mockResolvedValue({}); mockOnline.current = true; mockParams = {}; mockPush.mockReset(); });
 afterEach(async () => { await setLang("en"); });
 
@@ -69,11 +71,11 @@ describe("technician actions", () => {
   it("start, complete, and a confirmed quality failure each call the right endpoint; risky ones ask first", async () => {
     mockRequest.mockResolvedValue([{ id: "e1", accession: "A1", modality: "CT", state: "SCHEDULED_ON_EQUIPMENT" }, { id: "e2", accession: "A2", modality: "US", state: "IN_PROGRESS" }, { id: "e3", accession: "A3", modality: "CT", state: "IMAGES_RECEIVED" }]);
     await wrap(<Technician />); await screen.findByTestId("exam-A1");
-    await press("act-start"); expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e1/start", undefined);
-    await press("act-complete"); expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e2/acquisition", { outcome: "COMPLETE" });
+    await press("act-start"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e1/start", undefined));
+    await press("act-complete"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e2/acquisition", { outcome: "COMPLETE" }));
     await press("act-qcFail"); expect(screen.getByTestId("act-confirm")).toBeTruthy(); expect(mockPost).not.toHaveBeenCalledWith("radiology", "/exams/e3/qc", { pass: false });
     await press("act-confirm-no"); expect(screen.queryByTestId("act-confirm")).toBeNull();
-    await press("act-qcFail"); await press("act-confirm-yes"); expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e3/qc", { pass: false });
+    await press("act-qcFail"); await press("act-confirm-yes"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/exams/e3/qc", { pass: false }));
   });
   it("a server refusal is worded, in Arabic too; offline sends nothing", async () => {
     mockRequest.mockResolvedValue([{ id: "e1", accession: "A1", modality: "CT", state: "SCHEDULED_ON_EQUIPMENT" }]);
@@ -97,7 +99,7 @@ describe("reporting", () => {
     await press("report-sign");
     expect(mockPut).toHaveBeenCalledWith("radiology", "/reports/r1/draft", { content: { language: "en", technique: "T", findings: "F2", impression: "I" }, aiAssisted: false });
     expect(mockPost).toHaveBeenCalledWith("radiology", "/reports/r1/sign", undefined);
-    mockPost.mockClear(); await press("report-review"); expect(mockPost).toHaveBeenCalledWith("radiology", "/reports/r1/submit-review", undefined);
+    mockPost.mockClear(); await press("report-review"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/reports/r1/submit-review", undefined));
   });
   it("a refused sign shows why and keeps the draft; signed and released versions are read only", async () => {
     mockParams = { id: "r1" }; mockRequest.mockResolvedValue(REPORT("DRAFT")); mockPost.mockRejectedValueOnce(new ApiError(409, "PEER_REVIEW_REQUIRED", "x"));
@@ -116,14 +118,14 @@ describe("critical results and reception", () => {
   it("lists open results first, flags the phone fallback, and acknowledges", async () => {
     mockRequest.mockResolvedValue([{ id: "c1", report_id: "r1", accession: "A1", acknowledged: false, description: "pneumothorax", raised_at: "2027-01-11T08:00:00.000Z", manual_fallback: true, level: 2 }, { id: "c2", report_id: "r2", accession: "A2", acknowledged: true, description: "done", raised_at: "2027-01-11T07:00:00.000Z", manual_fallback: false, level: 0 }]);
     await wrap(<Critical />); await screen.findByTestId("critical-c1"); expect(screen.getByTestId("phone-c1")).toBeTruthy(); expect(screen.queryByTestId("ack-c2")).toBeNull();
-    await press("ack-c1"); expect(mockPost).toHaveBeenCalledWith("radiology", "/critical/c1/acknowledge", undefined);
+    await press("ack-c1"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/critical/c1/acknowledge", undefined));
     await setLang("ar"); expect(await screen.findByText("تأكيد الاستلام")).toBeTruthy();
   });
   it("reception sees names and booking actions on the bookings feed; others get the anonymous schedule", async () => {
     mockBoot.current = boot(["radiology.view", "radiology.register"]);
     mockRequest.mockResolvedValue([{ id: "b1", state: "CONFIRMED", modality: "US", starts_at: "2027-01-11T09:00:00.000Z", ends_at: "2027-01-11T09:30:00.000Z", starts_local: "11:00", ends_local: "11:30", patient_name: "Synthetic Patient", procedure: "US", equipment_id: "e1", equipment_name: "US 1" }]);
     const a = await wrap(<Schedule />); await screen.findByTestId("slot-b1"); expect(JSON.stringify(mockRequest.mock.calls[0])).toContain("/bookings"); expect(screen.getByText("11:00 - 11:30")).toBeTruthy(); expect(screen.getByText("Synthetic Patient")).toBeTruthy();
-    await press("act-checkIn"); expect(mockPost).toHaveBeenCalledWith("radiology", "/bookings/b1/check-in", undefined); a.unmount();
+    await press("act-checkIn"); await waitFor(() => expect(mockPost).toHaveBeenCalledWith("radiology", "/bookings/b1/check-in", undefined)); a.unmount();
     mockBoot.current = boot(["radiology.view"]); mockRequest.mockClear(); mockRequest.mockResolvedValue([{ booking_id: "b9", modality: "US", state: "CONFIRMED", starts_at: "2027-01-11T09:00:00.000Z", ends_at: "2027-01-11T09:30:00.000Z", equipment_id: "e1", equipment_name: "US 1" }]);
     await wrap(<Schedule />); await screen.findByTestId("slot-b9"); expect(JSON.stringify(mockRequest.mock.calls[0])).toContain("/schedule"); expect(screen.queryByTestId("act-checkIn")).toBeNull();
   });

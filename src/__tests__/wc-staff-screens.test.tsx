@@ -33,6 +33,8 @@ import { PerioPanel } from "@/modules/dental/PerioPanel";
 import { getQueue, __resetForTests } from "@/offline/queue";
 import { markOnline } from "@/offline/network";
 
+/** Lets every pending request promise settle and React Query commit the result. */
+const settle = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
 const wrap = (ui: ReactElement) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}><QueryClientProvider client={qc}><ThemeProvider><ToastProvider>{ui}</ToastProvider></ThemeProvider></QueryClientProvider></SafeAreaProvider>);
@@ -101,8 +103,11 @@ describe("field mode (S13, S14)", () => {
     handlers["GET /nurse/visits/ap1/photos"] = new ApiError(403, "FIELD_SCOPE_REQUIRED", "x"); handlers["GET /clinical/physio/patients/pt1/plans"] = new ApiError(403, "PHYSIO_PACK_REQUIRED", "x");
     await setLang("en"); await wrap(<FieldVisitScreen />);
     expect(await screen.findByTestId("field-vitals")).toBeTruthy();
-    await waitFor(() => expect(mockRequest.mock.calls.some((c) => c[2] === "/nurse/visits/ap1/photos")).toBe(true));
-    expect(screen.queryByTestId("field-photos")).toBeNull(); expect(screen.queryByTestId("field-hep")).toBeNull();
+    // wait until both refusals have been answered and committed, then check: hidden while loading and after the refusal (never flashes)
+    await waitFor(() => expect(mockRequest.mock.calls.filter((c) => c[2] === "/nurse/visits/ap1/photos" || c[2] === "/clinical/physio/patients/pt1/plans")).toHaveLength(2));
+    await settle();
+    expect(screen.queryByTestId("field-photos")).toBeNull(); expect(screen.queryByTestId("field-hep")).toBeNull(); expect(screen.queryByTestId("field-physio-note")).toBeNull();
+    expect(screen.getByTestId("field-vitals")).toBeTruthy();
   });
   it("photos and the exercise programme show when the server has them", async () => {
     mockParams = { id: "hv1" }; mockSessions.current = { ...mockSessions.current, clinic: { email: "n@x.test", bootstrap: clinicBoot({ org: { id: "o", name: "Care", plan: "PRO", edition: "NURSE", packs: ["pack_physio"] }, flags: {} }) } };
