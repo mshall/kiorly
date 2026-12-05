@@ -1,6 +1,6 @@
 // Copies the Expo launch assets from the shared brand kit (_brand/dist/products/kiorly/expo, generated there from the founder artwork with sharp):
 // the Kiorex mark with the Kiorly accent (Ocean), never a product colour (ADR-037).
-// The native splash is deliberately NOT a logo: assets/splash-blank.png is a transparent image, so the launch screen is only the flat brand ground (#3730A3, dark #0F1024) that the JS AnimatedSplash continues seamlessly. Never put a pre-drawn mark there.
+// The native splash is deliberately NOT a logo: assets/splash-blank.png is a transparent image, so the launch screen is only the flat brand ground (#3730A3, dark #111113) that the JS AnimatedSplash continues seamlessly. Never put a pre-drawn mark there.
 // Never redraw the logo here: re-run `cd _brand && node scripts/gen-assets.cjs` and then `npm run gen:assets`.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -15,7 +15,7 @@ const groundColour = (page: Page) => page.evaluate(() => {
   return 'none';
 });
 const LIGHT_GROUND = 'rgb(244, 246, 252)'; // _brand Ground #F4F6FC
-const DARK_GROUND = 'rgb(12, 13, 31)'; // _brand dark bg #0C0D1F
+const DARK_GROUND = 'rgb(17, 17, 19)'; // _brand dark bg #111113
 
 test.describe('sign-in: Kiorex Passport default, Password toggle, last-method memory', () => {
   test('two options only, Passport first and selected; Password is behind the toggle on the same screen', async ({ page }) => {
