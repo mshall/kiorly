@@ -31,7 +31,7 @@ export function ScannerSheet({ visible, onClose, onCode, title, hint }: { visibl
   const canCamera = !!perm?.granted;
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: "#111113", paddingTop: insets.top }} testID="scanner">
+      <View style={{ flex: 1, backgroundColor: "#2A2A2A", paddingTop: insets.top }} testID="scanner">
         <Row style={{ padding: 16, justifyContent: "space-between" }}>
           <T variant="h2" color="#fff" accessibilityRole="header">{title ?? t("scan.title")}</T>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: "center", justifyContent: "center" }}><Icon name="close" color="#fff" /></Pressable>
