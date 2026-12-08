@@ -39,7 +39,7 @@ flowchart LR
 
 ## Offline field writes (S14, flag `clinic.field_offline`, missing = off)
 
-**Founder 8 Dec 2026:** base allow-list stays notes + vitals + clinical sign-off (plus depart/finish). A request to also queue photos / MAR / sample collection is **pending a final pick** (`ANSWERS_2026-12-08.md` O1–O5). Until that pick lands, code keeps photos, MAR and sample **online only** (photos must not sit in the phone gallery).
+**Founder 8 Dec 2026 (closed as O1):** allow-list is notes + vitals + clinical sign-off (plus depart/finish). Photos, MAR and sample collection stay **online only** (photos must not sit in the phone gallery).
 
 Always online (confirmed): money, dispensing, SOS, arrival geolocation.
 
