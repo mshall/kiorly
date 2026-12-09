@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { nativeDriver, useReducedMotion } from "@/lib/motion";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -58,15 +59,26 @@ export function StatTile({ label, value, tone = "ink", icon, spark, onPress, hin
   const c = toneColor(colors, tone);
   // Pure numeric tiles ("12", "3/5", "87%") follow the language's digits; text values (names, ids) are left untouched.
   const shown = typeof value === "number" || /^[\d\s/.,%:+-]+$/.test(value) ? localizeDigits(value, i18n.language) : value;
+  // paper card (workspace _brand/cards): accent dot, thin large numeral; warning and danger tiles never move
+  const reduced = useReducedMotion();
+  const still = reduced || tone === "danger" || tone === "warning";
+  const enter = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => {
+    if (still) { enter.setValue(1); return; }
+    Animated.timing(enter, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.cubic), useNativeDriver: nativeDriver }).start();
+  }, [still, enter]);
   return (
-    <Card onPress={onPress} testID={testID} style={{ flex: 1, minWidth: 96, padding: 14, gap: 6, alignSelf: "stretch" }} accessibilityLabel={`${label} ${value}`}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T variant="small" muted numberOfLines={1} style={{ flex: 1 }}>{label}</T>
-        {icon ? <Icon name={icon} size={16} color={c} /> : null}
-      </Row>
-      <T variant="display" weight="bold" color={c} style={{ fontSize: 28, lineHeight: 34 }}>{shown}</T>
-      {spark && spark.length > 1 ? <Sparkline data={spark} color={c} height={28} /> : hint ? <T variant="caption" muted>{hint}</T> : null}
-    </Card>
+    <Animated.View style={{ flex: 1, minWidth: 96, alignSelf: "stretch", opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.955, 1] }) }] }}>
+      <Card onPress={onPress} testID={testID} style={{ flex: 1, padding: 16, gap: 6, borderRadius: 24, borderWidth: 0 }} accessibilityLabel={`${label} ${value}`}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c }} />
+          <T variant="small" muted numberOfLines={1} style={{ flex: 1 }}>{label}</T>
+          {icon ? <Icon name={icon} size={16} color={c} /> : null}
+        </Row>
+        <T variant="display" weight="regular" color={tone === "ink" ? colors.text : c} style={{ fontSize: 32, lineHeight: 40 }}>{shown}</T>
+        {spark && spark.length > 1 ? <Sparkline data={spark} color={c} height={28} /> : hint ? <T variant="caption" muted>{hint}</T> : null}
+      </Card>
+    </Animated.View>
   );
 }
 
