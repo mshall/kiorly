@@ -16,4 +16,4 @@
 Safety alert acknowledgement is idempotent (first acknowledger wins), safe to retry.
 
 ## Limits
-The queue is stored in app-sandbox storage (AsyncStorage) and cleared on sign-out; encrypting it with a SecureStore-held key is backlog (see SECURITY.md). Clinic has no server-side conflict API: `PATCH /encounters/:id` on a draft is last-write-wins, hence the client precondition.
+On a phone the queue is stored encrypted (AES-256-GCM, key in the Keychain / Keystore, this device only; `src/offline/vault.ts`); if it cannot be encrypted the write is refused rather than saved in the clear, and web (development) keeps plain text. Sign-out (with a warning that counts unsent records) and device revocation delete the signed-out product's ops; an expired session keeps them for the same person's next sign-in. Screens show only the signed-in staff member's ops. Clinic has no server-side conflict API: `PATCH /encounters/:id` on a draft is last-write-wins, hence the client precondition.

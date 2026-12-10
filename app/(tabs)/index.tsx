@@ -23,9 +23,14 @@ import { LiteHomeBlock } from "@/components/lite";
 import { isLite } from "@/lite/logic";
 import { SignOutSheet } from "@/components/SignOutSheet";
 import { pick } from "@/lib/format";
+import { LayoutEditor } from "@/components/LayoutEditor";
+import { useHomeLayout, type HomeSection } from "@/lib/homeLayout";
 
 const NoSummary = (_p: { session: Session }) => null;
 const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary, radiology: NoSummary, dental: NoSummary } as const;
+
+// §44: the person may reorder or hide these. The alert card above them is not in the list, so it can never be hidden.
+const SECTIONS: readonly HomeSection[] = [...(["clinic", "pharmacy", "lab", "radiology", "dental"] as const).map((p) => ({ id: `product.${p}`, capability: p })), { id: "quick-actions" }];
 
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -44,42 +49,12 @@ export default function Home() {
   const ar = i18n.language.startsWith("ar");
   const [menu, setMenu] = useState(false);
   const go = (r: string) => { haptic.tap(); router.push(r as never); };
+  const searchable = products.some((p) => p !== "radiology" && p !== "dental"); // search and scan read Clinic, Pharmacy and Lab records only
+  const home = useHomeLayout(first?.email ?? "", SECTIONS, products);
+  const sectionName = (id: string) => (id === "quick-actions" ? t("home.quick") : t(PRODUCT_META[id.slice("product.".length) as Product].nameKey));
 
   const orgName = (first?.bootstrap?.org ? (pick(first.bootstrap.org as object, "name", i18n.language) as string) : "") || first?.bootstrap?.org.name || "";
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.ground }}>
-    <BrandHeader>
-      {products.some((p) => p !== "radiology" && p !== "dental") ? <IconButton icon="search" label={t("common.search")} testID="open-search" onPress={() => go("/search")} /> : null}
-      <IconButton icon="logout" mirror label={t("signOutDlg.avatar")} testID="open-account-menu" onPress={() => setMenu(true)} />
-    </BrandHeader>
-    <Screen padded={false} refresh={<RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={colors.ink} />} style={{ paddingTop: space[2], paddingHorizontal: layout.gutter, gap: space[4] }} testID="home">
-      <SignOutSheet visible={menu} onClose={() => setMenu(false)} />
-      <View style={{ paddingHorizontal: space[1], gap: space[1] }}>
-        <T variant="display" numberOfLines={2} accessibilityRole="header" testID="home-greeting">{t(greetingKey(), { name })}</T>
-        <Row gap={space[2]} style={{ justifyContent: "space-between", marginTop: space[1] }}>
-          {orgName ? <T color={colors.muted} numberOfLines={1} style={{ flex: 1 }}>{orgName}</T> : <View style={{ flex: 1 }} />}
-          <SyncChip onPress={() => go("/sync")} />
-        </Row>
-      </View>
-
-      {notice ? (
-        <Banner tone="warning" testID="session-notice" body={t(`notice.${notice.reason}`, { product: t(PRODUCT_META[notice.product].nameKey) })}><Button small variant="secondary" title={t("common.done")} onPress={dismissNotice} /></Banner>
-      ) : null}
-
-      <FadeIn>
-        <Card onPress={() => go("/(tabs)/inbox")} testID="attention-card" style={{ backgroundColor: critical ? colors.dangerSoft : open ? colors.warningSoft : colors.successSoft, borderColor: critical ? colors.danger : open ? colors.warning : colors.success }}>
-          <Row gap={12}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Icon name={open ? "alert" : "shield"} size={22} color={critical ? colors.danger : open ? colors.warning : colors.success} /></View>
-            <View style={{ flex: 1 }}>
-              <T weight="semibold">{open ? t("inbox.open", { count: open }) + " · " + t("inbox.alerts") : t("home.allClear")}</T>
-              {firstOpen ? <T variant="small" muted numberOfLines={1}>{ar ? firstOpen.titleAr ?? firstOpen.title : firstOpen.title}</T> : <T variant="small" muted>{t("inbox.safetyFree")}</T>}
-            </View>
-            <Icon name="chevron" size={18} color={colors.subtleText} mirror />
-          </Row>
-        </Card>
-      </FadeIn>
-
-      {products.map((p, idx) => {
+  const productSection = (p: Product, idx: number) => {
         const s = sessions[p]!; const b = s.bootstrap; const entitled = isEntitled(p); const accent = accentFor(p, scheme);
         const tiles = tilesFor(p, b?.modules, b);
         const Summary = SUMMARY[p];
@@ -114,13 +89,52 @@ export default function Home() {
             </View>
           </FadeIn>
         );
+      };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.ground }}>
+    <BrandHeader>
+      {products.some((p) => p !== "radiology" && p !== "dental") ? <IconButton icon="search" label={t("common.search")} testID="open-search" onPress={() => go("/search")} /> : null}
+      <IconButton icon="logout" mirror label={t("signOutDlg.avatar")} testID="open-account-menu" onPress={() => setMenu(true)} />
+    </BrandHeader>
+    <Screen padded={false} refresh={<RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={colors.ink} />} style={{ paddingTop: space[2], paddingHorizontal: layout.gutter, gap: space[4] }} testID="home">
+      <SignOutSheet visible={menu} onClose={() => setMenu(false)} />
+      <View style={{ paddingHorizontal: space[1], gap: space[1] }}>
+        <T variant="display" numberOfLines={2} accessibilityRole="header" testID="home-greeting">{t(greetingKey(), { name })}</T>
+        <Row gap={space[2]} style={{ justifyContent: "space-between", marginTop: space[1] }}>
+          {orgName ? <T color={colors.muted} numberOfLines={1} style={{ flex: 1 }}>{orgName}</T> : <View style={{ flex: 1 }} />}
+          <SyncChip onPress={() => go("/sync")} />
+        </Row>
+      </View>
+
+      {notice ? (
+        <Banner tone="warning" testID="session-notice" body={t(`notice.${notice.reason}`, { product: t(PRODUCT_META[notice.product].nameKey) })}><Button small variant="secondary" title={t("common.done")} onPress={dismissNotice} /></Banner>
+      ) : null}
+
+      <FadeIn>
+        <Card onPress={() => go("/(tabs)/inbox")} testID="attention-card" style={{ backgroundColor: critical ? colors.dangerSoft : open ? colors.warningSoft : colors.successSoft, borderColor: critical ? colors.danger : open ? colors.warning : colors.success }}>
+          <Row gap={12}>
+            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Icon name={open ? "alert" : "shield"} size={22} color={critical ? colors.danger : open ? colors.warning : colors.success} /></View>
+            <View style={{ flex: 1 }}>
+              <T weight="semibold">{open ? t("inbox.open", { count: open }) + " · " + t("inbox.alerts") : t("home.allClear")}</T>
+              {firstOpen ? <T variant="small" muted numberOfLines={1}>{ar ? firstOpen.titleAr ?? firstOpen.title : firstOpen.title}</T> : <T variant="small" muted>{t("inbox.safetyFree")}</T>}
+            </View>
+            <Icon name="chevron" size={18} color={colors.subtleText} mirror />
+          </Row>
+        </Card>
+      </FadeIn>
+
+      {home.visible.map((id, idx) => {
+        if (id === "quick-actions") return searchable ? (
+          <View key={id} style={{ gap: space[4] }}>
+            <SectionTitle title={t("home.quick")} />
+            <Button title={t("home.searchAll")} variant="secondary" icon="search" onPress={() => go("/search")} />
+            <Button title={t("scan.title")} variant="secondary" icon="scan" onPress={() => go("/scan")} testID="home-scan" />
+          </View>
+        ) : null;
+        return productSection(id.slice("product.".length) as Product, idx);
       })}
-      {/* search and scan read Clinic, Pharmacy and Lab records: a Radiology- or Dental-only session has nothing behind them */}
-      {products.some((p) => p !== "radiology" && p !== "dental") ? (<>
-        <SectionTitle title={t("home.quick")} />
-        <Button title={t("home.searchAll")} variant="secondary" icon="search" onPress={() => go("/search")} />
-        <Button title={t("scan.title")} variant="secondary" icon="scan" onPress={() => go("/scan")} testID="home-scan" />
-      </>) : null}
+      {products.length ? <LayoutEditor layout={home} nameOf={sectionName} /> : null}
     </Screen>
     </View>
   );

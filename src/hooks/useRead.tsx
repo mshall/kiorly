@@ -64,7 +64,7 @@ export function useSyncStatus() {
   return s;
 }
 export function useQueue() {
-  const [ops, setOps] = useState<queue.QueuedOp[]>(queue.getQueue());
-  useEffect(() => { void queue.loadQueue().then(() => setOps([...queue.getQueue()])); return queue.subscribe(() => setOps([...queue.getQueue()])); }, []);
+  const [ops, setOps] = useState<queue.QueuedOp[]>(queue.visibleQueue());
+  useEffect(() => { void queue.loadQueue().then(() => setOps([...queue.visibleQueue()])); return queue.subscribe(() => setOps([...queue.visibleQueue()])); }, []);
   return ops;
 }

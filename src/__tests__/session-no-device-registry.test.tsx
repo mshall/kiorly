@@ -9,7 +9,7 @@ jest.mock("@/lib/storage", () => ({
   secureStore: { get: async (k: string) => mockStore.get(k) ?? null, set: async (k: string, v: string) => { mockStore.set(k, v); }, remove: async (k: string) => { mockStore.delete(k); } },
   prefs: { get: async (k: string) => mockStore.get(`p:${k}`) ?? null, set: async (k: string, v: string) => { mockStore.set(`p:${k}`, v); } },
 }));
-jest.mock("@/offline/queue", () => ({ clearOwner: jest.fn(async () => {}) }));
+jest.mock("@/offline/queue", () => ({ clearOwner: jest.fn(async () => {}), setActiveOwners: jest.fn() }));
 jest.mock("expo-device", () => ({ deviceName: "Test phone", modelName: "Test" }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "install-1" }));
 

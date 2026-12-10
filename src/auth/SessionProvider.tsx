@@ -11,7 +11,7 @@ import { APP_VERSION, PRODUCTS, type Product } from "@/api/products";
 import type { Bootstrap, Session } from "@/api/types";
 import type { ApiError } from "@/api/errors";
 import { prefs, secureStore } from "@/lib/storage";
-import { clearOwner } from "@/offline/queue";
+import { clearOwner, setActiveOwners } from "@/offline/queue";
 
 type Sessions = Partial<Record<Product, Session>>;
 export type SessionNotice = { product: Product; reason: "expired" | "revoked" | "entitlement" } | null;
@@ -67,7 +67,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(async (p: Product, reason?: "expired" | "revoked" | "entitlement") => {
     const s = ref.current[p];
-    if (s) await clearOwner(s.email);
+    // An expired session keeps its unsent clinical writes (encrypted, owner-bound) for the same person's next sign-in; sign-out and a revoked device delete them.
+    if (s && reason !== "expired") await clearOwner(s.email, p);
     qc.removeQueries({ predicate: (q) => q.queryKey[0] === p });
     await commit(p, null);
     if (reason) setNotice({ product: p, reason });
@@ -90,6 +91,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const r = await api.post<{ id: string; deviceToken: string }>(p, "/mobile/devices", { deviceId: s.deviceId, platform: platform(), name: deviceName(), appVersion: APP_VERSION });
     return { ...s, deviceRecordId: r.id, deviceToken: r.deviceToken };
   }, []);
+
+  useEffect(() => { if (ready) setActiveOwners(Object.values(sessions).map((s) => s!.email)); }, [ready, sessions]);
 
   useEffect(() => {
     configureClient({

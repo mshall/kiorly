@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Button, Sheet, T, useToast } from "@/components/ui";
+import { Banner, Button, Sheet, T, useToast } from "@/components/ui";
+import { useQueue } from "@/hooks/useRead";
 import { useSessions } from "@/auth/SessionProvider";
 import { PRODUCT_META, type Product } from "@/api/products";
 import { resetPushDiag } from "@/lib/push";
@@ -19,6 +20,8 @@ export function SignOutSheet({ visible, onClose, initial }: { visible: boolean; 
   const { sessions, products, signOut, signOutAll } = useSessions();
   const [target, setTarget] = useState<SignOutTarget | null>(initial ?? null);
   const [busy, setBusy] = useState(false);
+  const queued = useQueue();
+  const unsent = queued.filter((o) => (target === "all" || o.product === target) && o.owner === sessions[o.product]?.email).length;
   useEffect(() => { if (visible) { setTarget(initial ?? (products.length === 1 ? products[0] : null)); setBusy(false); } }, [visible, initial]); // eslint-disable-line react-hooks/exhaustive-deps
   const name = (p: Product) => t(PRODUCT_META[p].nameKey);
   const run = async () => {
@@ -44,6 +47,7 @@ export function SignOutSheet({ visible, onClose, initial }: { visible: boolean; 
         <View style={{ gap: 12 }} testID="signout-confirm">
           <T variant="h2">{target === "all" ? t("signOutDlg.confirmAll") : t("signOutDlg.confirmOne", { product: name(target) })}</T>
           <T muted>{target === "all" ? t("signOutDlg.bodyAll") : t("signOutDlg.bodyOne", { name: sessions[target]?.userName ?? "", product: name(target) })}</T>
+          {unsent ? <Banner tone="danger" body={t("signOutDlg.unsent", { count: unsent })} testID="signout-unsent" /> : null}
           <Button variant="danger" icon="logout" title={t("signOutDlg.confirm")} onPress={() => void run()} loading={busy} testID="signout-confirm-btn" />
           <Button variant="secondary" title={t("common.cancel")} onPress={() => (single || initial ? onClose() : setTarget(null))} testID="signout-cancel" />
         </View>

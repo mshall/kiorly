@@ -2,6 +2,7 @@ import { prefs } from "@/lib/storage";
 import { ApiError } from "@/api/errors";
 import type { Method } from "@/api/client";
 import type { Product } from "@/api/products";
+import { SEALED, open, seal } from "./vault";
 
 /** Offline-first write queue (see Docs/OFFLINE_SYNC.md). Pure logic + a tiny persisted store; the transport is injected so it is unit-testable. */
 export type OpStatus = "pending" | "failed" | "conflict";
@@ -48,34 +49,53 @@ let flushing = false;
 let lastSyncAt: string | null = null;
 const listeners = new Set<Listener>();
 const emit = () => listeners.forEach((l) => l());
-const persist = () => prefs.set(KEY, JSON.stringify(ops));
+
+let loading: Promise<void> | null = null;
+let writing: Promise<void> = Promise.resolve();
+/** Encrypted writes in call order; each writes the queue as it is when its turn comes, so an older state never lands on a newer one. */
+const persist = () => (writing = writing.catch(() => {}).then(async () => prefs.set(KEY, await seal(JSON.stringify(ops)))));
+
+/** Whose ops screens may show: the signed-in staff only (null = not yet known, e.g. before sessions load in a test). */
+let activeOwners: string[] | null = null;
+export const setActiveOwners = (owners: string[] | null) => { activeOwners = owners; emit(); };
+export const visibleQueue = () => (activeOwners ? ops.filter((o) => activeOwners!.includes(o.owner)) : ops);
 
 export const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+async function read() {
+  const raw = await prefs.get(KEY);
+  const text = raw ? await open(raw) : null; // a Keychain error throws: stay unloaded and try again, never overwrite what is stored
+  let stored: QueuedOp[] = [];
+  try { stored = text ? (JSON.parse(text) as QueuedOp[]) : []; } catch { stored = []; }
+  ops = stored; loaded = true;
+  if (raw && text && !raw.startsWith(SEALED)) await persist().catch(() => {}); // move a plain-text queue under encryption
+  emit();
+}
 export async function loadQueue(): Promise<QueuedOp[]> {
-  if (!loaded) {
-    loaded = true;
-    try { const raw = await prefs.get(KEY); ops = raw ? (JSON.parse(raw) as QueuedOp[]) : []; } catch { ops = []; }
-    emit();
-  }
+  if (!loaded) await (loading ??= read().catch(() => {}).finally(() => { loading = null; }));
   return ops;
 }
 export const subscribe = (l: Listener) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const getQueue = () => ops;
-export const snapshot = () => ({
-  total: ops.length,
-  pending: ops.filter((o) => o.status === "pending").length,
-  failed: ops.filter((o) => o.status === "failed").length,
-  conflicts: ops.filter((o) => o.status === "conflict").length,
-  syncing: flushing,
-  lastSyncAt,
-});
+export const snapshot = () => {
+  const mine = visibleQueue();
+  return {
+    total: mine.length,
+    pending: mine.filter((o) => o.status === "pending").length,
+    failed: mine.filter((o) => o.status === "failed").length,
+    conflicts: mine.filter((o) => o.status === "conflict").length,
+    syncing: flushing,
+    lastSyncAt,
+  };
+};
 
 export async function enqueue(input: Omit<QueuedOp, "id" | "createdAt" | "attempts" | "status" | "idempotencyKey"> & { idempotencyKey?: string }): Promise<QueuedOp> {
   await loadQueue();
+  if (!loaded) throw new Error("OFFLINE_STORE_UNAVAILABLE");
   const op: QueuedOp = { ...input, id: uid(), idempotencyKey: input.idempotencyKey ?? uid() + uid(), createdAt: new Date().toISOString(), attempts: 0, status: "pending" };
   ops = [...ops, op];
-  await persist(); emit();
+  try { await persist(); } catch (e) { remove(op.id); throw e; } // not saved on the phone: say so instead of "queued"
+  emit();
   return op;
 }
 
@@ -137,5 +157,8 @@ export async function resolve(id: string, action: "keepMine" | "retry" | "discar
 }
 /** Ops that depend on `id` (shown before a discard). */
 export const dependentsOf = (id: string) => ops.filter((x) => x.after === id);
-export async function clearOwner(owner?: string) { await loadQueue(); ops = owner ? ops.filter((o) => o.owner !== owner) : []; await persist(); emit(); }
-export const __resetForTests = () => { ops = []; loaded = true; flushing = false; lastSyncAt = null; listeners.clear(); };
+/** Deletes the unsent ops of one person (optionally of one product only: the same e-mail may be signed in to several). */
+export async function clearOwner(owner?: string, product?: Product) { await loadQueue(); ops = owner ? ops.filter((o) => o.owner !== owner || (!!product && o.product !== product)) : []; await persist(); emit(); }
+export const unsentCount = (owner: string, product: Product) => ops.filter((o) => o.owner === owner && o.product === product).length;
+export const __resetForTests = () => { ops = []; loaded = true; loading = null; writing = Promise.resolve(); activeOwners = null; flushing = false; lastSyncAt = null; listeners.clear(); };
+export const __unloadForTests = () => { ops = []; loaded = false; loading = null; };

@@ -191,12 +191,13 @@
     "demoReset": "Clear local cache"
   },
   "signOutDlg": {
+    "unsent": "{{count}} record(s) have not reached the server yet. Signing out deletes them from this phone.",
     "title": "Sign out",
     "open": "Sign out",
     "menuHint": "Choose what to sign out of",
     "confirmOne": "Sign out of {{product}}?",
     "confirmAll": "Sign out of every account on this device?",
-    "bodyOne": "{{name}} will be signed out of {{product}} on this device and the device stops receiving push notifications for it. Anything not yet synced stays queued only until you sign in again.",
+    "bodyOne": "{{name}} will be signed out of {{product}} on this device and the device stops receiving push notifications for it.",
     "bodyAll": "You will be signed out of all connected products, this device stops receiving push notifications, and you return to the sign-in screen.",
     "confirm": "Sign out",
     "avatar": "Account menu, sign out",
@@ -846,5 +847,6 @@
       "cancel": "Cancel",
       "done": "Referral accepted"
     }
-  }
+  },
+  "homeLayout": {"open": "Customise home", "hint": "Move or hide sections. Safety alerts always stay. Saved on this phone.", "up": "Move up", "down": "Move down", "hide": "Hide", "show": "Show", "hidden": "hidden", "restore": "Restore default order", "done": "Done", "upLabel": "Move {{name}} up", "downLabel": "Move {{name}} down", "hideLabel": "Hide {{name}}", "showLabel": "Show {{name}}"}
 }

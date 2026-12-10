@@ -9,12 +9,12 @@ jest.mock("@/lib/storage", () => ({
   secureStore: { get: async (k: string) => mockStore.get(k) ?? null, set: async (k: string, v: string) => { mockStore.set(k, v); }, remove: async (k: string) => { mockStore.delete(k); } },
   prefs: { get: async (k: string) => mockStore.get(`p:${k}`) ?? null, set: async (k: string, v: string) => { mockStore.set(`p:${k}`, v); } },
 }));
-jest.mock("@/offline/queue", () => ({ clearOwner: jest.fn(async () => {}) }));
+jest.mock("@/offline/queue", () => ({ clearOwner: jest.fn(async () => {}), setActiveOwners: jest.fn() }));
 jest.mock("expo-device", () => ({ deviceName: "Test phone", modelName: "Test" }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "install-1" }));
 
 const mockCalls: { m: string; product: string; path: string; token?: string }[] = [];
-let mockHooks: { refresh?: (p: string) => Promise<boolean> } = {};
+let mockHooks: { refresh?: (p: string) => Promise<boolean>; onError?: (p: string, e: unknown) => void } = {};
 const mockBoot = (p: string, email = "nadia@demo.test") => ({ apiVersion: 1, product: p, serverTime: "", user: { id: "u", name: "Dr Nadia", email, role: "DOCTOR", roles: ["DOCTOR"] }, org: { id: "o", name: "Nile Care", plan: "PRO" }, entitlement: { key: "mobile_staff_app", enabled: true, requiredPlan: "PRO", reason: null }, safetyAlertsOnly: false, modules: [], device: { id: "d1", status: "ACTIVE" } });
 let mockBootErr: unknown = null;
 jest.mock("@/api/client", () => ({
@@ -33,6 +33,8 @@ jest.mock("@/auth/passport", () => ({
 }));
 
 import { SessionProvider, useSessions } from "@/auth/SessionProvider";
+import { clearOwner } from "@/offline/queue";
+import { ApiError } from "@/api/errors";
 
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}><SessionProvider>{children}</SessionProvider></QueryClientProvider>;
 const tokens = (n: number) => ({ tokens: { accessToken: `AT${n}`, refreshToken: `RT${n}`, idToken: `ID${n}`, expiresAt: Date.now() + 900_000 }, claims: { sub: `sub-${n}`, name: "Dr Nadia" } });
@@ -44,6 +46,24 @@ async function ready() {
   await waitFor(() => expect(h.result.current.ready).toBe(true));
   return h;
 }
+
+describe("unsent clinical writes when a session ends", () => {
+  const end = async (e: ApiError) => {
+    mockSignIn.mockResolvedValueOnce(tokens(1));
+    const h = await ready();
+    await act(async () => { await h.result.current.signInPassport("clinic"); });
+    await act(async () => { mockHooks.onError!("clinic", e); });
+    await waitFor(() => expect(h.result.current.products).toEqual([]));
+  };
+  it("an expired session keeps them for the same person's next sign-in", async () => {
+    await end(new ApiError(401, "UNAUTHORIZED", "expired"));
+    expect(clearOwner).not.toHaveBeenCalled();
+  });
+  it("a revoked device deletes them, for that product only", async () => {
+    await end(new ApiError(401, "DEVICE_REVOKED", "revoked"));
+    expect(clearOwner).toHaveBeenCalledWith("nadia@demo.test", "clinic");
+  });
+});
 
 describe("Passport sessions", () => {
   it("signs in with the Passport access token as the bearer and stores the id_token for sign-out", async () => {
