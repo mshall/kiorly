@@ -848,5 +848,5 @@
       "done": "Referral accepted"
     }
   },
-  "homeLayout": {"open": "Customise home", "hint": "Move or hide sections. Safety alerts always stay. Saved on this phone.", "up": "Move up", "down": "Move down", "hide": "Hide", "show": "Show", "hidden": "hidden", "restore": "Restore default order", "done": "Done", "upLabel": "Move {{name}} up", "downLabel": "Move {{name}} down", "hideLabel": "Hide {{name}}", "showLabel": "Show {{name}}"}
+  "homeLayout": {"open": "Customise home", "hint": "Move or hide sections. Safety alerts always stay. Saved on this phone, and with your Clinic account if you have one.", "up": "Move up", "down": "Move down", "hide": "Hide", "show": "Show", "hidden": "hidden", "restore": "Restore default order", "done": "Done", "upLabel": "Move {{name}} up", "downLabel": "Move {{name}} down", "hideLabel": "Hide {{name}}", "showLabel": "Show {{name}}"}
 }
