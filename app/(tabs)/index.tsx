@@ -50,7 +50,7 @@ export default function Home() {
   const [menu, setMenu] = useState(false);
   const go = (r: string) => { haptic.tap(); router.push(r as never); };
   const searchable = products.some((p) => p !== "radiology" && p !== "dental"); // search and scan read Clinic, Pharmacy and Lab records only
-  const home = useHomeLayout(first?.email ?? "", SECTIONS, products);
+  const home = useHomeLayout(first?.email ?? "", SECTIONS, products, !!sessions.clinic);
   const sectionName = (id: string) => (id === "quick-actions" ? t("home.quick") : t(PRODUCT_META[id.slice("product.".length) as Product].nameKey));
 
   const orgName = (first?.bootstrap?.org ? (pick(first.bootstrap.org as object, "name", i18n.language) as string) : "") || first?.bootstrap?.org.name || "";

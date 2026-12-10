@@ -32,6 +32,8 @@ export default function Patients() {
         </View>
       </Row>
       <Button small variant="secondary" icon="users" title={t("clinic.registrations.open")} onPress={() => router.push("/clinic/registrations" as never)} testID="patients-registrations" />
+      <Button small variant="secondary" icon="scan" title={t("clinic.passportScan.open")} onPress={() => router.push("/clinic/passport-scan" as never)} testID="patients-passport" />
+      <Button small variant="secondary" icon="users" title={t("clinic.invite.open")} onPress={() => router.push("/clinic/registration-invite" as never)} testID="patients-invite" />
       <ScanField placeholder={t("clinic.patients.scanMrn")} onCode={(c) => { setQ(c); return true; }} />
       <View style={{ gap: 10, marginTop: 12 }}>
         {res.isError && !res.data ? <ClinicError error={res.error} onRetry={() => void res.refetch()} /> : (

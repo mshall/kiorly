@@ -11,6 +11,7 @@ import { clinicLabOrderStrings } from "./modules/clinic-lab-orders";
 import { clinicRadiologyStrings } from "./modules/clinic-radiology";
 import { clinicErxStrings } from "./modules/clinic-erx";
 import { clinicRegistrationStrings } from "./modules/clinic-registrations";
+import { clinicIdentityStrings } from "./modules/clinic-identity";
 import { verticalsMobileStrings } from "./modules/verticals-mobile";
 import { deskPayStrings } from "./modules/desk-pay";
 import { qrSaveStrings } from "./modules/qr-save";
@@ -32,7 +33,7 @@ const KEY = "kw-lang";
 type Dict = Record<string, unknown>;
 const merge = (...parts: Dict[]): Dict => parts.reduce((acc, p) => { for (const k of Object.keys(p)) { const a = acc[k]; const b = p[k]; acc[k] = a && b && typeof a === "object" && typeof b === "object" ? merge(a as Dict, b as Dict) : b; } return acc; }, {} as Dict);
 /** Core strings + one bundle per product module (src/i18n/modules/<product>.ts, keys under `<product>.*`). */
-export const resources = { en: { translation: merge(en as Dict, clinicStrings.en, clinicB2bStrings.en, clinicCreditStrings.en, clinicSettlementStrings.en, clinicLabOrderStrings.en, clinicRadiologyStrings.en, clinicErxStrings.en, clinicRegistrationStrings.en, qrSaveStrings.en, pharmacyStrings.en, labStrings.en, pharmacyGrowthStrings.en, labGrowthStrings.en, dentalStrings.en, dentalProductStrings.en, dentalWorkStrings.en, statusStrings.en, verticalsMobileStrings.en, deskPayStrings.en, wcStaffStrings.en, onboardingStrings.en) }, ar: { translation: merge(ar as Dict, clinicStrings.ar, clinicB2bStrings.ar, clinicCreditStrings.ar, clinicSettlementStrings.ar, clinicLabOrderStrings.ar, clinicRadiologyStrings.ar, clinicErxStrings.ar, clinicRegistrationStrings.ar, qrSaveStrings.ar, pharmacyStrings.ar, labStrings.ar, pharmacyGrowthStrings.ar, labGrowthStrings.ar, dentalStrings.ar, dentalProductStrings.ar, dentalWorkStrings.ar, statusStrings.ar, verticalsMobileStrings.ar, deskPayStrings.ar, wcStaffStrings.ar, onboardingStrings.ar) } };
+export const resources = { en: { translation: merge(en as Dict, clinicStrings.en, clinicB2bStrings.en, clinicCreditStrings.en, clinicSettlementStrings.en, clinicLabOrderStrings.en, clinicRadiologyStrings.en, clinicErxStrings.en, clinicRegistrationStrings.en, clinicIdentityStrings.en, qrSaveStrings.en, pharmacyStrings.en, labStrings.en, pharmacyGrowthStrings.en, labGrowthStrings.en, dentalStrings.en, dentalProductStrings.en, dentalWorkStrings.en, statusStrings.en, verticalsMobileStrings.en, deskPayStrings.en, wcStaffStrings.en, onboardingStrings.en) }, ar: { translation: merge(ar as Dict, clinicStrings.ar, clinicB2bStrings.ar, clinicCreditStrings.ar, clinicSettlementStrings.ar, clinicLabOrderStrings.ar, clinicRadiologyStrings.ar, clinicErxStrings.ar, clinicRegistrationStrings.ar, clinicIdentityStrings.ar, qrSaveStrings.ar, pharmacyStrings.ar, labStrings.ar, pharmacyGrowthStrings.ar, labGrowthStrings.ar, dentalStrings.ar, dentalProductStrings.ar, dentalWorkStrings.ar, statusStrings.ar, verticalsMobileStrings.ar, deskPayStrings.ar, wcStaffStrings.ar, onboardingStrings.ar) } };
 export const isRtlLang = (l: string) => l.startsWith("ar");
 
 /**
