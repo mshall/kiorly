@@ -100,7 +100,7 @@ export default function PartnerGrowthScreen({ product }: { product: PartnerProdu
                       <Row gap={8} style={{ flexWrap: "wrap" }}>
                         <Button small icon="share" title={t(`${ns}.profile.share`)} onPress={() => void share(name, o.profileUrl)} testID="growth-share" />
                         <Button small variant="secondary" title={t(`${ns}.profile.whatsapp`)} onPress={() => void openWhatsapp(partnerShareMessage(product, name, o.profileUrl, lang))} testID="growth-whatsapp" />
-                        <Button small variant="secondary" icon="phone" title={t(`${ns}.profile.sms`)} onPress={() => void openSms(partnerShareMessage(product, name, o.profileUrl, lang))} testID="growth-sms" />
+                        <Button small variant="secondary" icon="message" title={t(`${ns}.profile.sms`)} onPress={() => void openSms(partnerShareMessage(product, name, o.profileUrl, lang))} testID="growth-sms" />
                         <Button small variant="secondary" icon="copy" title={t(`${ns}.profile.copy`)} onPress={() => void copy(o.profileUrl)} testID="growth-copy" />
                       </Row>
                     </Card>
@@ -191,8 +191,8 @@ export default function PartnerGrowthScreen({ product }: { product: PartnerProdu
                     <ActionSheet visible={!!actions} onClose={() => setActions(null)} title={actions?.label ?? t(`${ns}.links.actionsTitle`)}
                       actions={actions ? [
                         { label: t(`${ns}.profile.share`), icon: "share", onPress: () => void share(name, actions.shortUrl) },
-                        { label: t(`${ns}.profile.whatsapp`), icon: "phone", onPress: () => void openWhatsapp(partnerShareMessage(product, name, actions.shortUrl, lang)) },
-                        { label: t(`${ns}.profile.sms`), icon: "phone", onPress: () => void openSms(partnerShareMessage(product, name, actions.shortUrl, lang)) },
+                        { label: t(`${ns}.profile.whatsapp`), icon: "whatsapp", onPress: () => void openWhatsapp(partnerShareMessage(product, name, actions.shortUrl, lang)) },
+                        { label: t(`${ns}.profile.sms`), icon: "message", onPress: () => void openSms(partnerShareMessage(product, name, actions.shortUrl, lang)) },
                         { label: t(`${ns}.profile.copy`), icon: "copy", onPress: () => void copy(actions.shortUrl) },
                         { label: t(`${ns}.profile.qr`), icon: "scan", onPress: () => setQrFor({ id: actions.id, name: actions.label }), disabled: actions.status !== "ACTIVE" },
                         ...(cap.pause && o.can.update ? [{ label: t(`${ns}.links.${actions.status === "ACTIVE" ? "pause" : "resume"}`), icon: "clock" as const, onPress: () => void setStatus(actions) }] : []),

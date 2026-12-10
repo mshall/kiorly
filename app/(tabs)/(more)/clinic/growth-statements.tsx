@@ -55,7 +55,7 @@ export default function GrowthStatements() {
                   )}
                   <Button variant="secondary" icon="share" title={t("clinic.growth.statements.shareSummary")} testID="statements-share"
                     onPress={() => void shareLink(statementSummary(s, t("clinic.growth.statements.summaryText")), "")} />
-                  <Button variant="secondary" icon="globe" title={t("clinic.growth.statements.openPdf")} testID="statements-web" onPress={() => void openWeb(s.webUrl)} />
+                  <Button variant="secondary" icon="file" title={t("clinic.growth.statements.openPdf")} testID="statements-web" onPress={() => void openWeb(s.webUrl)} />
                 </View>
               </FadeIn>
             )}

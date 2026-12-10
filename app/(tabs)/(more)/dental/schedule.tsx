@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Badge, Button, Card, Row, Screen, T } from "@/components/ui";
 import { QueryView } from "@/components/kit";
 import { useRead, usePullRefresh } from "@/hooks/useRead";
-import { formatTime } from "@/lib/format";
+import { formatDayLong, formatTime } from "@/lib/format";
 import { apptActions, apptTone, byChair, dayRange, post, type Appt, type Chair } from "@/modules/dental/work";
 import { OfflineNote, useDental, useWrite } from "@/modules/dental/shared";
 
@@ -18,7 +18,7 @@ export default function DentalSchedule() {
   const go = async (a: Appt, event: string) => { if (await w.run(() => post(`/appointments/${a.id}/events/${event}`, { expectedRev: a.rev }), t("dental.w.saved"))) void appts.refetch(); };
   return <Screen refresh={refresh} testID="dental-schedule"><Stack.Screen options={{ title: t("tiles.dental.schedule.title") }} />
     <OfflineNote online={w.online} />
-    <Row style={{ justifyContent: "space-between" }}><Button small variant="secondary" title="‹" accessibilityLabel={t("dental.w.schedule.prevDay")} onPress={() => setOffset((x) => x - 1)} testID="prev-day" /><T weight="semibold" testID="day-label">{day.from.slice(0, 10)}</T><Button small variant="secondary" title="›" accessibilityLabel={t("dental.w.schedule.nextDay")} onPress={() => setOffset((x) => x + 1)} testID="next-day" /></Row>
+    <Row style={{ justifyContent: "space-between" }}><Button small variant="secondary" title={i18n.dir() === "rtl" ? "\u200E›" : "\u200E‹"} accessibilityLabel={t("dental.w.schedule.prevDay")} onPress={() => setOffset((x) => x - 1)} testID="prev-day" /><T weight="semibold" testID="day-label">{formatDayLong(day.from, i18n.language)}</T><Button small variant="secondary" title={i18n.dir() === "rtl" ? "\u200E‹" : "\u200E›"} accessibilityLabel={t("dental.w.schedule.nextDay")} onPress={() => setOffset((x) => x + 1)} testID="next-day" /></Row>
     <QueryView q={chairs} cached={chairs.fromCache} isEmpty={(c) => !c.chairs.length} empty={{ icon: "calendar", title: t("dental.w.schedule.noChairs") }}>{({ chairs: cs }) =>
       <QueryView q={appts} cached={appts.fromCache}>{({ appointments }) => appointments.length === 0 && cs.length > 0 && false ? null : <View style={{ gap: 12 }}>
         {byChair(appointments, cs.filter((c) => c.status === "ACTIVE")).map(({ chair, appts: list }) => <View key={chair.id} style={{ gap: 8 }} testID={`chair-${chair.id}`}><T weight="semibold">{chair.label}</T>

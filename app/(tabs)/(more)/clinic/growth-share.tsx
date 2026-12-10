@@ -90,7 +90,7 @@ export default function GrowthShare() {
                       <Row gap={8} style={{ flexWrap: "wrap" }}>
                         <Button small icon="share" title={t("clinic.growth.share.share")} onPress={() => void share()} testID="share-share" />
                         <Button small variant="secondary" title={t("clinic.growth.share.whatsapp")} onPress={() => { count("WHATSAPP"); void openWhatsapp(card.caption); }} testID="share-whatsapp" />
-                        <Button small variant="secondary" icon="phone" title={t("clinic.growth.share.sms")} onPress={() => { count("SMS"); void openSms(card.caption); }} testID="share-sms" />
+                        <Button small variant="secondary" icon="message" title={t("clinic.growth.share.sms")} onPress={() => { count("SMS"); void openSms(card.caption); }} testID="share-sms" />
                         <Button small variant="secondary" icon="copy" title={t("clinic.growth.share.copy")} onPress={() => void copy()} testID="share-copy" />
                       </Row>
                     </Card>

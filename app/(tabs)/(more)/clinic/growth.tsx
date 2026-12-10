@@ -117,7 +117,7 @@ export default function Growth() {
                           <Row gap={8} style={{ flexWrap: "wrap" }}>
                             <Button small icon="share" title={t("clinic.growth.profile.share")} onPress={() => void share(name, url)} testID="growth-share" />
                             <Button small variant="secondary" title={t("clinic.growth.profile.whatsapp")} onPress={() => void openWhatsapp(shareMessage(name, url, lang, nurse))} testID="growth-whatsapp" />
-                            <Button small variant="secondary" icon="phone" title={t("clinic.growth.profile.sms")} onPress={() => void openSms(shareMessage(name, url, lang, nurse))} testID="growth-sms" />
+                            <Button small variant="secondary" icon="message" title={t("clinic.growth.profile.sms")} onPress={() => void openSms(shareMessage(name, url, lang, nurse))} testID="growth-sms" />
                             <Button small variant="secondary" icon="copy" title={t("clinic.growth.profile.copy")} onPress={() => void copy(url)} testID="growth-copy" />
                           </Row>
                         </>
@@ -243,8 +243,8 @@ export default function Growth() {
                     <ActionSheet visible={!!actions} onClose={() => setActions(null)} title={actions?.label ?? t("clinic.growth.links.actionsTitle")}
                       actions={actions ? [
                         { label: t("clinic.growth.profile.share"), icon: "share", onPress: () => void share(name, actions.shortUrl) },
-                        { label: t("clinic.growth.profile.whatsapp"), icon: "phone", onPress: () => void openWhatsapp(shareMessage(name, actions.shortUrl, lang, nurse)) },
-                        { label: t("clinic.growth.profile.sms"), icon: "phone", onPress: () => void openSms(shareMessage(name, actions.shortUrl, lang, nurse)) },
+                        { label: t("clinic.growth.profile.whatsapp"), icon: "whatsapp", onPress: () => void openWhatsapp(shareMessage(name, actions.shortUrl, lang, nurse)) },
+                        { label: t("clinic.growth.profile.sms"), icon: "message", onPress: () => void openSms(shareMessage(name, actions.shortUrl, lang, nurse)) },
                         { label: t("clinic.growth.profile.copy"), icon: "copy", onPress: () => void copy(actions.shortUrl) },
                         { label: t("clinic.growth.profile.qr"), icon: "scan", onPress: () => setQrFor({ id: actions.id, name: actions.label }), disabled: actions.status !== "ACTIVE" },
                         ...(o.can.pause ? [{ label: t(actions.status === "ACTIVE" ? "clinic.growth.links.pause" : "clinic.growth.links.resume"), icon: "clock" as const, onPress: () => void setStatus(actions) }] : []),
