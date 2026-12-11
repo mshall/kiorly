@@ -127,7 +127,7 @@ The founder-only items, with exact steps, live in [NEEDS_HUMAN.md](NEEDS_HUMAN.m
 4. Provider go-live pass: real Expo push (APNs key, FCM), per product `Docs/NEEDS_HUMAN.md` "Provider go-live"; set `MOBILE_PUSH_MODE=real` in staging.
 5. Add `mobile_staff_app` to the flag catalogue (see ARCHITECTURE.md).
 6. Run on real devices (iPhone + Android): camera scanning, Face ID/fingerprint, push, location permission copy, RTL flip (native needs a restart after language change), VoiceOver/TalkBack, Dynamic Type.
-7. Assets from `_brand` (`cd _brand && node scripts/gen-assets.cjs`, then `npm run gen:assets` here): icon, adaptive icon, favicon and splash from the Kiorly mark with the Kiorly accent (Ocean), never a product colour. "by Kiorly" only on the splash and the About card, never in the icon label or the store name. Screenshots in AR and EN, light and dark.
+7. Assets from `_brand` (`cd _brand && node scripts/gen-assets.cjs`, then `npm run gen:assets` here): icon, adaptive icon, favicon and splash from the Kiorly mark with the Kiorly accent (Ocean), never a product colour. No "by" line anywhere. Screenshots in AR and EN, light and dark.
 
 ### Privacy labels
 Superseded by [STORE.md](STORE.md) (Apple App Privacy, Google Data Safety, rating, Health apps declaration, screenshot shot list). The notes below are the earlier summary, kept for context. Everything is a draft until counsel has reviewed it.

@@ -9,3 +9,9 @@ it("no translated text uses the retired brand", () => {
   const hits = files.flatMap((f) => fs.readFileSync(f, "utf8").split("\n").filter((l) => /(?<![-\w/.@])Kiorex(?!\.[a-z])|كيوريكس/.test(l)).map((l) => `${path.basename(f)}: ${l.trim().slice(0, 80)}`));
   expect(hits).toEqual([]);
 });
+
+it("no store web page uses the retired brand", () => {
+  const dir = path.resolve(root, "../Docs/store-pages");
+  const hits = fs.readdirSync(dir).filter((f) => f.endsWith(".html") && /Kiorex|كيوريكس/.test(fs.readFileSync(path.join(dir, f), "utf8")));
+  expect(hits).toEqual([]);
+});

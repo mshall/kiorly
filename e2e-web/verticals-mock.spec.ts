@@ -39,7 +39,7 @@ async function mockAll(page: Page, calls: Calls, over: Record<string, unknown> =
     return r.fulfill(J({ ok: true }));
   });
 }
-/** Nurse: the real password sign-in screen. Radiology and Dental: a release build refuses their development sign-in (production is Kiorex Passport), so the test starts
+/** Nurse: the real password sign-in screen. Radiology and Dental: a release build refuses their development sign-in (production is Kiorly Passport), so the test starts
  *  from the session a Passport sign-in leaves behind (token + bootstrap in storage); everything after that goes through the app and the mocked API. */
 async function signIn(page: Page, entry: 'radiology' | 'dental' | 'nurse', lang: 'en' | 'ar') {
   if (entry !== 'nurse') {

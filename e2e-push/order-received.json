@@ -2,7 +2,7 @@
   "Simulator Target Bundle": "com.kiorly.business.dev",
   "aps": {
     "alert": {
-      "title": "طلب كيوريكس جديد",
+      "title": "طلب كيورلي جديد",
       "body": "وصل الطلب KX-1043. يرجى الرد خلال 15 دقيقة."
     },
     "sound": "default",

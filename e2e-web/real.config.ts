@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * REAL-stack Kiorex Passport specs (real-*.spec.ts): the Expo WEB build on :8082 against the REAL dev IdP (:4400) and the real Clinic /
+ * REAL-stack Kiorly Passport specs (real-*.spec.ts): the Expo WEB build on :8082 against the REAL dev IdP (:4400) and the real Clinic /
  * Pharmacy / Lab APIs (:3010 / :3100 / :3200), seeded demo staff linked to Passport (OTP 000000). Nothing is mocked.
  * Run: (stack up, scripts/seed-all.sh done) cd kiorly && npm run web   (port 8082 is the registered Passport redirect)
  *      cd kiorly/e2e-web && WEB_URL=http://localhost:8082 npx playwright test -c real.config.ts

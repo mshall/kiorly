@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { NA, CLINIC, api, apiLogin, bookNow, openWork, signIn, tileIds, watchErrors } from './clinic-helpers';
 
 /**
- * Kiorly (Expo web) x Kiorly Clinic: the Kiorex commission statement (read only) and "mark no-show", as the real roles of the demo organisation.
+ * Kiorly (Expo web) x Kiorly Clinic: the Kiorly commission statement (read only) and "mark no-show", as the real roles of the demo organisation.
  * The screens must agree with what the Clinic API says about the same person (access probe, statement, appointment status).
  */
 const NADIA = process.env.E2E_NADIA ?? 'demo_u_na_nadia';
@@ -89,7 +89,7 @@ test.describe('Kiorly (Expo web) - clinic commission and no-show', () => {
     await page.evaluate(() => localStorage.setItem('kw-lang', 'ar'));
     await page.goto('/clinic/commission');
     await expect(page.getByTestId('clinic-commission')).toBeVisible();
-    await expect(page.getByText('عمولة كيوريكس').first()).toBeVisible();
+    await expect(page.getByText('عمولة كيورلي').first()).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await ctx.close();
