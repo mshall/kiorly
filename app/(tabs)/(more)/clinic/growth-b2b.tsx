@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { ClinicError, Title } from "@/modules/clinic/shared";
 import { b2bProblem, SIZE_BUCKETS, type B2bList } from "@/modules/clinic/growth-b2b";
 
-/** GRW-P4-C: refer a company to Kiorex (organisation admin and marketing). Company data only; tracking only, no reward. Sending needs a connection (it is never queued: a lead should not be sent twice). */
+/** GRW-P4-C: refer a company to Kiorly (organisation admin and marketing). Company data only; tracking only, no reward. Sending needs a connection (it is never queued: a lead should not be sent twice). */
 export default function GrowthB2b() {
   const { t, i18n } = useTranslation();
   const toast = useToast();

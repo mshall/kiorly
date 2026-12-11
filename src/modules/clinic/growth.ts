@@ -38,8 +38,8 @@ export interface GrowthQr { url: string; svg: string; linkId: string | null }
 /** Text pre-filled into WhatsApp / SMS / the share sheet. The URL is always last so chat apps preview it. */
 export const shareMessage = (name: string, url: string, lang: string, nurse = false) =>
   nurse
-    ? (lang.startsWith("ar") ? `احجز زيارة منزلية مع ${name} عبر كيوريكس: ${url}` : `Book a home visit with ${name} on Kiorex: ${url}`) // GRW-P4-B3: Nurse edition wording
-    : lang.startsWith("ar") ? `احجز موعدك مع ${name} عبر كيوريكس: ${url}` : `Book with ${name} on Kiorex: ${url}`;
+    ? (lang.startsWith("ar") ? `احجز زيارة منزلية مع ${name} عبر كيورلي: ${url}` : `Book a home visit with ${name} on Kiorly: ${url}`) // GRW-P4-B3: Nurse edition wording
+    : lang.startsWith("ar") ? `احجز موعدك مع ${name} عبر كيورلي: ${url}` : `Book with ${name} on Kiorly: ${url}`;
 /** GRW-P4-B3: the Nurse edition of Kiorly Clinic serves the same Growth tab; its wording is about home visits. The edition comes from the bootstrap (`org.edition`) or the Growth payload (`product`, when the Clinic sends it). */
 export const isNurseEdition = (edition?: string | null, product?: string | null) => String(edition ?? "").toUpperCase() === "NURSE" || String(product ?? "").toUpperCase() === "NURSE";
 

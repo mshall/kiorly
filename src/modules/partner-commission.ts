@@ -1,4 +1,4 @@
-/** Pharmacy and Lab staff-app cards for the Kiorex commission rate and settlement statement (COM-2 / COM-3): read-only types and pure helpers. Figures are minor units (piasters). No React, no I/O. */
+/** Pharmacy and Lab staff-app cards for the Kiorly commission rate and settlement statement (COM-2 / COM-3): read-only types and pure helpers. Figures are minor units (piasters). No React, no I/O. */
 export type RateSpec = { feeType: "PERCENT" | "FLAT"; percentBps: number | null; flatMinor: number | null; minMinor: number | null; maxMinor: number | null; mode: string | null };
 export interface RateEffective { state: "SET" | "NOT_SET"; source: "OVERRIDE" | "DEFAULT" | null; version: number | null; reason: string | null; spec: RateSpec | null }
 export interface PartnerRateView {
@@ -8,11 +8,11 @@ export interface PartnerRateView {
 }
 export type Recon = "MATCHED" | "UNMATCHED" | "DISPUTED";
 export type TenderKind = { accruedMinor: number; nettedMinor: number; openMinor: number; charges: number };
-/** The mobile statement route answers 200 with this when Kiorex is not connected for the organisation (a normal state, not a server error). */
+/** The mobile statement route answers 200 with this when Kiorly is not connected for the organisation (a normal state, not a server error). */
 export interface PartnerStatementNotConnected { connected: false; code: "STATEMENT_NOT_CONNECTED"; period: string | null }
 export interface PartnerStatement {
   connected?: true;
-  /** LG-COM-20: the cash-type commission split into plain cash and cash transfer, as Kiorex finance sees it (absent on an older API). */
+  /** LG-COM-20: the cash-type commission split into plain cash and cash transfer, as Kiorly finance sees it (absent on an older API). */
   cashBreakdown?: { cash: TenderKind; cashTransfer: TenderKind & { byDetail: Record<string, number>; unspecifiedDetail: number } } | null;
   unknownTender?: { charges: number; commissionMinor: number } | null;
   currency: string; period: { from: string; to: string; key: string };

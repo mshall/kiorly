@@ -66,7 +66,7 @@ export interface CriticalRow { id: string; report_id: string; accession: string;
 export const KNOWN_ERRORS = ["FORBIDDEN", "NOT_ASSIGNED_RADIOLOGIST", "SIGNED_IMMUTABLE", "PEER_REVIEW_REQUIRED", "SELF_REVIEW_FORBIDDEN", "INVALID_TRANSITION", "CANNOT_START", "CANNOT_RELEASE", "EMPTY_REPORT", "CREDENTIAL_NOT_VERIFIED", "LICENCE_EXPIRED", "NOT_AUTHORISED_TO_ACKNOWLEDGE", "SLOT_UNAVAILABLE", "STAFF_NOT_QUALIFIED", "VERSION_CONFLICT", "REFERRAL_NOT_VALID", "REFERRAL_WITHDRAWN", "INVALID_INPUT"] as const;
 export const errorKey = (code?: string) => ((KNOWN_ERRORS as readonly string[]).includes(code ?? "") ? `radiology.err.${code}` : "radiology.err.generic");
 
-// ---- referral inbox: referrals another product announced (Clinic through Kiorex). The centre accepts one with the patient's consent token. ----
+// ---- referral inbox: referrals another product announced (Clinic through Kiorly). The centre accepts one with the patient's consent token. ----
 export type IntakeStatus = "RECEIVED" | "CANCELLED" | "SUPERSEDED" | "CONSENT_REVOKED";
 export interface IntakeRow { source: string; referral_id: string; version: number; status: IntakeStatus | string; modality: string | null; priority: string | null; valid_until: string | null; local_referral_id?: string | null }
 export const intakeTone = (s: string): "success" | "warning" | "danger" | "muted" => (s === "RECEIVED" ? "success" : s === "SUPERSEDED" ? "warning" : s === "CANCELLED" || s === "CONSENT_REVOKED" ? "danger" : "muted");

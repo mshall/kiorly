@@ -52,7 +52,7 @@ describe("statusLabel", () => {
   });
 });
 
-describe("Kiorex pharmacy order: OUT_FOR_DELIVERY", () => {
+describe("Kiorly pharmacy order: OUT_FOR_DELIVERY", () => {
   const t = i18n.t.bind(i18n) as never;
   it("has an Arabic and English status label and action strings in the orders scope", async () => {
     await i18n.changeLanguage("en");

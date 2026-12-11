@@ -34,8 +34,6 @@ export function AnimatedSplash({ onDone, onShown, hold = false }: { onDone: () =
       <View style={{ opacity: chev, transform: [{ scale: 0.92 + 0.08 * chev }] }}>
         <Image source={require("../../assets/splash-icon.png")} style={{ width: 240, height: 240 }} />
       </View>
-      {/* "by Kiorex" is shown ONLY here and on the About card (never in the icon label or the store name, ADR-037). */}
-      <View style={{ position: "absolute", bottom: 56, opacity: chev }} testID="splash-by"><T variant="small" color="#C7D2FE">{t("app.by")}</T></View>
     </Animated.View>
   );
 }

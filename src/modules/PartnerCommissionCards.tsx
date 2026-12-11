@@ -11,8 +11,8 @@ import { currentPeriod, pickWording, reconTone, shiftPeriod, isNotConnected, typ
 import type { PartnerProduct } from "@/modules/partner-growth";
 
 /**
- * Commission rate and settlement statement cards of the Pharmacy and Lab Growth tab (read only; Kiorex sets both). Shown to the roles the API names in `can.commission`.
- * Every figure and text comes from Kiorex through the product API: nothing is computed, estimated or worded here beyond neutral labels. Cash is never paid out: payouts are bank transfers.
+ * Commission rate and settlement statement cards of the Pharmacy and Lab Growth tab (read only; Kiorly sets both). Shown to the roles the API names in `can.commission`.
+ * Every figure and text comes from Kiorly through the product API: nothing is computed, estimated or worded here beyond neutral labels. Cash is never paid out: payouts are bank transfers.
  */
 /** Where each product serves the same read-only views (the Clinic keeps them under billing; Pharmacy and Lab under the mobile Growth routes) and where its strings live. */
 export const COMMISSION_SOURCES = {
@@ -20,7 +20,7 @@ export const COMMISSION_SOURCES = {
   lab: { api: "lab", rate: "/mobile/growth/commission-rate", statement: "/mobile/growth/commission-statement", ns: "lab.growth.commission" },
   clinic: { api: "clinic", rate: "/billing/kiorex-commissions/rate", statement: "/billing/kiorex-commissions/statement", ns: "clinic.settlement" },
 } as const;
-/** A server that is not (yet) connected to Kiorex answers 503 with one of these codes; the app shows the neutral "not connected" state, not an error. */
+/** A server that is not (yet) connected to Kiorly answers 503 with one of these codes; the app shows the neutral "not connected" state, not an error. */
 const NOT_CONNECTED_CODES = ["STATEMENT_NOT_CONNECTED", "STATEMENT_NOT_CONFIGURED", "STATEMENT_UNAVAILABLE"];
 
 export function PartnerCommissionCards({ product }: { product: PartnerProduct | "clinic" }) {

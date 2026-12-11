@@ -112,7 +112,6 @@ export default function Me() {
       <Card style={{ gap: 4 }} testID="me-about">
         <View style={{ marginBottom: 8 }}><BrandLockup height={40} /></View>
         <T weight="semibold" testID="about-name">{t("app.name")}</T>
-        <T variant="caption" muted testID="about-by">{t("app.by")}</T>
         <T variant="caption" muted>{t("me.version", { v: APP_VERSION })}</T>
       </Card>
       <View style={{ alignItems: "center", gap: 4, paddingVertical: 8 }}>

@@ -48,7 +48,7 @@ afterEach(async () => { await setLang("ar"); });
 
 const cases = [["pharmacy", PharmacyGrowth, "PHARMACY"], ["lab", LabGrowth, "LAB"]] as const;
 describe.each(cases)("%s Growth tab", (product, Screen, P) => {
-  it("English: profile link, share and copy, links with counts, orders from your links versus Kiorex, suggestions, web workspace", async () => {
+  it("English: profile link, share and copy, links with counts, orders from your links versus Kiorly, suggestions, web workspace", async () => {
     await setLang("en");
     route({ "GET /mobile/growth": overview(P), ...QR });
     await wrap(<Screen />);
@@ -116,7 +116,7 @@ describe.each(cases)("%s Growth tab", (product, Screen, P) => {
     expect(await screen.findByTestId("error-state")).toBeTruthy();
   });
 
-  it("not connected to Kiorex: a warning banner (no data)", async () => {
+  it("not connected to Kiorly: a warning banner (no data)", async () => {
     await setLang("en");
     route({ "GET /mobile/growth": new ApiError(403, "KIOREX_NOT_CONNECTED", "no") });
     await wrap(<Screen />);
@@ -166,7 +166,7 @@ describe("role matrix and tile registry (per partner)", () => {
 const RATE = { known: true, state: "SET", effective: { state: "SET", source: "OVERRIDE", version: 2, reason: null, spec: { feeType: "PERCENT", percentBps: 500, flatMinor: null, minMinor: 200, maxMinor: null, mode: null } }, disclosure: { rateDisclosure: { en: "TEST disclosure", ar: "" }, termsSummary: { en: "", ar: "" } }, counsel: { status: "NOT_REVIEWED" } };
 const STMT = { currency: "EGP", period: { from: "2026-12-01T00:00:00.000Z", to: "2027-01-01T00:00:00.000Z", key: "2026-12" }, onlineCollectionsMinor: 9000, cashVisitCommissionAccruedMinor: 400, cashVisitCommissionNettedMinor: 100, cashVisitCommissionOpenMinor: 300, deductions: { commissionMinor: 900, feesMinor: 1334, refundsMinor: null, chargebacksMinor: 0 }, netPayableMinor: 8000, paidByBankTransferMinor: 8000, payouts: [{ payoutRef: "po1", paidAt: "2026-12-04T00:00:00.000Z", cashMinor: 8000, commissionDeductedMinor: 900, bankReference: "BK-1", reconciliation: "MATCHED" }], reconciliation: "MATCHED" };
 describe.each(cases)("%s commission rate and settlement statement cards", (product, Screen, P) => {
-  it("English: rate, counsel status, disclosure as Kiorex wrote it, statement figures with feesMinor, payout and reconciliation; read only", async () => {
+  it("English: rate, counsel status, disclosure as Kiorly wrote it, statement figures with feesMinor, payout and reconciliation; read only", async () => {
     await setLang("en");
     route({ "GET /mobile/growth": overview(P, { can: { view: true, create: true, update: true, revoke: false, commission: true } }), "GET /mobile/growth/commission-rate": RATE, "GET /mobile/growth/commission-statement": STMT, ...QR });
     await wrap(<Screen />);
@@ -202,7 +202,7 @@ describe.each(cases)("%s commission rate and settlement statement cards", (produ
     route({ "GET /mobile/growth": overview(P, { can: { view: true, create: true, update: true, revoke: false, commission: true } }), "GET /mobile/growth/commission-rate": RATE, "GET /mobile/growth/commission-statement": { connected: false, code: "STATEMENT_NOT_CONNECTED", period: "2026-12" } });
     await wrap(<Screen />);
     expect(await screen.findByTestId("growth-stmt-unavailable")).toBeTruthy(); expect(screen.queryByTestId("growth-stmt-figures")).toBeNull();
-    expect(screen.getByText("The Kiorex statement is not connected in this environment.")).toBeTruthy();
+    expect(screen.getByText("The Kiorly statement is not connected in this environment.")).toBeTruthy();
   });
   it("the cash vs cash-transfer split is shown as its own rows (and an unreported tender as an exception), nothing when the API sends none", async () => {
     await setLang("en");

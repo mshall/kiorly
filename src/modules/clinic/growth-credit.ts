@@ -1,4 +1,4 @@
-/** GRW-P2-W / GRW-P2-S staff app: types and pure helpers for the Kiorex credit and sponsored promotion cards of the Clinic Growth module. No React, no I/O.
+/** GRW-P2-W / GRW-P2-S staff app: types and pure helpers for the Kiorly credit and sponsored promotion cards of the Clinic Growth module. No React, no I/O.
  *  Read endpoints are the Clinic's own `/credits/wallet` and `/promotions` (owner and finance roles only); pause and resume use `/promotions/:id/pause|resume`. */
 export type CreditUse = "KIOREX_FEES" | "SUBSCRIPTION" | "USAGE" | "PROMOTIONS" | "MARKETING";
 export const CREDIT_USES: CreditUse[] = ["KIOREX_FEES", "SUBSCRIPTION", "USAGE", "PROMOTIONS", "MARKETING"];

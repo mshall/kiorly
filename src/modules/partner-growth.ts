@@ -25,15 +25,15 @@ export const scopeForChannel = (c: string): "DESK" | "ORG" => (c === "QR_DESK" ?
 /** Share text. The URL is last so chat apps preview it. Pharmacy: orders; Lab: bookings (the person books a test). Never a price, discount or health claim. */
 export function partnerShareMessage(product: PartnerProduct, name: string, url: string, lang: string): string {
   const ar = lang.startsWith("ar");
-  if (product === "pharmacy") return ar ? `اطلب من ${name} عبر كيوريكس: ${url}` : `Order from ${name} on Kiorex: ${url}`;
-  return ar ? `احجز تحاليلك لدى ${name} عبر كيوريكس: ${url}` : `Book your tests with ${name} on Kiorex: ${url}`;
+  if (product === "pharmacy") return ar ? `اطلب من ${name} عبر كيورلي: ${url}` : `Order from ${name} on Kiorly: ${url}`;
+  return ar ? `احجز تحاليلك لدى ${name} عبر كيورلي: ${url}` : `Book your tests with ${name} on Kiorly: ${url}`;
 }
 export const activePartnerLinks = (l: PartnerLink[]) => l.filter((x) => x.status === "ACTIVE");
 /** The most-ordered active link, else the first active one (its QR goes on the card). */
 export const featuredPartnerLink = (l: PartnerLink[]): PartnerLink | null => [...activePartnerLinks(l)].sort((a, b) => b.last30.orders - a.last30.orders)[0] ?? null;
 export const linkSite = (l: PartnerLink) => l.branchName ?? l.labName ?? null;
 export const percent = (r: number | null | undefined): number | null => (r == null ? null : Math.round(r * 100));
-/** Share of link-originated orders among all attributed Kiorex orders (0..100), null when none. */
+/** Share of link-originated orders among all attributed Kiorly orders (0..100), null when none. */
 export function partnerShare(p: PartnerOverview["performance"] | null): number | null {
   if (!p) return null;
   const a = p.providerOriginated.orders, b = p.marketplaceOriginated.orders;

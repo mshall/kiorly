@@ -70,7 +70,7 @@ describe("stock count math", () => {
   });
 });
 
-describe("Kiorex order SLA", () => {
+describe("Kiorly order SLA", () => {
   it("labels and tones", () => {
     const now = Date.parse("2026-11-20T10:00:00Z");
     expect(slaMinutes("2026-11-20T10:30:00Z", now)).toBe(30);

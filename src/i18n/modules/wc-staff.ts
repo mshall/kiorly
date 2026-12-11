@@ -2,7 +2,7 @@
 export const wcStaffStrings = {
   en: {
     lite: { benefit: { clinic: { field: { default: "Work the whole home-visit day from your phone, even without signal." } }, dental: { register: { default: "Register new patients at the desk from your phone." }, forms: { default: "Approve consent form drafts from your phone." } } } },
-    signIn: { choosePractice: "Choose the practice", choosePracticeHint: "Your Kiorex Passport is invited to more than one practice. Choose where to sign in now." },
+    signIn: { choosePractice: "Choose the practice", choosePracticeHint: "Your Kiorly Passport is invited to more than one practice. Choose where to sign in now." },
     tiles: {
       clinic: { field: { title: "Field visits", desc: "Today's home visits: vitals, notes, photos, SOS" } },
       dental: { register: { title: "Register patient", desc: "Add a new patient at the desk" }, forms: { title: "Consent forms", desc: "Approve form drafts" } },
@@ -77,7 +77,7 @@ export const wcStaffStrings = {
   },
   ar: {
     lite: { benefit: { clinic: { field: { default: "أدِر يوم الزيارات المنزلية كله من هاتفك، حتى بلا إشارة." } }, dental: { register: { default: "سجّل المرضى الجدد من الاستقبال على هاتفك." }, forms: { default: "اعتمد مسودات نماذج الموافقة من هاتفك." } } } },
-    signIn: { choosePractice: "اختر العيادة", choosePracticeHint: "حساب كيوريكس باسبورت الخاص بك مدعو لأكثر من عيادة. اختر أين تسجّل الدخول الآن." },
+    signIn: { choosePractice: "اختر العيادة", choosePracticeHint: "حساب كيورلي باسبورت الخاص بك مدعو لأكثر من عيادة. اختر أين تسجّل الدخول الآن." },
     tiles: {
       clinic: { field: { title: "الزيارات الميدانية", desc: "زيارات اليوم المنزلية: العلامات الحيوية والملاحظات والصور والاستغاثة" } },
       dental: { register: { title: "تسجيل مريض", desc: "إضافة مريض جديد من الاستقبال" }, forms: { title: "نماذج الموافقة", desc: "اعتماد مسودات النماذج" } },

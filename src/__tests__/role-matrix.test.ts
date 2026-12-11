@@ -72,10 +72,10 @@ describe("Pharmacy: each role gets only its tiles (generated from the Pharmacy A
   it("every enabled module maps to a registered tile (the global search module is the search screen, not a tile)", () => {
     for (const [role, mods] of Object.entries(pharmacy)) for (const key of Object.keys(mods)) { if (key === "pharmacy.search") continue; expect([role, TILES.some((t) => t.key === key && t.product === "pharmacy")]).toEqual([role, true]); }
   });
-  it("owner and pharmacist: everything including Kiorex orders, controlled drugs, receiving and stock count", () => {
+  it("owner and pharmacist: everything including Kiorly orders, controlled drugs, receiving and stock count", () => {
     for (const r of ["OWNER", "PHARMACIST", "BRANCH_MANAGER"]) expect(keysOf(pharmacy[r]!)).toEqual(["pharmacy.barcode", "pharmacy.controlled", "pharmacy.customers", "pharmacy.expiry", "pharmacy.growth", "pharmacy.orders", "pharmacy.receiving", "pharmacy.rx", "pharmacy.search", "pharmacy.shift", "pharmacy.stockcount"]);
   });
-  it("cashier: Rx queue, barcode, expiry, customers, shift and growth (read); no Kiorex orders, controlled, receiving or stock count", () => {
+  it("cashier: Rx queue, barcode, expiry, customers, shift and growth (read); no Kiorly orders, controlled, receiving or stock count", () => {
     expect(keysOf(pharmacy.CASHIER!)).toEqual(["pharmacy.barcode", "pharmacy.customers", "pharmacy.expiry", "pharmacy.growth", "pharmacy.rx", "pharmacy.search", "pharmacy.shift"]);
   });
   it("only roles with rx.validate get the validate screen and only the signer gets the override screen", () => {

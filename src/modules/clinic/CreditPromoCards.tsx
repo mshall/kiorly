@@ -19,7 +19,7 @@ import {
 /** A role without access (403), a switched-off flag (FEATURE_DISABLED) or an old server (404) hides the card: it is never an error for the person looking at Growth. */
 const hiddenFor = (e: unknown) => e instanceof ApiError && (e.status === 403 || e.status === 404);
 
-/** Kiorex credit on the organisation's account (owner and finance). Read only: grants come from Kiorex and spending is by invoice. */
+/** Kiorly credit on the organisation's account (owner and finance). Read only: grants come from Kiorly and spending is by invoice. */
 export function CreditCard({ webUrl }: { webUrl?: string }) {
   const { t } = useTranslation();
   const { lang } = useLang();

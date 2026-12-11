@@ -39,7 +39,7 @@ function QrCard({ product, linkId, caption, testID }: { product: PartnerProduct;
 
 /**
  * Pharmacy and Lab Growth tab (GRW-P4-B3), one component for both products (the two route files only pick the product). Same layout as the Clinic tab: profile page link, QR, links with 30-day counts,
- * orders from your links versus orders that found you on Kiorex, five suggestions, a fee-statement placeholder and the web workspace. Counts only: no customer data and no amounts. The role matrix comes from
+ * orders from your links versus orders that found you on Kiorly, five suggestions, a fee-statement placeholder and the web workspace. Counts only: no customer data and no amounts. The role matrix comes from
  * the API (`level`, `can`): bench or counter roles without the module never see the tab (the module key is not in their bootstrap), a read role cannot create or pause.
  */
 export default function PartnerGrowthScreen({ product }: { product: PartnerProduct }) {

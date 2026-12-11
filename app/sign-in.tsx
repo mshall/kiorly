@@ -40,7 +40,7 @@ export default function SignIn() {
   const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null); const gridY = useRef(0);
   const [busy, setBusy] = useState(false); const [busyPassport, setBusyPassport] = useState(false); const [error, setError] = useState<string | null>(null);
   const meta = PRODUCT_META[product];
-  // Two methods only: Kiorex Passport (default) and Password. The last method that signed this device in is preselected (falls back to Passport).
+  // Two methods only: Kiorly Passport (default) and Password. The last method that signed this device in is preselected (falls back to Passport).
   const [method, setMethod] = useState<SignInMethod>(() => initialSignInMethod(PASSPORT_ENABLED));
   useEffect(() => { let on = true; void loadSignInMethod(PASSPORT_ENABLED).then((m) => { if (on) setMethod(m); }); return () => { on = false; }; }, []);
   const showPassport = PASSPORT_ENABLED && method === "passport";

@@ -38,13 +38,13 @@ export interface Session {
   product: Product;
   token: string;
   refreshToken?: string;
-  /** How the session was opened: product login (default) or Kiorex Passport OIDC + PKCE (token = Passport access token, refresh/idToken = Passport's). */
+  /** How the session was opened: product login (default) or Kiorly Passport OIDC + PKCE (token = Passport access token, refresh/idToken = Passport's). */
   auth?: "password" | "passport";
   /** Passport id_token, kept only for RP-initiated sign-out (`id_token_hint`). SecureStore only. */
   idToken?: string;
   /** Radiology and Dental: the nonce sent with the Passport sign-in, kept to trade a refreshed ID token for a new product session (SecureStore only). */
   passportNonce?: string;
-  /** Radiology and Dental: the Passport access token from sign-in (their own session token is a product token). Used only for Kiorex and Passport account calls (onboarding). */
+  /** Radiology and Dental: the Passport access token from sign-in (their own session token is a product token). Used only for Kiorly and Passport account calls (onboarding). */
   passportAccessToken?: string;
   /** Radiology and Dental: the practice this product session belongs to (chosen at sign-in when the person has several). */
   productOrgId?: string;

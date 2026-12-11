@@ -1,19 +1,19 @@
-/** GRW-P2-W / P2-S staff app strings for the Kiorex credit and sponsored promotion cards (keys under `clinic.growth.credit` and `clinic.growth.promo`),
- *  merged into the clinic bundle by src/i18n/index.ts. Credit is a Kiorex credit on the organisation's own account: it is not cash and cannot be withdrawn. */
+/** GRW-P2-W / P2-S staff app strings for the Kiorly credit and sponsored promotion cards (keys under `clinic.growth.credit` and `clinic.growth.promo`),
+ *  merged into the clinic bundle by src/i18n/index.ts. Credit is a Kiorly credit on the organisation's own account: it is not cash and cannot be withdrawn. */
 const en = {
   credit: {
-    title: "Kiorex credit",
+    title: "Kiorly credit",
     balance: "Balance",
-    hint: "Credit on your account. It pays Kiorex fees, subscription and usage, not cash, and it cannot be withdrawn.",
+    hint: "Credit on your account. It pays Kiorly fees, subscription and usage, not cash, and it cannot be withdrawn.",
     expires: "{{amount}} expires in {{days}} days",
     none: "No credit on your account.",
     spendable: "Can pay for",
-    uses: { KIOREX_FEES: "Kiorex fees", SUBSCRIPTION: "Subscription", USAGE: "Usage", PROMOTIONS: "Promotions", MARKETING: "Marketing" },
+    uses: { KIOREX_FEES: "Kiorly fees", SUBSCRIPTION: "Subscription", USAGE: "Usage", PROMOTIONS: "Promotions", MARKETING: "Marketing" },
     web: "Statement and history on the web workspace",
   },
   promo: {
     title: "Sponsored promotions",
-    hint: "Offers you fund from your own budget. Kiorex reviews the wording; you can pause at any time.",
+    hint: "Offers you fund from your own budget. Kiorly reviews the wording; you can pause at any time.",
     empty: "No promotions yet. Create one on the web workspace.",
     budget: "Budget left {{left}} of {{cap}}",
     used: "{{percent}}% used",
@@ -30,18 +30,18 @@ const en = {
 };
 const ar: typeof en = {
   credit: {
-    title: "رصيد كيوريكس",
+    title: "رصيد كيورلي",
     balance: "الرصيد",
-    hint: "رصيد في حسابك يسدد رسوم كيوريكس والاشتراك والاستخدام، وليس نقدا ولا يمكن سحبه.",
+    hint: "رصيد في حسابك يسدد رسوم كيورلي والاشتراك والاستخدام، وليس نقدا ولا يمكن سحبه.",
     expires: "{{amount}} تنتهي خلال {{days}} يوما",
     none: "لا يوجد رصيد في حسابك.",
     spendable: "يمكن أن يسدد",
-    uses: { KIOREX_FEES: "رسوم كيوريكس", SUBSCRIPTION: "الاشتراك", USAGE: "الاستخدام", PROMOTIONS: "العروض", MARKETING: "التسويق" },
+    uses: { KIOREX_FEES: "رسوم كيورلي", SUBSCRIPTION: "الاشتراك", USAGE: "الاستخدام", PROMOTIONS: "العروض", MARKETING: "التسويق" },
     web: "الكشف والسجل على مساحة العمل بالويب",
   },
   promo: {
     title: "العروض الممولة",
-    hint: "عروض تموّلها من ميزانيتك. تراجع كيوريكس الصياغة، ويمكنك الإيقاف المؤقت في أي وقت.",
+    hint: "عروض تموّلها من ميزانيتك. تراجع كيورلي الصياغة، ويمكنك الإيقاف المؤقت في أي وقت.",
     empty: "لا توجد عروض بعد. أنشئ عرضا من مساحة العمل بالويب.",
     budget: "المتبقي من الميزانية {{left}} من {{cap}}",
     used: "تم استخدام {{percent}}٪",

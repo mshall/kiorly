@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { ClinicError, Title } from "@/modules/clinic/shared";
 import { codeOf, isNetwork, parseEvidence, VERIFICATION_FIELDS, verificationReady, type VerificationField, type VerificationList } from "@/modules/clinic/growth-marketing";
 
-/** GRW-P2-C: ask Kiorex to update a verified profile field (admin only). The value is encrypted by the server; evidence files are referenced, not uploaded here. */
+/** GRW-P2-C: ask Kiorly to update a verified profile field (admin only). The value is encrypted by the server; evidence files are referenced, not uploaded here. */
 export default function GrowthVerification() {
   const { t } = useTranslation();
   const toast = useToast();

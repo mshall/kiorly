@@ -1,8 +1,7 @@
 {
   "app": {
     "name": "Kiorly",
-    "tagline": "One staff app for Clinic, Nurse, Pharmacy and Lab",
-    "by": "by Kiorex"
+    "tagline": "One staff app for Clinic, Nurse, Pharmacy and Lab"
   },
   "product": {
     "clinic": "Clinic",
@@ -61,7 +60,7 @@
     "forbiddenTitle": "Your role does not include this",
     "forbiddenBody": "Ask an administrator of your organisation if you need access.",
     "mfaTitle": "Two-step verification needed",
-    "mfaBody": "This part of Kiorly needs two-step verification. Turn it on in Kiorex Passport (Security), then sign in again.",
+    "mfaBody": "This part of Kiorly needs two-step verification. Turn it on in Kiorly Passport (Security), then sign in again.",
     "emptyTitle": "Nothing here yet",
     "emptyHint": "New items will show up here."
   },
@@ -73,7 +72,7 @@
   },
   "signIn": {
     "method": "Sign-in method",
-    "methodPassport": "Kiorex Passport",
+    "methodPassport": "Kiorly Passport",
     "methodPassword": "Password",
     "title": "Sign in",
     "subtitle": "Choose your workplace product",
@@ -82,18 +81,18 @@
     "org": "Lab organisation",
     "orgHint": "Organisation code",
     "submit": "Sign in",
-    "passport": "Sign in with Kiorex Passport",
+    "passport": "Sign in with Kiorly Passport",
     "passportHint": "Uses your verified phone number. Your owner links it to your staff account.",
     "passportOr": "or",
     "passportCancelled": "Sign-in was cancelled.",
     "passportDismissedTitle": "Sign-in did not finish",
-    "passportDismissed": "The browser closed before Kiorex Passport returned. If this phone is not linked to a {{product}} staff account, ask your owner to add your verified phone number, or choose another product.",
+    "passportDismissed": "The browser closed before Kiorly Passport returned. If this phone is not linked to a {{product}} staff account, ask your owner to add your verified phone number, or choose another product.",
     "tryAgain": "Try again",
     "chooseProduct": "Choose another product",
-    "passportFailed": "Kiorex Passport could not sign you in. Try again.",
-    "passportNetwork": "Cannot reach Kiorex Passport. Check your connection.",
-    "passportNotLinked": "This Kiorex Passport is not linked to a {{product}} staff account. Ask your owner to add your verified phone number.",
-    "passportUnsupported": "{{product}} does not accept Kiorex Passport sign-in yet. Use your product login.",
+    "passportFailed": "Kiorly Passport could not sign you in. Try again.",
+    "passportNetwork": "Cannot reach Kiorly Passport. Check your connection.",
+    "passportNotLinked": "This Kiorly Passport is not linked to a {{product}} staff account. Ask your owner to add your verified phone number.",
+    "passportUnsupported": "{{product}} does not accept Kiorly Passport sign-in yet. Use your product login.",
     "invalid": "Wrong email or password",
     "network": "Cannot reach the server. Check your connection.",
     "mfa": "Verification code",
@@ -343,7 +342,7 @@
       },
       "b2b": {
         "title": "Refer a company",
-        "desc": "Tell Kiorex about a company (tracking only)"
+        "desc": "Tell Kiorly about a company (tracking only)"
       }
     },
     "pharmacy": {
@@ -380,12 +379,12 @@
         "desc": "Quick lookup"
       },
       "orders": {
-        "title": "Kiorex orders",
+        "title": "Kiorly orders",
         "desc": "New order alerts"
       },
       "growth": {
         "title": "Growth",
-        "desc": "Share your Kiorex link and QR, see orders from it"
+        "desc": "Share your Kiorly link and QR, see orders from it"
       }
     },
     "lab": {
@@ -427,7 +426,7 @@
       },
       "growth": {
         "title": "Growth",
-        "desc": "Share your Kiorex link and QR, see bookings from it"
+        "desc": "Share your Kiorly link and QR, see bookings from it"
       }
     },
     "radiology": {
@@ -541,12 +540,12 @@
           "manager": "Check today's and this week's revenue from your phone, wherever you are."
         },
         "growth": {
-          "default": "Share your Kiorex link and QR code, and see which links bring patients.",
-          "manager": "See which links and Kiorex searches bring new patients, and what each costs you.",
-          "doctor": "Share your own Kiorex profile link and see how many patients it brings."
+          "default": "Share your Kiorly link and QR code, and see which links bring patients.",
+          "manager": "See which links and Kiorly searches bring new patients, and what each costs you.",
+          "doctor": "Share your own Kiorly profile link and see how many patients it brings."
         },
         "b2b": {
-          "default": "Refer a company that could offer its staff a Kiorex benefit."
+          "default": "Refer a company that could offer its staff a Kiorly benefit."
         }
       },
       "pharmacy": {
@@ -583,10 +582,10 @@
           "default": "Look up a customer quickly."
         },
         "orders": {
-          "default": "Get alerts for new Kiorex orders and respond on time."
+          "default": "Get alerts for new Kiorly orders and respond on time."
         },
         "growth": {
-          "default": "Share your Kiorex link and QR code, and see how many orders your own link brings."
+          "default": "Share your Kiorly link and QR code, and see how many orders your own link brings."
         }
       },
       "lab": {
@@ -629,7 +628,7 @@
           "manager": "Reorder reagents before the bench runs out."
         },
         "growth": {
-          "default": "Share your Kiorex link and QR code, and see how many bookings your own link brings."
+          "default": "Share your Kiorly link and QR code, and see how many bookings your own link brings."
         }
       },
       "radiology": {
