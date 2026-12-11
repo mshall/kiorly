@@ -30,7 +30,7 @@ export function AnimatedSplash({ onDone, onShown, hold = false }: { onDone: () =
   if (gone) return null;
   const chev = Math.min(1, p * 2.2);
   return (
-    <Animated.View pointerEvents="auto" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { opacity: fade, backgroundColor: scheme === "dark" ? "#2A2A2A" : "#3730A3", alignItems: "center", justifyContent: "center", zIndex: 1000 }]} testID="splash" onLayout={() => onShown?.()}>
+    <Animated.View pointerEvents="auto" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { opacity: fade, backgroundColor: scheme === "dark" ? "#2A2A2A" : "#362FA2", alignItems: "center", justifyContent: "center", zIndex: 1000 }]} testID="splash" onLayout={() => onShown?.()}>
       <View style={{ opacity: chev, transform: [{ scale: 0.92 + 0.08 * chev }] }}>
         <Image source={require("../../assets/splash-icon.png")} style={{ width: 240, height: 240 }} />
       </View>

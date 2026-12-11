@@ -23,7 +23,7 @@ describe("brand header: a quiet bar, not a gradient banner", () => {
   it("no screen draws the old indigo-to-ocean gradient banner", () => {
     for (const f of ["app/sign-in.tsx", "app/(tabs)/index.tsx", "app/(tabs)/me.tsx", "app/(tabs)/(more)/upgrade.tsx"]) {
       const src = fs.readFileSync(path.join(root, f), "utf8");
-      expect(src).not.toMatch(/#0369A1|#3730A3", "#|colors=\{scheme === "dark" \? \["#1B1A4E"/);
+      expect(src).not.toMatch(/#0369A1|#362FA2", "#|colors=\{scheme === "dark" \? \["#1B1A4E"/);
     }
   });
 });
@@ -32,7 +32,7 @@ describe("Kiorly for Business mark colours (founder, 11 Dec 2026)", () => {
   it("the waveform: Indigo left bars, amber right bars, coral pulse", () => {
     const nodes = buildScene("mark", "business").nodes;
     const colours = new Set(nodes.filter((n) => n.k === "rect").map((n) => PALETTE.color[n.role]));
-    expect([...colours].sort()).toEqual(["#3730A3", "#B45309"]);
+    expect([...colours].sort()).toEqual(["#362FA2", "#B45309"]);
     expect(PALETTE.color[nodes.find((n) => n.k === "pulse")!.role]).toBe("#E8735E");
   });
 });
