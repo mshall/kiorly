@@ -16,6 +16,8 @@ import { isLite, lockedTilesFor } from "@/lite/logic";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useState } from "react";
 import { localizeDigits } from "@/lib/format";
+import { PlatformWork } from "@/workspace/WorkspaceCard";
+import { usePlatformConnection } from "@/workspace/hooks";
 
 /** Lite (below Pro): what the slice includes, then every Pro tool for THIS role as a visible locked tile (tap = what it does for you + one request action). */
 function LiteSlice({ product }: { product: Product }) {
@@ -56,10 +58,12 @@ export default function Work() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { sessions, products, isEntitled } = useSessions();
+  const { connected } = usePlatformConnection();
   const anyTiles = products.some((p) => tilesFor(p, sessions[p]?.bootstrap?.modules, sessions[p]?.bootstrap).length);
   return (
     <Screen style={{ paddingTop: insets.top + 8 }} title={t("work.title")} testID="work">
-      {!anyTiles && !products.some((p) => !isEntitled(p)) ? <EmptyState icon="list" title={t("work.empty")} hint={t("work.emptyHint")} /> : null}
+      <PlatformWork />
+      {!anyTiles && !connected && !products.some((p) => !isEntitled(p)) ? <EmptyState icon="list" title={t("work.empty")} hint={t("work.emptyHint")} /> : null}
       {products.map((p, i) => {
         const accent = accentFor(p, scheme); const b = sessions[p]?.bootstrap; const tiles = tilesFor(p, b?.modules, b); const entitled = isEntitled(p);
         return (

@@ -25,6 +25,8 @@ import { SignOutSheet } from "@/components/SignOutSheet";
 import { pick } from "@/lib/format";
 import { LayoutEditor } from "@/components/LayoutEditor";
 import { useHomeLayout, type HomeSection } from "@/lib/homeLayout";
+import { WorkspaceCard } from "@/workspace/WorkspaceCard";
+import { usePlatformConnection } from "@/workspace/hooks";
 
 const NoSummary = (_p: { session: Session }) => null;
 const SUMMARY = { clinic: ClinicSummary, pharmacy: PharmacySummary, lab: LabSummary, radiology: NoSummary, dental: NoSummary } as const;
@@ -41,7 +43,8 @@ export default function Home() {
   const { sessions, products, notice, dismissNotice, refreshBootstrap, isEntitled } = useSessions();
   const alerts = useAlerts("open");
   const first = sessions[products[0]];
-  const name = (first?.userName ?? "").split("@")[0].split(" ").find((w) => w && !/^(dr|prof|mr|mrs|ms|eng)\.?$/i.test(w)) ?? ""; // skip honorifics ("Dr Nadia" -> "Nadia")
+  const { ownGrant } = usePlatformConnection();
+  const name = (first?.userName ?? ownGrant?.name ?? "").split("@")[0].split(" ").find((w) => w && !/^(dr|prof|mr|mrs|ms|eng)\.?$/i.test(w)) ?? ""; // skip honorifics ("Dr Nadia" -> "Nadia")
   const refresh = useCallback(async () => { await Promise.all([...products.map((p) => refreshBootstrap(p)), qc.invalidateQueries()]); }, [products, refreshBootstrap, qc]);
   const critical = alerts.items.filter((a) => !a.ackedAt && a.severity === "CRITICAL").length;
   const open = alerts.openCount;
@@ -106,6 +109,8 @@ export default function Home() {
           <SyncChip onPress={() => go("/sync")} />
         </Row>
       </View>
+
+      <WorkspaceCard />
 
       {notice ? (
         <Banner tone="warning" testID="session-notice" body={t(`notice.${notice.reason}`, { product: t(PRODUCT_META[notice.product].nameKey) })}><Button small variant="secondary" title={t("common.done")} onPress={dismissNotice} /></Banner>

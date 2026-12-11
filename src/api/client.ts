@@ -18,6 +18,9 @@ export function configureClient(opts: { getAuth: Getter; onError: Hook; refresh?
   refresher = raw ? (p) => (inflight[p] ??= raw(p).finally(() => { delete inflight[p]; })) : null;
 }
 
+/** One shared refresh for callers outside `request` (the workspace layer): refresh tokens rotate, so it must join the same single flight. */
+export const refreshOnce = (p: Product): Promise<boolean> => (refresher ? refresher(p) : Promise.resolve(false));
+
 export interface ReqOpts {
   query?: Record<string, string | number | boolean | null | undefined>;
   body?: unknown;

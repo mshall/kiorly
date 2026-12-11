@@ -11,6 +11,7 @@ import { APP_VERSION, PRODUCTS, type Product } from "@/api/products";
 import type { Bootstrap, Session } from "@/api/types";
 import type { ApiError } from "@/api/errors";
 import { prefs, secureStore } from "@/lib/storage";
+import { signOutPlatform } from "@/workspace/platform";
 import { clearOwner, setActiveOwners } from "@/offline/queue";
 
 type Sessions = Partial<Record<Product, Session>>;
@@ -30,6 +31,8 @@ interface Ctx {
   refreshBootstrap: (p: Product) => Promise<Bootstrap | null>;
   bootstrapOf: (p: Product) => Bootstrap | undefined;
   isEntitled: (p: Product) => boolean;
+  /** The Passport access token this product session holds right now (null for a password session). Read fresh, so it is current after a refresh. */
+  passportToken: (p: Product) => string | null;
 }
 const SessionCtx = createContext<Ctx | null>(null);
 export const useSessions = () => { const c = useContext(SessionCtx); if (!c) throw new Error("SessionProvider missing"); return c; };
@@ -187,13 +190,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!stillUsed) await endPassportSession(s.idToken);
     }
   }, [clear]);
-  const signOutAll = useCallback(async () => { for (const p of PRODUCTS) if (ref.current[p]) await signOut(p); }, [signOut]);
+  const signOutAll = useCallback(async () => { for (const p of PRODUCTS) if (ref.current[p]) await signOut(p); await signOutPlatform(); }, [signOut]);
+
+  const passportToken = useCallback((p: Product) => { const s = ref.current[p]; return s?.auth === "passport" ? (needsExchange(p) ? s.passportAccessToken ?? null : s.token) : null; }, []);
 
   const value = useMemo<Ctx>(() => ({
     ready, sessions, notice, dismissNotice: () => setNotice(null), signIn, signInPassport, signOut, signOutAll, refreshBootstrap,
     products: PRODUCTS.filter((p) => !!sessions[p]),
     bootstrapOf: (p) => sessions[p]?.bootstrap,
     isEntitled: (p) => !!sessions[p]?.bootstrap?.entitlement.enabled,
-  }), [ready, sessions, notice, signIn, signInPassport, signOut, signOutAll, refreshBootstrap]);
+    passportToken,
+  }), [ready, sessions, notice, signIn, signInPassport, signOut, signOutAll, refreshBootstrap, passportToken]);
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }
