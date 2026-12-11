@@ -83,7 +83,7 @@ test.describe('Kiorly (Expo web) - Growth tab against the real Clinic API', () =
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('front desk and accountant have no Growth tile and are refused (403 MODULE_NOT_ALLOWED); a BASIC org gets 403 FEATURE_DISABLED', async ({ page }) => {
+  test('front desk and accountant have no Growth tile and are refused (403 MODULE_NOT_ALLOWED); a BASIC (Lite) org is served with the LITE plan limits', async ({ page }) => {
     for (const who of ['frontdesk1', 'accountant']) {
       const t = await apiLogin(NA(who));
       const r = await api(t, 'GET', '/mobile/growth');
@@ -91,7 +91,7 @@ test.describe('Kiorly (Expo web) - Growth tab against the real Clinic API', () =
     }
     const basic = await apiLogin(BASIC_OWNER);
     const b = await api(basic, 'GET', '/mobile/growth');
-    expect([b.status, b.body.code, b.body.key]).toEqual([403, 'FEATURE_DISABLED', 'mobile_staff_app']);
+    expect([b.status, b.body.plan?.key]).toEqual([200, 'LITE']);
     await signIn(page, NA('frontdesk1'));
     await openWork(page);
     expect(await tileIds(page)).not.toContain('growth');
@@ -103,7 +103,7 @@ test.describe('Kiorly (Expo web) - Growth tab against the real Clinic API', () =
     await openWork(page);
     await page.getByTestId('tile-clinic.growth').click();
     await expect(page.getByTestId('growth-profile')).toBeVisible();
-    await page.getByRole('tab', { name: /Me/ }).click();
+    await page.getByRole('tab', { name: /^More/ }).click();
     await page.getByTestId('me-language').click(); // the Me tab's language row opens the same single menu
     await page.getByTestId('me-language-ar').click();
     await page.goto('/clinic/growth');

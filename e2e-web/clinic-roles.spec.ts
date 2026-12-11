@@ -20,7 +20,7 @@ test.describe('Kiorly (Expo web) - clinic roles against the real API and seeded 
     await expect(page.getByTestId('home-greeting')).toContainText('Nadia'); // honorific "Dr" is skipped
     await expect(page.getByTestId('kpi-today')).toBeVisible();
     await openWork(page);
-    expect(await tileIds(page)).toEqual(['growth', 'labs', 'patients', 'prescriptions', 'schedule', 'visits', 'vitals']); // growth (own link), no revenue, no home visits
+    expect(await tileIds(page)).toEqual(['field', 'growth', 'labs', 'patients', 'prescriptions', 'schedule', 'visits', 'vitals']); // growth (own link), no revenue, no home visits
     // schedule: the live queue has the seeded patient we just checked in
     await page.getByTestId('tile-clinic.schedule').click();
     await expect(page.getByTestId('clinic-schedule')).toBeVisible();
@@ -63,7 +63,7 @@ test.describe('Kiorly (Expo web) - clinic roles against the real API and seeded 
     const nurse = await apiLogin(NA('nurse'));
     await signIn(page, NA('nurse'));
     await openWork(page);
-    expect(await tileIds(page)).toEqual(['homevisits', 'patients', 'schedule', 'vitals']); // no visits, no prescriptions
+    expect(await tileIds(page)).toEqual(['field', 'homevisits', 'patients', 'schedule', 'vitals']); // no visits, no prescriptions
     await page.getByTestId('tile-clinic.vitals').click();
     await page.getByTestId('vitals-patient-search').fill('Dalia');
     await page.getByTestId(`pick-${DALIA}`).click();
@@ -140,16 +140,15 @@ test.describe('Kiorly (Expo web) - clinic roles against the real API and seeded 
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('BASIC owner (Corner Family Clinic): upgrade screen, no tiles, the safety-alert inbox still works and can be acknowledged', async ({ page }) => {
+  test('BASIC owner (Corner Family Clinic): the Lite home (no module tiles), the safety-alert inbox works and can be acknowledged', async ({ page }) => {
     const errors = watchErrors(page);
     sql(`delete from "MobileAlertAck" where "tenantId" = 'demo_t_bs'`); sql(`update "VitalsObservation" set "escalatedAt" = null where id = 'demo_vit_bs_crit'`);
     const owner = await apiLogin('owner.basic@demo.kiorex.test');
     await signIn(page, 'owner.basic@demo.kiorex.test');
-    await expect(page).toHaveURL(/upgrade/);
-    await expect(page.getByTestId('upgrade-title')).toBeVisible();
+    await expect(page.getByTestId('home')).toBeVisible(); // Lite: the Clinic home with its KPIs, not the old upgrade-only screen
     await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(0);
-    // every other mobile call is refused on BASIC (server side), alerts still answer
-    expect((await api(owner, 'GET', '/mobile/schedule')).body).toMatchObject({ code: 'FEATURE_DISABLED' });
+    // Lite is served by the mobile API (read-only schedule); the module tiles stay hidden
+    expect((await api(owner, 'GET', '/mobile/schedule')).status).toBe(200);
     // alerts stay reachable from the upgrade screen / inbox
     await page.goto('/inbox');
     await expect(page.getByTestId('inbox')).toBeVisible();
@@ -174,7 +173,7 @@ test.describe('Kiorly (Expo web) - clinic roles against the real API and seeded 
     expect(visit, 'a free home slot').toBeTruthy();
     await signIn(page, 'mona@nurse-demo.kiorly.test');
     await openWork(page);
-    expect(await tileIds(page)).toEqual(['growth', 'homevisits', 'patients', 'revenue', 'schedule', 'vitals']); // solo owner: growth tab; nurse profession: no visits / prescriptions
+    expect(await tileIds(page)).toEqual(['field', 'growth', 'homevisits', 'patients', 'revenue', 'schedule', 'vitals']); // solo owner: growth tab; nurse profession: no visits / prescriptions
     await page.goto(`/clinic/round/${visit.id}`);
     await expect(page.getByTestId('clinic-round')).toContainText('Hoda Mahmoud');
     await page.getByTestId('round-depart').click();

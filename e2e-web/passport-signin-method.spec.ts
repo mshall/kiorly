@@ -14,7 +14,7 @@ const groundColour = (page: Page) => page.evaluate(() => {
   while (el) { const c = getComputedStyle(el).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; el = el.parentElement; }
   return 'none';
 });
-const LIGHT_GROUND = 'rgb(244, 246, 252)'; // _brand Ground #F4F6FC
+const LIGHT_GROUND = 'rgb(231, 229, 224)'; // paper light ground #E7E5E0 (src/theme/paper.ts)
 const DARK_GROUND = 'rgb(42, 42, 42)'; // _brand dark bg #2A2A2A
 
 test.describe('sign-in: Kiorly Passport default, Password toggle, last-method memory', () => {
