@@ -113,8 +113,10 @@
     "home": "Home",
     "work": "Work",
     "inbox": "Inbox",
-    "me": "Me"
+    "calendar": "Calendar",
+    "more": "More"
   },
+  "calendar": {"title": "Calendar", "empty": "No schedules yet", "emptyHint": "Schedules appear here when your workspace includes appointments or visits."},
   "home": {
     "greeting": "Hello, {{name}}",
     "greetingMorning": "Good morning, {{name}}",

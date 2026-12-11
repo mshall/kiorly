@@ -103,3 +103,16 @@ Kiorly staff app (Expo, `com.kiorly.app`): Clinic, Nurse, Pharmacy, Lab, Dental.
 Run and test: see the sections above.
 
 Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
+
+## One of two apps, and its build variants (11 Dec 2026)
+
+This is **Kiorly for Business** (كيورلي للأعمال), `com.kiorly.business`. The patient app **Kiorly** is `com.kiorly.app`. The identifier, name and icon come from `APP_ENV` through [`packages/mobile-foundation`](packages/mobile-foundation/index.js), which both apps vendor from `vendor/`:
+
+| `APP_ENV` | Identifier | Name | May talk to |
+|---|---|---|---|
+| `production` | `com.kiorly.business` | Kiorly for Business | production only |
+| `pilot` | `com.kiorly.business.pilot` | ... Pilot | pilot, and the production Passport |
+| `preview` (also kx-test) | `com.kiorly.business.test` | ... Test | test only |
+| unset / `development` | `com.kiorly.business.dev` | ... Dev | local and test |
+
+A build whose service addresses belong to another environment fails at configuration time. Neither identifier is registered with Apple or Google yet. After changing the package: `cd packages/mobile-foundation && npm pack`, replace the tarball in both apps' `vendor/`, and `npm install`.

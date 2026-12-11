@@ -20,6 +20,7 @@ import { ToastProvider } from "@/components/ui";
 import { AnimatedSplash } from "@/components/AnimatedSplash";
 import { SessionProvider, useSessions } from "@/auth/SessionProvider";
 import { LockProvider, LockScreen } from "@/auth/lock";
+import { PrivacyCover } from "@/components/PrivacyCover";
 import { ApiError } from "@/api/errors";
 import { startNetworkWatcher } from "@/offline/network";
 import { SyncDriver } from "@/offline/SyncDriver";
@@ -62,6 +63,7 @@ function Shell() {
         <PushPrimer />
         <DirectionBanner />
         <LockScreen />
+        <PrivacyCover />
       </View>
     </LockProvider>
   );

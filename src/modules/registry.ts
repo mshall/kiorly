@@ -58,6 +58,10 @@ export function tilesFor(product: Product, modules: Pick<ModuleDef, "key" | "ena
   return TILES.filter((t) => t.product === product && on.has(t.key));
 }
 
+/** The tiles that are a schedule (Calendar tab). Filtering `tilesFor` keeps the server's module list as the authority. */
+const CALENDAR_KEYS = new Set(["clinic.schedule", "clinic.homevisits", FIELD_TILE.key, "dental.schedule", "radiology.schedule", "lab.phlebotomy"]);
+export const calendarTiles = (tiles: Tile[]): Tile[] => tiles.filter((t) => CALENDAR_KEYS.has(t.key));
+
 /** Deep-link target for a push / inbox item (`data` from the product). Used by the inbox and by notification taps. */
 export function routeForPush(product: Product, data: Record<string, unknown> | null | undefined): string | null {
   if (!data) return null;

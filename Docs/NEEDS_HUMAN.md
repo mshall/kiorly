@@ -11,24 +11,24 @@ Updated 23 Nov 2026. Everything an agent could do is already drafted: store copy
 | Support URL | https://kiorly.com/support | both stores | item 5 |
 | Marketing URL | https://kiorly.com/app | App Store marketing URL, Play website | item 5 (page content also needed) |
 | Support email | support@kiorly.com | stores, all pages, policy contact | item 4 |
-| Bundle id / package | com.kiorly.app | `app.json`, `eas.json` | items 1, 2 |
+| Bundle id / package | com.kiorly.business | `app.json`, `eas.json` | items 1, 2 |
 | Legal entity name, registration no., address | not decided | policy, terms, store seller name | item 3 |
 | Retention periods (account closure, security logs) | `[X days]` in the pages | privacy page | item 6 |
 | Support hours | not decided | support page | item 4 |
 | Subtitle EN | "For clinics, pharmacies & labs" (the "and" version is 32 chars, limit is 30) | App Store | item 7 |
 | Title AR | "كيورلي: عيادة وصيدلية ومعمل" (the earlier form is 33 chars, limit is 30) | both stores | item 7 |
 
-## 1. Apple Developer: enrol, register `com.kiorly.app`, reserve the name
+## 1. Apple Developer: enrol, register `com.kiorly.business`, reserve the name
 1. Enrol the **company** (not an individual) at developer.apple.com/programs/enroll: needs the D-U-N-S number (item 3), a legal entity email on the company domain, and a person with authority to sign for the company. Fee USD 99 per year. Approval can take days.
-2. Certificates, Identifiers & Profiles > Identifiers > new App ID, bundle id `com.kiorly.app`; enable Push Notifications. Create an APNs auth key (.p8), keep the key id and team id for EAS (`eas credentials`).
-3. App Store Connect > My Apps > New App: platform iOS, name **Kiorly** (this reserves the name; build must follow within the reservation window), primary language English (add Arabic), bundle id `com.kiorly.app`, SKU `kiorly-app`.
+2. Certificates, Identifiers & Profiles > Identifiers > new App ID, bundle id `com.kiorly.business`; enable Push Notifications. Create an APNs auth key (.p8), keep the key id and team id for EAS (`eas credentials`).
+3. App Store Connect > My Apps > New App: platform iOS, name **Kiorly for Business** (this reserves the name; build must follow within the reservation window), primary language English (add Arabic), bundle id `com.kiorly.business`, SKU `kiorly-business`.
 4. Paste the listing text and answers from STORE_LISTING.md and STORE.md. Accept the free-apps agreement; tax and banking forms are not needed for a free app.
 5. Give the agent the team id, key id and app id so it can wire `eas.json` submit settings.
 
 ## 2. Google Play Console: create the app
 1. Create an **organisation** developer account at play.google.com/console (USD 25 once; needs D-U-N-S and identity verification, item 3). An organisation account avoids the closed-testing rule for new personal accounts.
-2. Create app > name **Kiorly: Clinic, Pharmacy & Lab**, default language English (add Arabic), App, Free. Package name `com.kiorly.app` is set by the first upload.
-3. Turn on Play App Signing. Create a Firebase project and add the Android app `com.kiorly.app` for FCM, then give the agent `google-services.json` through EAS secrets (never in git).
+2. Create app > name **Kiorly for Business**, default language English (add Arabic), App, Free. Package name `com.kiorly.business` is set by the first upload.
+3. Turn on Play App Signing. Create a Firebase project and add the Android app `com.kiorly.business` for FCM, then give the agent `google-services.json` through EAS secrets (never in git).
 4. Fill App content (privacy policy, ads, app access, Data safety, content rating, target audience, Health apps) with STORE.md.
 
 ## 3. D-U-N-S and company details
@@ -79,8 +79,8 @@ The app needs **no code change** to go from mock push to real push; only build-t
 | Name | Where | Value |
 |---|---|---|
 | `EAS_PROJECT_ID` | EAS env (all profiles) | from `eas init`; required for Expo push tokens (without it the app keeps the mock token) |
-| `GOOGLE_SERVICES_JSON` | EAS **file** secret per environment | Firebase Android config for `com.kiorly.app` (add `.dev` / `.preview` ids if you use `APP_ID_SUFFIX`) |
-| `GOOGLE_SERVICE_INFO_PLIST` | EAS **file** secret per environment | Firebase iOS config for `com.kiorly.app` |
+| `GOOGLE_SERVICES_JSON` | EAS **file** secret per environment | Firebase Android config for `com.kiorly.business` (add the `.dev`, `.test` and `.pilot` ids) |
+| `GOOGLE_SERVICE_INFO_PLIST` | EAS **file** secret per environment | Firebase iOS config for `com.kiorly.business` |
 | `STAFF_LINK_HOST` | `eas.json` profile `env` (per environment) | Universal/app link host, compile time; see `Docs/ARCHITECTURE.md` |
 | `EXPO_PUBLIC_CLINIC_API`, `EXPO_PUBLIC_PHARMACY_API`, `EXPO_PUBLIC_LAB_API`, `EXPO_PUBLIC_PASSPORT_ISSUER` | EAS env per environment | HTTPS API bases / issuer |
 
