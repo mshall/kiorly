@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kiorly",
+    "name": "Kiorly for Business",
     "slug": "kiorly",
     "version": "0.1.0",
     "scheme": "kiorly",
@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "backgroundColor": "#F4F6FC",
     "ios": {
-      "bundleIdentifier": "com.kiorly.app",
+      "bundleIdentifier": "com.kiorly.business",
       "supportsTablet": true,
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
@@ -21,7 +21,7 @@
       }
     },
     "android": {
-      "package": "com.kiorly.app",
+      "package": "com.kiorly.business",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#3730A3"

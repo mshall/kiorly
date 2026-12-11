@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { applicationId, assertEnvironmentIsolation, displayName, variantFor } from "@kiorly/mobile-foundation";
 
 /**
  * Dynamic layer over app.json (which stays the single source for name, ids, icons and plugins). Everything that differs per environment or
@@ -9,10 +10,9 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   GOOGLE_SERVICE_INFO_PLIST     path to the Firebase iOS config    (EAS "file" env var; locally ./config/firebase/GoogleService-Info.plist)
  *   EAS_PROJECT_ID                EAS project id (push tokens + OTA updates)
  *   EAS_UPDATES_URL               optional, https://u.expo.dev/<project id>
- *   APP_ID_SUFFIX                 optional ".dev" / ".preview" so builds install side by side (add the id to the Firebase project too)
+ *   APP_ENV                       picks the build variant (dev, test, pilot, prod): application id, name and icon ribbon come from @kiorly/mobile-foundation
  *   (EXPO_PUBLIC_CLINIC_API / _PHARMACY_API / _LAB_API and the Passport settings are EAS environment variables, read at bundle time by src/api/products.ts)
  *   STAFF_LINK_HOST               universal/app link host (Kiorly Home of the environment, app.<env>.<domain>), compile time; set per EAS profile in eas.json
- *   APP_NAME_SUFFIX               optional " (Dev)"
  *   EAS_BUILD_PROFILE             set by EAS: development | preview | production
  *
  * A production build without the Firebase files fails HERE with a clear message instead of shipping an app that can never register for push.
@@ -51,7 +51,15 @@ const pick = (envName: string, local: string): string | undefined => process.env
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const profile = process.env.EAS_BUILD_PROFILE ?? process.env.APP_ENV ?? "development";
-  const idSuffix = process.env.APP_ID_SUFFIX ?? "";
+  const variant = variantFor(process.env.APP_ENV ?? process.env.EAS_BUILD_PROFILE);
+  // A non-production build must not be able to reach production services, and the reverse.
+  assertEnvironmentIsolation(variant, Object.fromEntries(Object.entries(process.env).filter(([k]) => /^EXPO_PUBLIC_(.*_)?(API|API_URL|ISSUER)$/.test(k))));
+  const name = displayName("business", variant);
+  const id = applicationId("business", variant);
+  // Localised launcher name per variant: iOS reads CFBundleDisplayName, Android the `android.app_name` entry.
+  const locales = Object.fromEntries((["en", "ar"] as const).map((l) => [l, { ...JSON.parse(fs.readFileSync(`${__dirname}/src/i18n/infoplist/${l}.json`, "utf8")), CFBundleDisplayName: displayName("business", variant, l), android: { app_name: displayName("business", variant, l) } }]));
+  const icon = variant === "prod" ? config.icon : `./assets/env/icon-${variant}.png`;
+  const adaptiveIcon = { ...config.android?.adaptiveIcon, ...(variant === "prod" ? {} : { foregroundImage: `./assets/env/adaptive-icon-${variant}.png` }) };
   const androidFile = pick("GOOGLE_SERVICES_JSON", "./config/firebase/google-services.json");
   const iosFile = pick("GOOGLE_SERVICE_INFO_PLIST", "./config/firebase/GoogleService-Info.plist");
   if (PRODUCTION_CLASS_PROFILES.includes(profile) && !process.env.SKIP_FIREBASE_CHECK) {
@@ -68,10 +76,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   );
   return {
     ...config,
-    name: `${config.name}${process.env.APP_NAME_SUFFIX ?? ""}`,
+    name,
+    icon,
+    locales,
     slug: config.slug ?? "kiorly",
-    ios: { ...config.ios, ...(linkHost ? { associatedDomains: staffAssociatedDomains(linkHost) } : {}), bundleIdentifier: `${config.ios?.bundleIdentifier}${idSuffix}`, ...(iosFile ? { googleServicesFile: iosFile } : {}), infoPlist: { ...config.ios?.infoPlist, UIBackgroundModes: ["remote-notification"] } },
-    android: { ...config.android, ...(linkHost ? { intentFilters: staffIntentFilters(linkHost) } : {}), package: `${config.android?.package}${idSuffix}`, ...(androidFile ? { googleServicesFile: androidFile } : {}), permissions: Array.from(new Set(["POST_NOTIFICATIONS", ...(config.android?.permissions ?? [])])) },
+    ios: { ...config.ios, ...(linkHost ? { associatedDomains: staffAssociatedDomains(linkHost) } : {}), bundleIdentifier: id, ...(iosFile ? { googleServicesFile: iosFile } : {}), infoPlist: { ...config.ios?.infoPlist, UIBackgroundModes: ["remote-notification"] } },
+    android: { ...config.android, ...(linkHost ? { intentFilters: staffIntentFilters(linkHost) } : {}), package: id, adaptiveIcon, ...(androidFile ? { googleServicesFile: androidFile } : {}), permissions: Array.from(new Set(["POST_NOTIFICATIONS", ...(config.android?.permissions ?? [])])) },
     plugins: plugins as ExpoConfig["plugins"],
     ...(process.env.EAS_UPDATES_URL ? { updates: { url: process.env.EAS_UPDATES_URL } , runtimeVersion: { policy: "fingerprint" as const } } : {}),
     extra: { ...config.extra, ...(projectId ? { eas: { projectId } } : {}), appProfile: profile },

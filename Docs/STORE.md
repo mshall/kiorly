@@ -117,7 +117,7 @@ Feature graphic: Kiorex mark with the Kiorly accent from `_brand`, text "Kiorly"
 
 _Former file: `Docs/STORE.md`_
 
-Store title **Kiorly: Clinic, Pharmacy & Lab** (listing text in [STORE_LISTING.md](STORE_LISTING.md)). Bundle ids `com.kiorly.app` (iOS and Android) are **placeholders until the Apple/Google accounts exist (NEEDS_HUMAN)**. `eas.json` has development / preview (internal) / production profiles.
+Store title **Kiorly for Business** (listing text in [STORE_LISTING.md](STORE_LISTING.md)). Bundle ids `com.kiorly.business` (iOS and Android) are **placeholders until the Apple/Google accounts exist (NEEDS_HUMAN)**. `eas.json` has development / preview (internal) / production profiles.
 
 ### Before the first build (human steps)
 The founder-only items, with exact steps, live in [NEEDS_HUMAN.md](NEEDS_HUMAN.md). The list below is the engineering view.

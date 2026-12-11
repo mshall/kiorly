@@ -1,0 +1,11 @@
+export type AppName = "patient" | "business";
+export type Variant = "dev" | "test" | "pilot" | "prod";
+export const APPS: Readonly<Record<AppName, { readonly id: string; readonly name: { readonly en: string; readonly ar: string } }>>;
+export const VARIANTS: Readonly<Record<Variant, { readonly idSuffix: string; readonly nameSuffix: string }>>;
+export function variantFor(appEnv: string | undefined): Variant;
+export function applicationId(app: AppName, variant: Variant): string;
+export function displayName(app: AppName, variant: Variant, lang?: "en" | "ar"): string;
+export function environmentOf(url: string): "dev" | "test" | "pilot" | "prod";
+export function isolationViolations(variant: Variant, urls: Record<string, string | undefined>): string[];
+export function assertEnvironmentIsolation(variant: Variant, urls: Record<string, string | undefined>): void;
+export function isUpdateRequired(current: string | undefined, minimum: string | null | undefined): boolean;

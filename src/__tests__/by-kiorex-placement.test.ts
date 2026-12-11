@@ -27,7 +27,7 @@ describe("'by Kiorex' placement", () => {
   });
   it("the home-screen label and store name never carry it", () => {
     const cfg = JSON.parse(fs.readFileSync(path.join(root, "app.json"), "utf8")).expo;
-    expect(cfg.name).toBe("Kiorly");
+    expect(cfg.name).toBe("Kiorly for Business");
     expect(JSON.stringify(cfg)).not.toMatch(/by kiorex/i);
     for (const l of ["ar", "en"]) expect(fs.readFileSync(path.join(root, `src/i18n/infoplist/${l}.json`), "utf8")).not.toMatch(/by kiorex|من كيوريكس/i);
   });

@@ -135,12 +135,12 @@ Kiorly Home (`kiorex-account/apps/kiorly-home`) serves, on the same host, `/.wel
 
 * `APPLE_TEAM_ID` (founder item D9; unset keeps a `TODO_NEEDS_HUMAN` placeholder: valid JSON, iOS just does not verify),
 * `ANDROID_SHA256_CERT_FINGERPRINTS` (comma list; Play app-signing key, plus the upload key for internal builds),
-* `KX_STAFF_APP_ID_SUFFIX` (the `APP_ID_SUFFIX` of the build that runs against that environment; empty today, so the app id stays `com.kiorly.app`).
+* `KX_STAFF_APP_ID_SUFFIX` (the variant suffix of the build that runs against that environment, `.test` or `.pilot`; empty in production, so the app id is `com.kiorly.business`).
 
 The static host must answer both paths with `Content-Type: application/json` and **no redirect** (CloudFront response headers policy or S3 object metadata). Only `/open/*` is claimed. Nothing here touches DNS or AWS: the host appears when the founder creates the `app.<env>` record and certificate.
 
 ### Native rebuild checklist when the host changes
 
-1. Set or change `STAFF_LINK_HOST` in the profile. 2. Build natively (`eas build -p ios|android --profile <profile>`). 3. Publish the association files on the new host. 4. Verify on a device (iOS: Settings, Developer, Universal Links diagnostics; Android: `adb shell pm get-app-links com.kiorly.app`).
+1. Set or change `STAFF_LINK_HOST` in the profile. 2. Build natively (`eas build -p ios|android --profile <profile>`). 3. Publish the association files on the new host. 4. Verify on a device (iOS: Settings, Developer, Universal Links diagnostics; Android: `adb shell pm get-app-links com.kiorly.business`).
 
 The previous literal `www.kiorly.com` is superseded by `app.kiorly.com` (registry `superseded_hosts`).

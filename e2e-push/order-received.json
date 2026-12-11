@@ -1,5 +1,5 @@
 {
-  "Simulator Target Bundle": "com.kiorly.app",
+  "Simulator Target Bundle": "com.kiorly.business.dev",
   "aps": {
     "alert": {
       "title": "طلب كيوريكس جديد",

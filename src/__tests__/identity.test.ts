@@ -6,19 +6,19 @@ const root = join(__dirname, "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 const app = JSON.parse(read("app.json")).expo;
 
-/** ADR-037 (23 Nov 2026): the staff app is plain "Kiorly". */
+/** Mobile Super Apps programme (11 Dec 2026): this is "Kiorly for Business", com.kiorly.business. com.kiorly.app belongs to the patient app. */
 describe("app identity", () => {
   it("uses the final display name, scheme and bundle ids", () => {
-    expect(app.name).toBe("Kiorly");
+    expect(app.name).toBe("Kiorly for Business");
     expect(app.slug).toBe("kiorly");
     expect(app.scheme).toBe("kiorly");
-    expect(app.ios.bundleIdentifier).toBe("com.kiorly.app");
-    expect(app.android.package).toBe("com.kiorly.app");
+    expect(app.ios.bundleIdentifier).toBe("com.kiorly.business");
+    expect(app.android.package).toBe("com.kiorly.business");
   });
   it("never puts 'by Kiorex' or a product word in the icon label / store-facing app name", () => {
-    expect(app.name).not.toMatch(/kiorex|team|clinic|pharmacy|lab/i);
-    expect(JSON.parse(read("src/i18n/infoplist/en.json")).CFBundleDisplayName).toBe("Kiorly");
-    expect(JSON.parse(read("src/i18n/infoplist/ar.json")).CFBundleDisplayName).toBe("كيورلي");
+    expect(app.name).not.toMatch(/kiorex|team|clinic|pharmacy|\blab\b/i);
+    expect(JSON.parse(read("src/i18n/infoplist/en.json")).CFBundleDisplayName).toBe("Kiorly for Business");
+    expect(JSON.parse(read("src/i18n/infoplist/ar.json")).CFBundleDisplayName).toBe("كيورلي للأعمال");
   });
   it("identifies itself to the backends as kiorly/<version>", () => {
     expect(CLIENT_HEADER).toMatch(/^kiorly\/\d+\.\d+\.\d+/);

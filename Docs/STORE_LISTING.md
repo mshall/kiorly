@@ -9,11 +9,11 @@ Final name: **Kiorly** (founder decision 23 Nov 2026, ADR-037). Registration wit
 | Field | English | Arabic |
 |---|---|---|
 | Display name (icon label) | Kiorly | كيورلي |
-| Store title (max 30, both stores) | Kiorly: Clinic, Pharmacy & Lab | كيورلي: عيادة وصيدلية ومعمل |
+| Store title (max 30, both stores) | Kiorly for Business | كيورلي: عيادة وصيدلية ومعمل |
 | iOS subtitle (max 30) | For clinics, pharmacies & labs | للعيادات والصيدليات والمعامل |
 | Play short description (max 80) | Staff app for clinics, pharmacies and labs: schedules, scans and safety alerts. | تطبيق موظفي العيادات والصيدليات والمعامل: جدول العمل والمسح وتنبيهات السلامة. |
 | iOS keywords (max 100, comma separated) | nurse,doctor,staff,patients,prescription,scanner,barcode,home visit,dispense,results,medical,alerts | تمريض,طبيب,موظفين,مرضى,وصفة طبية,باركود,زيارة منزلية,صرف,نتائج,تحاليل,تنبيهات,طبي |
-| Bundle id / package | `com.kiorly.app` | |
+| Bundle id / package | `com.kiorly.business` | |
 | Category | Medical (primary), Business (secondary) | |
 | Marketing URL | https://kiorly.com/app | |
 | Support URL / email | https://kiorly.com/support, support@kiorly.com | |
