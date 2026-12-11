@@ -97,7 +97,7 @@ export default function SignIn() {
       {/* the only decoration: a whisper of indigo at the very top of the screen, fading to the ground colour (no banner) */}
       <LinearGradient pointerEvents="none" aria-hidden colors={[tint, "rgba(0,0,0,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 280 }} />
       <ScrollView ref={scrollRef as never} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-        <BrandHeader testID="signin-header" lockupTestID="brand-lockup"><LanguageMenu testID="language-menu" /></BrandHeader>
+        <BrandHeader product={entry} testID="signin-header" lockupTestID="brand-lockup"><LanguageMenu testID="language-menu" /></BrandHeader>
 
         <View style={{ paddingHorizontal: 24, paddingTop: space[5], paddingBottom: space[4], gap: space[2] }}>
           <T variant="display" accessibilityRole="header" testID="signin-title">{t("signIn.title")}</T>

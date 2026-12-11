@@ -85,7 +85,7 @@ export default function RootLayout() {
   }, []);
   const ready = i18nReady && (fontsLoaded || !!fontError);
   const [splash, setSplash] = useState(true);
-  // The native splash is only the flat brand ground (assets/splash-blank.png on #362FA2 / #2A2A2A, same as AnimatedSplash). It is hidden once the
+  // The native splash is only the flat brand ground (assets/splash-blank.png on #F8FAFC / #101322, same as AnimatedSplash). It is hidden once the
   // AnimatedSplash has laid out over it (onShown), so there is never a frame of the bare window between the two; the 3 s fallback guards a missed layout.
   const hideNative = () => { void SplashScreen.hideAsync(); };
   useEffect(() => { if (!ready) return; const t = setTimeout(hideNative, 3000); return () => clearTimeout(t); }, [ready]);

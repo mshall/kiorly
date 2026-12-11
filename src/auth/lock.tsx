@@ -7,7 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme";
 import { Button, T } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { KiorexMark } from "@/components/Logo";
+import { KiorlyMark } from "@/components/Logo";
 
 const K_ENABLED = "kw-lock-enabled";
 const K_GRACE = "kw-lock-grace-s";
@@ -80,7 +80,7 @@ export function LockScreen() {
   if (!locked) return null;
   return (
     <View testID="lock-screen" style={[StyleSheet.absoluteFill, { backgroundColor: colors.ground, zIndex: 2000, alignItems: "center", justifyContent: "center", gap: 18, padding: 24 }]} accessibilityViewIsModal>
-      <KiorexMark width={84} />
+      <KiorlyMark width={84} />
       <T variant="title" style={{ textAlign: "center" }}>{t("lock.title")}</T>
       <T muted style={{ textAlign: "center" }}>{t("lock.body")}</T>
       <Pressable onPress={() => void unlock()} accessibilityRole="button" accessibilityLabel={t("lock.unlock")} style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.soft, alignItems: "center", justifyContent: "center" }}>
