@@ -107,7 +107,7 @@ test.describe('Kiorly (Expo web) - Growth tab against the real Clinic API', () =
     await page.getByTestId('me-language').click(); // the Me tab's language row opens the same single menu
     await page.getByTestId('me-language-ar').click();
     await page.goto('/clinic/growth');
-    await expect(page.getByTestId('growth-profile')).toContainText('ملفك العام على كيوريكس');
+    await expect(page.getByTestId('growth-profile')).toContainText('ملفك العام على كيورلي');
     await expect(page.getByTestId('growth-commission')).toContainText('بدون رسوم');
     expect(await page.evaluate(() => document.documentElement.dir || getComputedStyle(document.body).direction)).toBe('rtl');
     expect(errors, errors.join('\n')).toEqual([]);

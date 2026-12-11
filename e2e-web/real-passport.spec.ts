@@ -1,10 +1,10 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 
 /**
- * Kiorly staff app (Expo web) x the REAL Kiorex Passport dev IdP and the REAL product APIs: "Sign in with Kiorex Passport" for the Clinic,
+ * Kiorly staff app (Expo web) x the REAL Kiorly Passport dev IdP and the REAL product APIs: "Sign in with Kiorly Passport" for the Clinic,
  * Pharmacy and Lab entries with the linked demo staff. Passport OTP 000000 is typed into the real Passport pages in the sign-in popup.
  * Asserts: the Passport access token is the bearer each product API accepts (/mobile/bootstrap 200), the app lands in Work, and sign-out
- * ends the Passport session (the next "Sign in with Kiorex Passport" asks for the phone again).
+ * ends the Passport session (the next "Sign in with Kiorly Passport" asks for the phone again).
  */
 const IDP = process.env.PASSPORT_URL ?? 'http://localhost:4400';
 // The API ports the app talks to: the shared dev stack by default; a PRIVATE stack (e2e/scripts/reg-stack.sh: Clinic :4812, Pharmacy :4814, Lab :4815) passes its own.
@@ -32,7 +32,7 @@ async function passportPopup(page: Page, context: BrowserContext, phone: string,
 }
 
 for (const c of CASES) {
-  test(`${c.entry}: Sign in with Kiorex Passport -> bearer accepted by the ${c.entry} API -> bootstrap -> sign-out ends the Passport session`, async ({ page, context }) => {
+  test(`${c.entry}: Sign in with Kiorly Passport -> bearer accepted by the ${c.entry} API -> bootstrap -> sign-out ends the Passport session`, async ({ page, context }) => {
     await fetch(`${IDP}/dev/reset-rate-limits`, { method: 'POST' }).catch(() => undefined);
     const boots: { url: string; status: number; bearer: boolean }[] = [];
     page.on('response', (r) => { if (r.url().includes('/mobile/bootstrap')) boots.push({ url: r.url(), status: r.status(), bearer: /^Bearer ey/.test(r.request().headers().authorization ?? '') }); });

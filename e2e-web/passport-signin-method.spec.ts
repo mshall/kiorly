@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /**
  * Founder decisions, 24 Nov 2026 (Expo web build, no backend needed):
- *  - the sign-in screen offers exactly two methods: Kiorex Passport (default, first) and Password, on the same screen; the last method that
+ *  - the sign-in screen offers exactly two methods: Kiorly Passport (default, first) and Password, on the same screen; the last method that
  *    signed this device in is preselected next time;
  *  - LIGHT is the default theme (a dark OS does not change it); an explicit Dark / System choice is stored (`kx-theme`) and restored on reload.
  */
@@ -17,14 +17,14 @@ const groundColour = (page: Page) => page.evaluate(() => {
 const LIGHT_GROUND = 'rgb(244, 246, 252)'; // _brand Ground #F4F6FC
 const DARK_GROUND = 'rgb(42, 42, 42)'; // _brand dark bg #2A2A2A
 
-test.describe('sign-in: Kiorex Passport default, Password toggle, last-method memory', () => {
+test.describe('sign-in: Kiorly Passport default, Password toggle, last-method memory', () => {
   test('two options only, Passport first and selected; Password is behind the toggle on the same screen', async ({ page }) => {
     await openSignIn(page);
     await expect(page.getByRole('tab')).toHaveCount(2);
     await expect(page.getByRole('tab').first()).toHaveAttribute('data-testid', 'signin-method-passport');
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-passport')).toBeVisible();
-    await expect(page.getByText('Sign in with Kiorex Passport')).toBeVisible();
+    await expect(page.getByText('Sign in with Kiorly Passport')).toBeVisible();
     await expect(page.getByTestId('signin-email')).toHaveCount(0);
     await page.getByTestId('signin-method-password').click();
     await expect(page.getByTestId('signin-email')).toBeVisible();

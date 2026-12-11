@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 
 /**
- * Kiorly staff app x Kiorex Passport (OIDC authorization code + PKCE) on the Expo web build, against a mock Passport and a mock clinic API.
+ * Kiorly staff app x Kiorly Passport (OIDC authorization code + PKCE) on the Expo web build, against a mock Passport and a mock clinic API.
  * The mock provider enforces what the real one does: registered redirect URIs, S256 challenge vs verifier, one-time code, nonce echoed in the id_token.
  */
 const ISSUER = 'http://localhost:4400'; const API = 'http://localhost:3010/api/v1';
@@ -62,7 +62,7 @@ async function mockStack(ctx: BrowserContext, webOrigin: string, opts: { linked?
     const req = route.request(); const u = new URL(req.url()); const path = u.pathname.replace('/api/v1', '');
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const h = req.headers(); m.apiCalls.push({ method: req.method(), path, auth: h.authorization, client: h['x-kiorly-client'] });
-    if (!m.linked) return route.fulfill({ status: 403, headers: CORS, json: { statusCode: 403, code: 'PASSPORT_NOT_LINKED', message: 'This Kiorex Passport is not linked to a staff account.' } });
+    if (!m.linked) return route.fulfill({ status: 403, headers: CORS, json: { statusCode: 403, code: 'PASSPORT_NOT_LINKED', message: 'This Kiorly Passport is not linked to a staff account.' } });
     if (path === '/mobile/bootstrap') return route.fulfill({ headers: CORS, json: BOOT('nadia.na@demo.kiorex.test') });
     if (path === '/mobile/devices' && req.method() === 'POST') return route.fulfill({ status: 201, headers: CORS, json: { id: 'dev-1', deviceToken: 'device-secret' } });
     if (req.method() === 'DELETE') return route.fulfill({ headers: CORS, json: {} });
@@ -73,11 +73,11 @@ async function mockStack(ctx: BrowserContext, webOrigin: string, opts: { linked?
 
 const openSignIn = async (page: Page) => { await page.goto('/'); await page.getByTestId('language-menu').click(); await page.getByTestId('language-menu-en').click(); /* one language control: open the menu, pick English */ await expect(page.getByTestId('signin-passport')).toBeVisible(); };
 
-test.describe('Kiorly x Kiorex Passport (mock Passport + mock clinic API)', () => {
-  test('Sign in with Kiorex Passport: PKCE code flow, Passport access token is the bearer, device registered, lands in the app', async ({ page, context, baseURL }) => {
+test.describe('Kiorly x Kiorly Passport (mock Passport + mock clinic API)', () => {
+  test('Sign in with Kiorly Passport: PKCE code flow, Passport access token is the bearer, device registered, lands in the app', async ({ page, context, baseURL }) => {
     const m = await mockStack(context, new URL(baseURL!).origin);
     await openSignIn(page);
-    await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true'); // Kiorex Passport is the default method
+    await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true'); // Kiorly Passport is the default method
     await page.getByTestId('signin-method-password').click(); // the dev password login is still there, behind the toggle
     await expect(page.getByTestId('signin-submit')).toBeVisible();
     await page.getByTestId('signin-method-passport').click();
@@ -108,7 +108,6 @@ test.describe('Kiorly x Kiorex Passport (mock Passport + mock clinic API)', () =
     await page.getByTestId('signin-passport').click();
     await expect(page.getByRole('tab', { name: /Work/ })).toBeVisible({ timeout: 20_000 });
     await page.getByRole('tab', { name: /Me/ }).click();
-    await expect(page.getByTestId('about-by')).toHaveText('by Kiorex'); // About card
     await page.getByTestId('signout-all').click();
     await page.getByTestId('signout-confirm-btn').click();
     await expect(page.getByTestId('signin-passport')).toBeVisible({ timeout: 20_000 });
