@@ -54,7 +54,7 @@ describe("onboarding logic (OB-31)", () => {
     expect(acceptBody({ ...inv, credential_required: { kind: "PROFESSIONAL_LICENCE" } }, "ev_1")).toEqual({ credential_evidence_ref: "ev_1" });
     expect(onboardingErrorKey({ status: 410, code: "INVITATION_USED" })).toBe("onboarding.err.INVITATION_USED"); expect(onboardingErrorKey({ status: 0 })).toBe("onboarding.err.OFFLINE"); expect(onboardingErrorKey({ status: 401, code: "X" })).toBe("onboarding.err.SIGN_IN");
   });
-  test("the Passport token comes from a Passport session; a Radiology/Dental product token is never sent to Kiorex", () => {
+  test("the Passport token comes from a Passport session; a Radiology/Dental product token is never sent to Kiorly", () => {
     expect(passportTokenOf({ dental: { auth: "passport", product: "dental", token: "dental-session" } as never })).toBeNull();
     expect(passportTokenOf({ dental: { auth: "passport", product: "dental", token: "dental-session", passportAccessToken: "pp-at" } as never })).toBe("pp-at");
     expect(passportTokenOf({ clinic: { auth: "password", product: "clinic", token: "clinic-jwt" } as never, lab: { auth: "passport", product: "lab", token: "pp-lab" } as never })).toBe("pp-lab");

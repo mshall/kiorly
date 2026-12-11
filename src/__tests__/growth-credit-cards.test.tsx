@@ -36,7 +36,7 @@ const overview = (over: Partial<GrowthOverview> = {}): GrowthOverview => ({
   performance: { days: 30, providerOriginated: stats(10, 6, 4), marketplaceOriginated: stats(5, 3, 3), links: { visits: 40, bookings: 10, attended: 6, visitToBooking: 0.25, bookingToAttended: 0.6 }, incrementalMarketplaceRevenue: 900, commission: { currency: "EGP", total: 120, incrementalRevenueNet: 780 } },
   recommendations: [{ id: "PRINT_RECEPTION_QR", severity: "low", params: {}, action: "links" }],
   commission: { period: "2026-11", currency: "EGP", chargesByStatus: {}, providerLedBookings: 10, byDecision: {}, totals: { expectedFromDecisions: "120.00", activeCharges: "120.00", reversedOrWaived: "0.00" }, reconciled: true, statement: "s" },
-  webGrowthUrl: "http://localhost:5173/kiorex/growth", promise: "Bookings through your links never carry a Kiorex fee.", serverTime: "2026-11-24T10:00:00Z", ...over,
+  webGrowthUrl: "http://localhost:5173/kiorex/growth", promise: "Bookings through your links never carry a Kiorly fee.", serverTime: "2026-11-24T10:00:00Z", ...over,
 });
 const route = (map: Record<string, unknown>) => mockRequest.mockImplementation(async (_p: string, method: string, path: string) => {
   const k = `${method} ${path}`;
@@ -59,7 +59,7 @@ describe("Growth tab: credit and promotion cards", () => {
     const card = await screen.findByTestId("growth-credit");
     expect(within(card).getAllByText("1,500.00", { exact: false }).length).toBeGreaterThan(0);
     expect(within(card).getByTestId("growth-credit-expiry").props.children).toContain("12 days");
-    expect(within(card).getByText("Kiorex fees")).toBeTruthy();
+    expect(within(card).getByText("Kiorly fees")).toBeTruthy();
     expect(within(card).getByText("Subscription")).toBeTruthy();
     expect(within(card).queryByText("Promotions")).toBeNull(); // 0.00 spendable is left out
     expect(within(card).getByText("not cash", { exact: false })).toBeTruthy();
@@ -72,8 +72,8 @@ describe("Growth tab: credit and promotion cards", () => {
     route({ "GET /mobile/growth": overview(), "GET /credits/wallet": wallet(), "GET /promotions": [promo("p1", "ACTIVE")], ...QR });
     await wrap(<Growth />);
     const card = await screen.findByTestId("growth-credit");
-    expect(within(card).getByText("رصيد كيوريكس")).toBeTruthy();
-    expect(within(card).getByText("رسوم كيوريكس")).toBeTruthy();
+    expect(within(card).getByText("رصيد كيورلي")).toBeTruthy();
+    expect(within(card).getByText("رسوم كيورلي")).toBeTruthy();
     expect(within(card).getByText("12", { exact: false })).toBeTruthy();
     expect(within(await screen.findByTestId("growth-promo-p1")).getByText("نشط")).toBeTruthy();
   });

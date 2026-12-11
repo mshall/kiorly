@@ -20,7 +20,7 @@ export function onboardingEnabled(env: string | undefined, flags: (Record<string
   return env === "on" || flags.some((f) => f?.["kiorex.staff_onboarding"] === true);
 }
 
-/** What the person must do on a task (nothing for a task waiting on a person at Kiorex). */
+/** What the person must do on a task (nothing for a task waiting on a person at Kiorly). */
 export type TaskAction = "upload" | "wait" | "done" | "redo" | "none";
 export function taskAction(t: ApplicationTask): TaskAction {
   if (t.status === "VERIFIED") return "done";

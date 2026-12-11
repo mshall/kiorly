@@ -15,7 +15,7 @@ describe("app identity", () => {
     expect(app.ios.bundleIdentifier).toBe("com.kiorly.business");
     expect(app.android.package).toBe("com.kiorly.business");
   });
-  it("never puts 'by Kiorex' or a product word in the icon label / store-facing app name", () => {
+  it("never puts a retired brand or a product word in the icon label / store-facing app name", () => {
     expect(app.name).not.toMatch(/kiorex|team|clinic|pharmacy|\blab\b/i);
     expect(JSON.parse(read("src/i18n/infoplist/en.json")).CFBundleDisplayName).toBe("Kiorly for Business");
     expect(JSON.parse(read("src/i18n/infoplist/ar.json")).CFBundleDisplayName).toBe("كيورلي للأعمال");

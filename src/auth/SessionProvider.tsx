@@ -25,7 +25,7 @@ interface Ctx {
   notice: SessionNotice;
   dismissNotice: () => void;
   signIn: (p: Product, c: Credentials) => Promise<Bootstrap>;
-  /** Kiorex Passport (OIDC authorization code + PKCE) sign-in for one product; the product API verifies the Passport access token. */
+  /** Kiorly Passport (OIDC authorization code + PKCE) sign-in for one product; the product API verifies the Passport access token. */
   signInPassport: (p: Product, lang?: string, chooseOrg?: (orgs: OrgOption[]) => Promise<string | null>) => Promise<Bootstrap>;
   signOut: (p: Product) => Promise<void>;
   signOutAll: () => Promise<void>;

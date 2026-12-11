@@ -188,14 +188,14 @@ describe("Growth statements screen", () => {
     await setLang("ar");
     route({ "GET /mobile/growth/statements/": ST });
     await wrap(<Statements />);
-    expect(await screen.findByText(/بند لكل زيارة لها قرار لدى كيوريكس/)).toBeTruthy();
+    expect(await screen.findByText(/بند لكل زيارة لها قرار لدى كيورلي/)).toBeTruthy();
     expect(await screen.findByTestId("statements-totals")).toBeTruthy();
   });
 });
 
 describe("Growth verification screen", () => {
   const LIST = { badge: "UPDATE_UNDER_REVIEW", items: [{ id: "r1", field: "LICENSE_NUMBER", status: "NEEDS_INFO", evidenceCount: 1, decisionNote: "Please add a utility bill", createdAt: "2026-11-24T10:00:00Z" }] };
-  it("shows the badge and requests with the Kiorex note; sends a request with evidence references; photo needs evidence", async () => {
+  it("shows the badge and requests with the Kiorly note; sends a request with evidence references; photo needs evidence", async () => {
     await setLang("en");
     const calls: string[] = [];
     mockRequest.mockImplementation(async (_p: string, method: string, path: string, o?: { body?: Record<string, unknown> }) => {

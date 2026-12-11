@@ -20,7 +20,7 @@ const entitled = { entitlement: { enabled: true } };
 
 beforeEach(async () => { jest.clearAllMocks(); await AsyncStorage.clear(); await act(async () => { await i18n.changeLanguage("en"); }); });
 
-describe("sign-in screen: Kiorex Passport", () => {
+describe("sign-in screen: Kiorly Passport", () => {
   it("shows an ENABLED Passport button (no 'being enabled' placeholder) next to the dev password login", async () => {
     await wrap(<SignIn />);
     const btn = screen.getByTestId("signin-passport");
@@ -30,7 +30,7 @@ describe("sign-in screen: Kiorex Passport", () => {
     expect(screen.getByTestId("signin-email")).toBeTruthy();
     expect(screen.queryByText(/being enabled/i)).toBeNull();
     await fireEvent.press(screen.getByTestId("signin-method-passport"));
-    expect(screen.getByText("Sign in with Kiorex Passport")).toBeTruthy();
+    expect(screen.getByText("Sign in with Kiorly Passport")).toBeTruthy();
   });
   it("signs in through Passport for the selected product and lands in the app", async () => {
     mockSignInPassport.mockResolvedValueOnce(entitled);
@@ -110,15 +110,15 @@ describe("sign-in screen: Kiorex Passport", () => {
     mockSignInPassport.mockRejectedValueOnce(new ApiError(401, "INVALID_TOKEN", "bad"));
     await wrap(<SignIn />);
     await fireEvent.press(screen.getByTestId("signin-passport"));
-    await waitFor(() => expect(screen.getByText(/does not accept Kiorex Passport sign-in yet/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/does not accept Kiorly Passport sign-in yet/)).toBeTruthy());
     mockSignInPassport.mockRejectedValueOnce(new PassportError("network", "x"));
     await fireEvent.press(screen.getByTestId("signin-passport"));
-    await waitFor(() => expect(screen.getByText(/Cannot reach Kiorex Passport/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Cannot reach Kiorly Passport/)).toBeTruthy());
   });
   it("has Arabic strings for every Passport message", async () => {
     await act(async () => { await i18n.changeLanguage("ar"); });
     for (const k of ["passport", "passportHint", "passportCancelled", "passportDismissedTitle", "passportDismissed", "tryAgain", "chooseProduct", "passportFailed", "passportNetwork", "passportNotLinked", "passportUnsupported"]) expect(i18n.t(`signIn.${k}`, { product: "المعمل" })).not.toBe(`signIn.${k}`);
-    expect(i18n.t("signIn.passport")).toBe("الدخول عبر كيوريكس باسبورت");
+    expect(i18n.t("signIn.passport")).toBe("الدخول عبر كيورلي باسبورت");
   });
 });
 
@@ -126,7 +126,6 @@ describe("app name", () => {
   it("is plain Kiorly / كيورلي everywhere in the app strings (never Team)", async () => {
     expect(i18n.t("app.name", { lng: "en" })).toBe("Kiorly");
     expect(i18n.t("app.name", { lng: "ar" })).toBe("كيورلي");
-    expect(i18n.t("app.by", { lng: "en" })).toBe("by Kiorex");
     const en = JSON.stringify(i18n.getResourceBundle("en", "translation")); const ar = JSON.stringify(i18n.getResourceBundle("ar", "translation"));
     expect(en).not.toMatch(/Kiorly Team|Kiorly Work/); expect(ar).not.toMatch(/كيورلي تيم|كيورلي ورك/);
   });

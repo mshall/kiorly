@@ -10,7 +10,7 @@ import { openWeb, shareLink } from "@/lib/shareLink";
 import { ClinicError, Title, useLang } from "@/modules/clinic/shared";
 import { recentMonths, statementSummary, type StatementDto } from "@/modules/clinic/growth-marketing";
 
-/** GRW-P2-C: the monthly Kiorex fee statement (admin only; a doctor never sees fees). PDF and CSV live on the web workspace; the app shares a text summary. */
+/** GRW-P2-C: the monthly Kiorly fee statement (admin only; a doctor never sees fees). PDF and CSV live on the web workspace; the app shares a text summary. */
 export default function GrowthStatements() {
   const { t } = useTranslation();
   const { lang } = useLang();

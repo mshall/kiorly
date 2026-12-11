@@ -64,7 +64,7 @@ export default function RxDetail() {
   };
   const reload = async () => { if (disp) setDisp(await api.get<Dispensing>("pharmacy", `/dispensings/${disp.id}`)); };
   const doOverride = () => ov && disp && run("ov", async () => { await api.post("pharmacy", `/dispensings/${disp.id}/override/${ov.id}`, { reason: reason.trim() }); setOv(null); setReason(""); await reload(); }, t("pharmacy.rx.overridden"));
-  // Sign-off is the pharmacist's act. A counter sale is then completed with its payment at the till; the app can only complete what is already paid (e.g. prepaid Kiorex orders),
+  // Sign-off is the pharmacist's act. A counter sale is then completed with its payment at the till; the app can only complete what is already paid (e.g. prepaid Kiorly orders),
   // so PAYMENT_REQUIRED is not a failure: the dispensing stays SIGNED_OFF for the till.
   const signOff = () => disp && run("sign", async () => {
     await api.post("pharmacy", `/dispensings/${disp.id}/signoff`, {});

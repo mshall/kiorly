@@ -22,8 +22,8 @@ const stored = async (k: string, want: string) => { for (let i = 0; i < 40; i++)
 
 beforeEach(async () => { jest.clearAllMocks(); await AsyncStorage.clear(); await act(async () => { await i18n.changeLanguage("en"); }); });
 
-describe("sign-in method: Kiorex Passport is the default, Password is the second option", () => {
-  it("offers exactly two options and preselects Kiorex Passport on a fresh device", async () => {
+describe("sign-in method: Kiorly Passport is the default, Password is the second option", () => {
+  it("offers exactly two options and preselects Kiorly Passport on a fresh device", async () => {
     await wrap(<SignIn />);
     expect(screen.getByTestId("signin-method-passport")).toBeTruthy();
     expect(screen.getByTestId("signin-method-password")).toBeTruthy();
@@ -89,14 +89,14 @@ describe("sign-in method resolution (pure)", () => {
 });
 
 describe("sign-in screen keeps the four entry tiles and adds the two methods", () => {
-  it("renders Clinic, Nurse, Pharmacy and Lab tiles plus both methods, Kiorex Passport preselected", async () => {
+  it("renders Clinic, Nurse, Pharmacy and Lab tiles plus both methods, Kiorly Passport preselected", async () => {
     await wrap(<SignIn />);
     for (const e of ["clinic", "nurse", "pharmacy", "lab"]) expect(screen.getByTestId(`product-${e}`)).toBeTruthy();
     expect(screen.getByTestId("product-clinic").props.accessibilityState.selected).toBe(true);
     expect(screen.getByTestId("signin-method-passport")).toBeTruthy();
     expect(screen.getByTestId("signin-method-password")).toBeTruthy();
     expect(selected("signin-method-passport")).toBe(true);
-    expect(screen.getByText("Sign in with Kiorex Passport")).toBeTruthy();
+    expect(screen.getByText("Sign in with Kiorly Passport")).toBeTruthy();
   });
   it("remembers the last entry tile with the last method", async () => {
     mockSignInPassport.mockResolvedValueOnce(entitled);

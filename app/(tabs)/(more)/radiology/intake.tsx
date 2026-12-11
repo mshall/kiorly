@@ -12,7 +12,7 @@ type Form = { patientKey: string; consentToken: string; procedureCode: string; b
 const EMPTY: Form = { patientKey: "", consentToken: "", procedureCode: "", bodyRegion: "" };
 
 /**
- * Referral inbox (reception). Referrals another Kiorly product issued and Kiorex announced: ids, modality and priority only (the clinical reason stays with the
+ * Referral inbox (reception). Referrals another Kiorly product issued and Kiorly announced: ids, modality and priority only (the clinical reason stays with the
  * issuer). Accepting needs the consent token the patient was given; the centre records it as manually confirmed, never as its own attested referral.
  * A cancelled, replaced or consent-revoked referral shows why work that has not started is stopped. The server decides everything.
  */

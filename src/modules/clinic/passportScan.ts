@@ -1,5 +1,5 @@
 /**
- * Kiorex Health Passport scan at the front desk (Clinic API `/patients/passport`). Pure logic.
+ * Kiorly Health Passport scan at the front desk (Clinic API `/patients/passport`). Pure logic.
  * Nothing is created or linked until staff confirm. The scanned text is sent once and never kept; writes are never queued offline.
  */
 import { ApiError } from "@/api/errors";

@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 import { prefs } from "@/lib/storage";
 
 /**
- * The sign-in screen offers exactly two methods: "Sign in with Kiorex Passport" (the default) and "Password".
+ * The sign-in screen offers exactly two methods: "Sign in with Kiorly Passport" (the default) and "Password".
  * The last method that actually signed the user in is remembered on this device and preselected next time; without a (valid) memory, or when
  * Passport is not offered, the choice falls back to Passport (when offered) or Password.
  */

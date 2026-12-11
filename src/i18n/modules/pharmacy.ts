@@ -10,7 +10,7 @@ export const pharmacyStrings = {
     "controlled": "Controlled register",
     "shift": "Shift cash",
     "customers": "Customers",
-    "orders": "Kiorex orders"
+    "orders": "Kiorly orders"
   },
   "qty": "Qty",
   "lot": "Lot number",
@@ -235,7 +235,7 @@ export const pharmacyStrings = {
     "method": {
       "CASH": "Cash",
       "CARD": "Card",
-      "KIOREX_PREPAID": "Kiorex prepaid",
+      "KIOREX_PREPAID": "Kiorly prepaid",
       "CUSTOMER_CREDIT": "Customer credit"
     }
   },
@@ -253,7 +253,7 @@ export const pharmacyStrings = {
     "open": "Open",
     "history": "History",
     "empty": "No orders",
-    "emptyHint": "New Kiorex orders arrive here with an alert.",
+    "emptyHint": "New Kiorly orders arrive here with an alert.",
     "prepaid": "Prepaid",
     "pay": "Pay at pickup",
     "sla": "Respond in",
@@ -288,7 +288,7 @@ export const pharmacyStrings = {
     "controlled": "سجل المخدرات",
     "shift": "نقدية الوردية",
     "customers": "العملاء",
-    "orders": "طلبات كيوريكس"
+    "orders": "طلبات كيورلي"
   },
   "qty": "الكمية",
   "lot": "رقم التشغيلة",
@@ -513,7 +513,7 @@ export const pharmacyStrings = {
     "method": {
       "CASH": "نقدي",
       "CARD": "بطاقة",
-      "KIOREX_PREPAID": "مدفوع مسبقًا عبر كيوريكس",
+      "KIOREX_PREPAID": "مدفوع مسبقًا عبر كيورلي",
       "CUSTOMER_CREDIT": "آجل للعميل"
     }
   },
@@ -531,7 +531,7 @@ export const pharmacyStrings = {
     "open": "المفتوحة",
     "history": "السجل",
     "empty": "لا توجد طلبات",
-    "emptyHint": "تصل طلبات كيوريكس الجديدة هنا مع تنبيه.",
+    "emptyHint": "تصل طلبات كيورلي الجديدة هنا مع تنبيه.",
     "prepaid": "مدفوع مسبقًا",
     "pay": "الدفع عند الاستلام",
     "sla": "الرد خلال",

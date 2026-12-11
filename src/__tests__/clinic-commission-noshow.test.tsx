@@ -31,7 +31,7 @@ const STMT = { source: "LOCAL_MIRROR", currency: "EGP", period: { from: "2026-11
 beforeEach(async () => { mockRequest.mockReset(); mockPush.mockReset(); mockBoot.current = boot("CLINIC_ADMIN"); await act(async () => { await i18n.changeLanguage("en"); }); });
 afterEach(async () => { await act(async () => { await i18n.changeLanguage("ar"); }); });
 
-describe("clinic Kiorex commission screen", () => {
+describe("clinic Kiorly commission screen", () => {
   it("finance/admin (access.canView): rate from the Clinic route and settlement statement figures, bank-transfer note, read only", async () => {
     route({ "GET /billing/kiorex-commissions/access": { canView: true }, "GET /billing/kiorex-commissions/rate": RATE, "GET /billing/kiorex-commissions/statement": STMT });
     await wrap(<Commission />);
@@ -62,7 +62,7 @@ describe("clinic Kiorex commission screen", () => {
     await act(async () => { await i18n.changeLanguage("ar"); });
     route({ "GET /billing/kiorex-commissions/access": { canView: true }, "GET /billing/kiorex-commissions/rate": RATE, "GET /billing/kiorex-commissions/statement": STMT });
     await wrap(<Commission />);
-    expect(await screen.findByText("عمولة كيوريكس", { exact: false })).toBeTruthy();
+    expect(await screen.findByText("عمولة كيورلي", { exact: false })).toBeTruthy();
     expect(await screen.findByTestId("growth-stmt-figures")).toBeTruthy();
   });
 });

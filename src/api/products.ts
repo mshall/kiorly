@@ -43,5 +43,5 @@ export const productOf = (e: SignInEntry): Product => (e === "nurse" ? "clinic" 
 
 export const accentFor = (p: Product, scheme: "light" | "dark") => (scheme === "dark" ? PRODUCT_META[p].accent.dark : PRODUCT_META[p].accent.graphic);
 
-/** Roles the development sign-in accepts for the Radiology and Dental products (production uses Kiorex Passport OIDC). */
+/** Roles the development sign-in accepts for the Radiology and Dental products (production uses Kiorly Passport OIDC). */
 export const DEV_ROLES: Partial<Record<Product, readonly string[]>> = { radiology: ["reception", "technician", "radiologist", "admin"], dental: ["dentist", "hygienist", "assistant", "admin"] };

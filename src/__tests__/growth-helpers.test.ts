@@ -9,10 +9,10 @@ const perf = (a: number, b: number): GrowthPerformance => ({
 describe("growth helpers", () => {
   it("builds WhatsApp and SMS share links with the URL last and encoded", () => {
     const m = shareMessage("Dr Nadia", "https://kiorly.link/q/ABCD2345", "en");
-    expect(m).toBe("Book with Dr Nadia on Kiorex: https://kiorly.link/q/ABCD2345");
+    expect(m).toBe("Book with Dr Nadia on Kiorly: https://kiorly.link/q/ABCD2345");
     expect(whatsappUrl(m)).toBe(`https://wa.me/?text=${encodeURIComponent(m)}`);
     expect(smsUrl(m)).toBe(`sms:?&body=${encodeURIComponent(m)}`);
-    expect(shareMessage("د. نادية", "https://x/q/A", "ar")).toMatch(/^احجز موعدك مع د\. نادية عبر كيوريكس: https:\/\/x\/q\/A$/);
+    expect(shareMessage("د. نادية", "https://x/q/A", "ar")).toMatch(/^احجز موعدك مع د\. نادية عبر كيورلي: https:\/\/x\/q\/A$/);
   });
   it("computes conversion and provider share without NaN", () => {
     expect(conversion(0, 5)).toBeNull();

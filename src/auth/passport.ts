@@ -4,7 +4,7 @@ import * as WebBrowser from "expo-web-browser";
 import * as Crypto from "expo-crypto";
 
 /**
- * Kiorex Passport sign-in for the Kiorly staff app: OIDC authorization-code + PKCE (S256) as a PUBLIC native client, refresh-token rotation and
+ * Kiorly Passport sign-in for the Kiorly staff app: OIDC authorization-code + PKCE (S256) as a PUBLIC native client, refresh-token rotation and
  * RP-initiated sign-out with `id_token_hint`. The product APIs verify the Passport access token themselves (JWKS, issuer, audience, `client_id`
  * claim) and map the subject to their own staff row (role / tenant come from the product, never from the token: ADR-013).
  * Everything that is not the interactive browser step is plain `fetch` + pure functions so it is unit-testable.
@@ -44,7 +44,7 @@ export async function discover(issuer = PASSPORT_ISSUER, fetchImpl: typeof fetch
   if (discoveryCache && discoveryCache.issuer === issuer && Date.now() - discoveryCache.at < 10 * 60_000) return discoveryCache.doc;
   let res: Response;
   try { res = await fetchImpl(`${issuer}/.well-known/openid-configuration`, { headers: { Accept: "application/json" } }); }
-  catch (e) { throw new PassportError("network", "Cannot reach Kiorex Passport", (e as Error)?.message); }
+  catch (e) { throw new PassportError("network", "Cannot reach Kiorly Passport", (e as Error)?.message); }
   if (!res.ok) throw new PassportError("discovery", `Passport discovery failed (${res.status})`);
   const j = (await res.json()) as Record<string, string | undefined>;
   if (!j.authorization_endpoint || !j.token_endpoint) throw new PassportError("discovery", "Passport discovery document is incomplete");
@@ -87,7 +87,7 @@ function toTokens(b: TokenBody, now: number, keep?: { refreshToken?: string; idT
 async function tokenRequest(d: Discovery, form: Record<string, string>, fetchImpl: typeof fetch): Promise<TokenBody> {
   let res: Response;
   try { res = await fetchImpl(d.tokenEndpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: new URLSearchParams(form).toString() }); }
-  catch (e) { throw new PassportError("network", "Cannot reach Kiorex Passport", (e as Error)?.message); }
+  catch (e) { throw new PassportError("network", "Cannot reach Kiorly Passport", (e as Error)?.message); }
   const j = (await res.json().catch(() => ({}))) as TokenBody;
   if (!res.ok) throw new PassportError("token", j.error_description || j.error || `token endpoint ${res.status}`, j.error);
   return j;

@@ -9,7 +9,7 @@ import { needsExchange } from "@/auth/productExchange";
 import type { ActivationGate, Invitation, ProviderApplication } from "@/modules/onboarding/logic";
 
 /**
- * Kiorex platform (applicant side, OB-14) and Passport account API (invitations) for the signed-in person.
+ * Kiorly platform (applicant side, OB-14) and Passport account API (invitations) for the signed-in person.
  * Applicant routes used (planned with close-platform; the operator routes exist since 9b3e9a70):
  *   GET  /me/provider-applications                                    -> { applications: ProviderApplication[] }
  *   GET  /me/provider-applications/:id/activation-gates               -> { gates: ActivationGate[] }
@@ -32,7 +32,7 @@ export function passportTokenOf(sessions: Partial<Record<string, Session | undef
 
 async function call<T>(base: string, path: string, token: string | null, init: { method?: string; json?: unknown; form?: FormData; idempotencyKey?: string } = {}): Promise<T> {
   if (!base) throw new ApiError(404, "NOT_CONFIGURED", "Not configured");
-  if (!token) throw new ApiError(401, "SIGN_IN", "Sign in with Kiorex Passport");
+  if (!token) throw new ApiError(401, "SIGN_IN", "Sign in with Kiorly Passport");
   const headers: Record<string, string> = { Accept: "application/json", Authorization: `Bearer ${token}`, "X-Kiorly-Client": CLIENT_HEADER };
   if (init.json !== undefined) headers["Content-Type"] = "application/json";
   if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;

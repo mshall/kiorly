@@ -7,7 +7,7 @@ import { PartnerCommissionCards } from "@/modules/PartnerCommissionCards";
 import { ClinicError, Title } from "@/modules/clinic/shared";
 
 /**
- * Clinic Kiorex commission: the rate in force and the monthly settlement statement, read only (Kiorex sets both). The Clinic API decides who may see the figures
+ * Clinic Kiorly commission: the rate in force and the monthly settlement statement, read only (Kiorly sets both). The Clinic API decides who may see the figures
  * (`GET /billing/kiorex-commissions/access`: finance, and administrators when the organisation enables it); every other role gets the "your role" notice here.
  */
 export default function ClinicCommission() {
