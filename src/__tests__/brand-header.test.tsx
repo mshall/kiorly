@@ -28,23 +28,11 @@ describe("brand header: a quiet bar, not a gradient banner", () => {
   });
 });
 
-describe("Kiorly mark colours (founder, 24 Nov 2026)", () => {
-  it("on light surfaces: Indigo left chevron, Periwinkle right chevron, coral pulse; the inverse is white + light periwinkle", () => {
-    const polys = buildScene("mark", "staff").nodes.filter((n) => n.k === "poly");
-    expect(polys.map((n) => PALETTE.color[n.role])).toEqual(["#3730A3", "#818CF8"]);
-    expect(polys.map((n) => PALETTE.inverse[n.role])).toEqual(["#FFFFFF", "#A5B4FC"]);
-    const pulse = buildScene("mark", "staff").nodes.find((n) => n.k === "pulse")!;
-    expect(PALETTE.color[pulse.role]).toBe("#E8735E");
-  });
-  it("the Kiorex mark keeps Indigo + Ocean (distinct from Kiorly)", () => {
-    const polys = buildScene("mark", "kiorex").nodes.filter((n) => n.k === "poly");
-    expect(polys.map((n) => PALETTE.color[n.role])).toEqual(["#3730A3", "#0369A1"]);
-  });
-  it("the Kiorly wordmark colours the final letter only (Y / ي), no sub-line", () => {
-    const g = buildScene("wordmark", "staff").nodes.filter((n) => n.k === "glyph");
-    expect(g.filter((n) => n.role === "peri")).toHaveLength(1);
-    expect(g.filter((n) => n.role === "indigo").length).toBeGreaterThanOrEqual(5);
-    const ar = buildScene("wordmark", "staff", "ar").nodes.filter((n) => n.k === "glyph");
-    expect(ar.filter((n) => n.role === "peri")).toHaveLength(1);
+describe("Kiorly for Business mark colours (founder, 11 Dec 2026)", () => {
+  it("the waveform: Indigo left bars, amber right bars, coral pulse", () => {
+    const nodes = buildScene("mark", "business").nodes;
+    const colours = new Set(nodes.filter((n) => n.k === "rect").map((n) => PALETTE.color[n.role]));
+    expect([...colours].sort()).toEqual(["#3730A3", "#B45309"]);
+    expect(PALETTE.color[nodes.find((n) => n.k === "pulse")!.role]).toBe("#E8735E");
   });
 });
