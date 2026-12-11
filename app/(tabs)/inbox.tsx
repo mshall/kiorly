@@ -46,6 +46,13 @@ export default function Inbox() {
   const readAll = async () => { for (const p of msgs.entitled) await api.post(p, "/mobile/inbox/read-all").catch(() => {}); await qc.invalidateQueries({ predicate: (q) => q.queryKey[1] === "/mobile/inbox" }); };
   const sendTest = async () => { const p = msgs.entitled[0]; if (!p) return; try { await api.post(p, "/mobile/push/test"); toast.show(t("inbox.testSent"), "info"); await msgs.refetch(); } catch { toast.show(t("common.failed"), "error"); } };
 
+  if (!products.length) {
+    return (
+      <Screen style={{ paddingTop: insets.top + 8, gap: 12 }} title={t("inbox.title")} testID="inbox">
+        <EmptyState icon="bell" title={t("ws.noInboxTitle")} hint={t("ws.noInboxBody")} />
+      </Screen>
+    );
+  }
   const open = alerts.items.filter((a) => !a.ackedAt);
   const done = alerts.items.filter((a) => a.ackedAt);
   return (

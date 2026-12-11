@@ -24,6 +24,11 @@ describe("config/env profiles", () => {
     for (const k of ["EXPO_PUBLIC_CLINIC_API", "EXPO_PUBLIC_PHARMACY_API", "EXPO_PUBLIC_LAB_API", "EXPO_PUBLIC_PASSPORT_ISSUER"]) expect(v[k]).toMatch(/^https:\/\/[a-z0-9.-]+(\/api\/v1)?$/);
     expect(JSON.stringify(v)).not.toMatch(/localhost|127\.0\.0\.1|10\.0\.2\.2/);
   });
+  it("the platform API is set for local and test only; pilot and production stay unset until the founder opens them", () => {
+    for (const p of ["local", "local-android", "test"]) expect(read(p).EXPO_PUBLIC_PLATFORM_API).toMatch(/\/api\/v1$/);
+    expect(read("test").EXPO_PUBLIC_PLATFORM_API).toMatch(/^https:\/\/api\.test\./);
+    for (const p of ["pilot", "prod"]) expect(read(p).EXPO_PUBLIC_PLATFORM_API).toBeUndefined();
+  });
   it("test points at the kx-test hosts, pilot at the production issuer (ADR-059), and no two environments share a product host", () => {
     expect(read("test").EXPO_PUBLIC_PASSPORT_ISSUER).toMatch(/^https:\/\/passport\.test\./);
     expect(read("pilot").EXPO_PUBLIC_PASSPORT_ISSUER).toBe(read("prod").EXPO_PUBLIC_PASSPORT_ISSUER);

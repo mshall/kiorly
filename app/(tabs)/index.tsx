@@ -116,6 +116,8 @@ export default function Home() {
         <Banner tone="warning" testID="session-notice" body={t(`notice.${notice.reason}`, { product: t(PRODUCT_META[notice.product].nameKey) })}><Button small variant="secondary" title={t("common.done")} onPress={dismissNotice} /></Banner>
       ) : null}
 
+      {/* safety alerts are read from products; without one there is nothing to call "all clear" */}
+      {products.length ? (
       <FadeIn>
         <Card onPress={() => go("/(tabs)/inbox")} testID="attention-card" style={{ backgroundColor: critical ? colors.dangerSoft : open ? colors.warningSoft : colors.successSoft, borderColor: critical ? colors.danger : open ? colors.warning : colors.success }}>
           <Row gap={12}>
@@ -128,6 +130,7 @@ export default function Home() {
           </Row>
         </Card>
       </FadeIn>
+      ) : null}
 
       {home.visible.map((id, idx) => {
         if (id === "quick-actions") return searchable ? (
