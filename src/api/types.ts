@@ -10,6 +10,8 @@ export interface UpgradeBlock { lockedModules: string[]; myRequest: { featureKey
 export interface Bootstrap {
   apiVersion: 1;
   product: Product;
+  /** Oldest app version this product accepts. No product server sends it yet. */
+  minAppVersion?: string | null;
   serverTime: string;
   user: { id: string; name: string; email: string; role: string; roles: string[]; locale?: string; isOwner?: boolean; branchId?: string; signatory?: boolean };
   org: { id: string; name: string; nameAr?: string; slug?: string; plan: Plan; rawPlan?: string; edition?: string; mode?: string; /** Clinic add-on packs (e.g. `pack_physio`), when the server sends them. */ packs?: string[]; marketCode?: string | null };

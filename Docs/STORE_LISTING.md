@@ -9,7 +9,7 @@ Final name: **Kiorly** (founder decision 23 Nov 2026, ADR-037). Registration wit
 | Field | English | Arabic |
 |---|---|---|
 | Display name (icon label) | Kiorly | كيورلي |
-| Store title (max 30, both stores) | Kiorly for Business | كيورلي: عيادة وصيدلية ومعمل |
+| Store title (max 30, both stores) | Kiorly for Business | كيورلي للأعمال |
 | iOS subtitle (max 30) | For clinics, pharmacies & labs | للعيادات والصيدليات والمعامل |
 | Play short description (max 80) | Staff app for clinics, pharmacies and labs: schedules, scans and safety alerts. | تطبيق موظفي العيادات والصيدليات والمعامل: جدول العمل والمسح وتنبيهات السلامة. |
 | iOS keywords (max 100, comma separated) | nurse,doctor,staff,patients,prescription,scanner,barcode,home visit,dispense,results,medical,alerts | تمريض,طبيب,موظفين,مرضى,وصفة طبية,باركود,زيارة منزلية,صرف,نتائج,تحاليل,تنبيهات,طبي |
@@ -21,14 +21,12 @@ Final name: **Kiorly** (founder decision 23 Nov 2026, ADR-037). Registration wit
 
 Notes:
 - **Subtitle change.** The earlier subtitle "For clinics, pharmacies and labs" is 32 characters, over the 30 limit. "&" replaces "and" so it fits exactly (30). The Arabic subtitle fits as is.
-- **Arabic title.** The earlier Arabic title with the definite articles is 33 characters, over the limit; the indefinite form is 27.
 - Play uses its own short description (80) because the 30-character subtitle is too tight for it.
 - Keywords leave out words already in the title (clinic, pharmacy, lab and the Arabic equivalents) because both stores index the title. Google Play has no keyword field.
-- "by Kiorex" appears only on the splash screen and the About card inside the app, never in the icon label, store name, subtitle or keywords (the check script enforces this for those fields).
 
 ## Description (English)
 
-Kiorly is the staff app for clinics, pharmacies and labs that run on Kiorly. One sign-in, four workplaces: Clinic, Nurse, Pharmacy and Lab.
+Kiorly is the staff app for clinics, pharmacies and labs that run on Kiorly. One sign-in, your workplaces in one place: Clinic, Nurse, Pharmacy, Lab, Radiology and Dental.
 
 CLINIC
 - Today's schedule and your patients
@@ -52,7 +50,7 @@ LAB
 
 BUILT FOR WORK ON THE MOVE
 - Safety alerts reach everyone on every plan
-- Sign in with Kiorex Passport or your workplace login
+- Sign in with Kiorly Passport or your workplace login
 - Lock the app with Face ID or fingerprint
 - Keep working offline and sync when you are back online
 - Sign out any device remotely
@@ -63,7 +61,7 @@ Kiorly is for staff of organisations that already use Kiorly Clinic, Kiorly Phar
 
 ## الوصف (Arabic)
 
-كيورلي هو تطبيق الموظفين للعيادات والصيدليات والمعامل التي تعمل بنظام كيورلي. تسجيل دخول واحد يفتح لك أربع بيئات عمل: العيادة والتمريض والصيدلية والمعمل.
+كيورلي هو تطبيق الموظفين للعيادات والصيدليات والمعامل التي تعمل بنظام كيورلي. تسجيل دخول واحد يجمع بيئات عملك: العيادة والتمريض والصيدلية والمعمل والأشعة والأسنان.
 
 العيادة
 - جدول اليوم ومرضاك
@@ -87,7 +85,7 @@ Kiorly is for staff of organisations that already use Kiorly Clinic, Kiorly Phar
 
 مصمم للعمل أثناء التنقل
 - تنبيهات السلامة تصل إلى الجميع في كل الباقات
-- سجّل الدخول عبر كيوريكس باسبورت أو بحساب مكان عملك
+- سجّل الدخول عبر كيورلي باسبورت أو بحساب مكان عملك
 - أقفل التطبيق ببصمة الوجه أو بصمة الإصبع
 - واصل عملك دون اتصال، وتتم المزامنة عند عودة الإنترنت
 - سجّل خروج أي جهاز عن بُعد

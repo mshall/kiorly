@@ -1,7 +1,8 @@
 {
+  "update": { "title": "Update the app", "body": "This version is no longer supported. Install the latest version to continue." },
   "app": {
     "name": "Kiorly",
-    "tagline": "One staff app for Clinic, Nurse, Pharmacy and Lab"
+    "tagline": "One staff app for your clinic, pharmacy, lab, imaging and dental work"
   },
   "product": {
     "clinic": "Clinic",
