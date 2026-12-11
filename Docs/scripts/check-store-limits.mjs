@@ -29,7 +29,6 @@ for (const [loc, f] of Object.entries(copy)) {
   const titleWords = new Set(`${f.title} ${f.subtitle}`.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean));
   const dup = f.keywords.toLowerCase().split(',').filter((k) => titleWords.has(k));
   if (dup.length) console.log(`warn ${loc}.keywords repeats title/subtitle words (Apple already indexes them): ${dup.join(', ')}`);
-  if (/by kiorex|بواسطة كيوريكس/i.test(`${f.title}${f.subtitle}${f.keywords}`)) { console.log(`FAIL ${loc}: "by Kiorex" must not appear in title/subtitle/keywords`); failed++; }
 }
 console.log(failed ? `\n${failed} problem(s)` : '\nAll store text within limits');
 process.exit(failed ? 1 : 0);

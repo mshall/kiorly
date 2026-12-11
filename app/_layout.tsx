@@ -19,6 +19,7 @@ import { ThemeProvider, fontFamily, useTheme } from "@/theme";
 import { ToastProvider } from "@/components/ui";
 import { AnimatedSplash } from "@/components/AnimatedSplash";
 import { SessionProvider, useSessions } from "@/auth/SessionProvider";
+import { UpdateGate } from "@/components/UpdateGate";
 import { LockProvider, LockScreen } from "@/auth/lock";
 import { PrivacyCover } from "@/components/PrivacyCover";
 import { ApiError } from "@/api/errors";
@@ -96,6 +97,7 @@ export default function RootLayout() {
           <SessionProvider>
             <ToastProvider>
               <Shell />
+              <UpdateGate />
             </ToastProvider>
             {splash ? <SplashGate onDone={() => { setSplash(false); hideNative(); }} onShown={hideNative} /> : null}
           </SessionProvider>

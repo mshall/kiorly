@@ -47,7 +47,7 @@ Notes for the console:
 - Account deletion (Guideline 5.1.1(v)): the app has no in-app account creation, accounts are provisioned by the employer, so in-app deletion is not required; explain this in review notes and give the support route (organisation owner or support@kiorly.com).
 - Medical/health review (5.1.3): no HealthKit, no clinical diagnosis claims, patient data is the provider's.
 - Review notes and demo accounts: see [STORE.md](STORE.md) (staging only, never production).
-- Sign in with Apple is not required: the app signs in with the organisation's own identity (Kiorex Passport / workplace login), not a third-party social login. Mention this in the notes.
+- Sign in with Apple is not required: the app signs in with the organisation's own identity (Kiorly Passport / workplace login), not a third-party social login. Mention this in the notes.
 
 ### 2. Google Play: Data safety
 
@@ -106,10 +106,10 @@ Recommended six shots for every size (iPhone and Android phone; reuse the same s
 | 5 | Lab: collection round and critical alert | Never miss a critical result | لا تفوّت أي نتيجة حرجة |
 | 6 | Biometric lock + devices screen | Locked to you, signed out anywhere | مقفل بك، وتسجّل الخروج من أي مكان |
 
-Optional extras: sign-in with Kiorex Passport (screen 0), offline banner and sync ("Works offline" / "يعمل دون اتصال"), dark mode.
+Optional extras: sign-in with Kiorly Passport (screen 0), offline banner and sync ("Works offline" / "يعمل دون اتصال"), dark mode.
 
-Rules: do not show real names, phone numbers or results; demo names only; no competitor or store logos; the "by Kiorex" lockup may appear only where the app itself shows it (splash, About).
-Feature graphic: Kiorex mark with the Kiorly accent from `_brand`, text "Kiorly" and the subtitle in the listing language.
+Rules: do not show real names, phone numbers or results; demo names only; no competitor or store logos; the "by Kiorly" lockup may appear only where the app itself shows it (splash, About).
+Feature graphic: Kiorly mark with the Kiorly accent from `_brand`, text "Kiorly" and the subtitle in the listing language.
 
 ---
 
@@ -127,7 +127,7 @@ The founder-only items, with exact steps, live in [NEEDS_HUMAN.md](NEEDS_HUMAN.m
 4. Provider go-live pass: real Expo push (APNs key, FCM), per product `Docs/NEEDS_HUMAN.md` "Provider go-live"; set `MOBILE_PUSH_MODE=real` in staging.
 5. Add `mobile_staff_app` to the flag catalogue (see ARCHITECTURE.md).
 6. Run on real devices (iPhone + Android): camera scanning, Face ID/fingerprint, push, location permission copy, RTL flip (native needs a restart after language change), VoiceOver/TalkBack, Dynamic Type.
-7. Assets from `_brand` (`cd _brand && node scripts/gen-assets.cjs`, then `npm run gen:assets` here): icon, adaptive icon, favicon and splash from the Kiorex mark with the Kiorly accent (Ocean), never a product colour. "by Kiorex" only on the splash and the About card, never in the icon label or the store name. Screenshots in AR and EN, light and dark.
+7. Assets from `_brand` (`cd _brand && node scripts/gen-assets.cjs`, then `npm run gen:assets` here): icon, adaptive icon, favicon and splash from the Kiorly mark with the Kiorly accent (Ocean), never a product colour. "by Kiorly" only on the splash and the About card, never in the icon label or the store name. Screenshots in AR and EN, light and dark.
 
 ### Privacy labels
 Superseded by [STORE.md](STORE.md) (Apple App Privacy, Google Data Safety, rating, Health apps declaration, screenshot shot list). The notes below are the earlier summary, kept for context. Everything is a draft until counsel has reviewed it.
