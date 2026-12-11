@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontFamily, useTheme } from "@/theme";
 import { Icon, type IconName } from "@/components/Icon";
 import { useSessions } from "@/auth/SessionProvider";
+import { usePlatformConnection } from "@/workspace/hooks";
 import { useUnreadBadge } from "@/hooks/useAlerts";
 import { OfflineBanner } from "@/components/kit";
 import { haptic } from "@/lib/haptics";
@@ -22,9 +23,10 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { ready, products } = useSessions();
+  const { ready: wsReady, connected } = usePlatformConnection();
   const badge = useUnreadBadge();
   const reqs = useOpenRequestTotal();
-  if (ready && !products.length) return <Redirect href="/sign-in" />;
+  if (ready && wsReady && !products.length && !connected) return <Redirect href="/sign-in" />;
   return (
     <View style={{ flex: 1 }}>
       <Tabs

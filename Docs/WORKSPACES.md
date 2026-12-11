@@ -4,7 +4,7 @@ Labels: FIXTURE_TESTED = Jest with a faked API, plus a web build against a mock 
 
 | Workspace | State | Backend it uses | What is missing |
 |---|---|---|---|
-| Sign-in for professional, hospital, travel and driver work | FIXTURE_TESTED; blocked for people with no product account until `app/(tabs)/_layout.tsx` allows a platform-only session (shared file) | Passport | real Passport run; `EXPO_PUBLIC_PLATFORM_API` per build profile |
+| Sign-in for professional, hospital, travel and driver work | FIXTURE_TESTED (web); a platform-only account gets the tabs, with no safety-alert card or product inbox | Passport | real Passport run; the platform address is set for local and test only, pilot and production say "not available" |
 | Workspace switching | FIXTURE_TESTED (web) | `/professional/me/roles`, `/professional/organizations`, `/medical-travel/agencies` | branch level switching inside a product |
 | Add a new business | not available in the app | web onboarding only | an API this app's account may call |
 | Professional home, tasks, money | FIXTURE_TESTED (web) | `/professional/me/{home,finance,notifications}` | |

@@ -160,6 +160,7 @@ export default function SignIn() {
             <T variant="caption" muted style={{ textAlign: "center" }}>{t("ws.signInPlatformHint")}</T>
           </View>
         ) : null}
+        {PASSPORT_ENABLED && !PLATFORM_API ? <T variant="caption" muted style={{ textAlign: "center", marginHorizontal: space[4] }} testID="platform-unavailable">{t("ws.platformUnavailable")}</T> : null}
 
         <View style={{ height: insets.bottom + space[5] }} />
       </ScrollView>
