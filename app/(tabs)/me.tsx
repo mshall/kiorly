@@ -19,6 +19,8 @@ import { SignOutSheet, type SignOutTarget } from "@/components/SignOutSheet";
 import { LiteBadge } from "@/components/lite";
 import { isLite } from "@/lite/logic";
 import { onboardingEnabled } from "@/modules/onboarding/logic";
+import { usePlatformConnection } from "@/workspace/hooks";
+import { signOutPlatform } from "@/workspace/platform";
 
 export default function Me() {
   const { t, i18n } = useTranslation();
@@ -31,6 +33,7 @@ export default function Me() {
   const [restart, setRestart] = useState(false);
   const [so, setSo] = useState<{ open: boolean; initial?: SignOutTarget }>({ open: false });
   const push = usePushPermission();
+  const { ownGrant } = usePlatformConnection();
   const row = (icon: IconName, title: string, sub: string, to: string) => <ListRow icon={icon} title={title} subtitle={sub} onPress={() => router.push(to as never)} testID={`me-${to.slice(1)}`} />;
 
   return (
@@ -54,6 +57,14 @@ export default function Me() {
           </Card>
         );
       })}
+      {ownGrant ? (
+        <Card testID="account-platform" style={{ gap: 10 }}>
+          <T weight="semibold">{ownGrant.name || t("ws.platformAccount")}</T>
+          <T variant="small" muted>{t("ws.platformAccount")}</T>
+          <Button small variant="secondary" icon="logout" title={t("ws.platformSignOut")} onPress={() => void signOutPlatform(!products.some((p) => sessions[p]?.auth === "passport"))} testID="signout-platform" />
+        </Card>
+      ) : null}
+      {row("home", t("ws.title"), t("ws.switchHint"), "/workspaces")}
       <Button title={t("signIn.addAccount")} variant="secondary" icon="plus" onPress={() => router.push("/sign-in")} />
       {onboardingEnabled(process.env.EXPO_PUBLIC_KIORLY_ONBOARDING, products.map((p) => sessions[p]?.bootstrap?.flags)) ? row("award", t("onboarding.title"), t("onboarding.meHint"), "/onboarding") : null}
 

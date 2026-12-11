@@ -17,6 +17,7 @@ import { PASSPORT_ENABLED, PassportError, discover, passportFailureKind } from "
 import { initialSignInEntry, initialSignInMethod, loadSignInEntry, loadSignInMethod, rememberSignInEntry, rememberSignInMethod, type SignInMethod } from "@/auth/signInMethod";
 import { ApiError } from "@/api/errors";
 import { haptic } from "@/lib/haptics";
+import { PLATFORM_API, signInPlatform } from "@/workspace/platform";
 
 
 export default function SignIn() {
@@ -78,6 +79,15 @@ export default function SignIn() {
         else { const k = passportFailureKind(err.status, err.code); setError(k === "not_linked" ? t("signIn.passportNotLinked", { product: name }) : k === "not_supported" ? t("signIn.passportUnsupported", { product: name }) : err.message); }
       }
     } finally { setBusyPassport(false); }
+  };
+  const [busyPlatform, setBusyPlatform] = useState(false);
+  const submitPlatform = async () => {
+    setError(null); setBusyPlatform(true);
+    try { await signInPlatform(i18n.language); haptic.success(); router.replace("/(tabs)" as never); }
+    catch (e) {
+      if (e instanceof PassportError && e.code === "cancelled") return;
+      haptic.error(); setError(e instanceof PassportError && e.code === "network" ? t("signIn.passportNetwork") : t("signIn.passportFailed"));
+    } finally { setBusyPlatform(false); }
   };
   const valid = DEV_ROLES[product] ? DEV_ROLES[product]!.includes(email.trim().toLowerCase()) && org.length > 1 : meta.login === "devlogin" ? email.includes("@") && org.length > 1 : email.includes("@") && password.length > 0;
 
@@ -143,6 +153,13 @@ export default function SignIn() {
             </View>
           )}
         </View>
+
+        {PASSPORT_ENABLED && PLATFORM_API ? (
+          <View style={{ marginHorizontal: space[4], gap: space[2] }}>
+            <Button variant="secondary" icon="navigation" title={t("ws.signInPlatform")} onPress={() => void submitPlatform()} loading={busyPlatform} testID="signin-platform" />
+            <T variant="caption" muted style={{ textAlign: "center" }}>{t("ws.signInPlatformHint")}</T>
+          </View>
+        ) : null}
 
         <View style={{ height: insets.bottom + space[5] }} />
       </ScrollView>
