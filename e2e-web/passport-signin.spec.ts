@@ -107,7 +107,7 @@ test.describe('Kiorly x Kiorly Passport (mock Passport + mock clinic API)', () =
     await openSignIn(page);
     await page.getByTestId('signin-passport').click();
     await expect(page.getByRole('tab', { name: /Work/ })).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('tab', { name: /Me/ }).click();
+    await page.getByRole('tab', { name: /^More/ }).click();
     await page.getByTestId('signout-all').click();
     await page.getByTestId('signout-confirm-btn').click();
     await expect(page.getByTestId('signin-passport')).toBeVisible({ timeout: 20_000 });

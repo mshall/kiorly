@@ -47,7 +47,7 @@ for (const c of CASES) {
     expect(page.url()).not.toContain('code=');
     expect(await page.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith('kw-session')))).toBe(true);
 
-    await page.getByRole('tab', { name: /Me/ }).click();
+    await page.getByRole('tab', { name: /^More/ }).click();
     await page.getByTestId('signout-all').click();
     await page.getByTestId('signout-confirm-btn').click();
     await expect(page.getByTestId('signin-passport')).toBeVisible({ timeout: 30_000 });
