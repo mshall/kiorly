@@ -4,13 +4,10 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { request, type ReqOpts } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type { Product } from "@/api/products";
-import { prefs } from "@/lib/storage";
+import { cacheKey, readCache, writeCache } from "@/offline/readCache";
 import { markOnline } from "@/offline/network";
 import { useTheme } from "@/theme";
 import * as queue from "@/offline/queue";
-
-const cacheKey = (p: Product, path: string, q?: ReqOpts["query"]) => `kw-cache:${p}:${path}:${JSON.stringify(q ?? {})}`;
-const MAX_CACHE_AGE_MS = 24 * 3600 * 1000;
 
 export type ReadResult<T> = UseQueryResult<T, ApiError> & { fromCache: boolean; cachedAt: string | null };
 
@@ -28,18 +25,13 @@ export function useRead<T = unknown>(product: Product, path: string, opts: { que
         const data = await request<T>(product, "GET", path, { query: opts.query });
         markOnline(true);
         setMeta({ fromCache: false, cachedAt: null });
-        void prefs.set(k, JSON.stringify({ at: new Date().toISOString(), data }));
+        void writeCache(k, data);
         return data;
       } catch (e) {
         if (e instanceof ApiError && e.isNetwork) {
           markOnline(false);
-          const raw = await prefs.get(k);
-          if (raw) {
-            try {
-              const c = JSON.parse(raw) as { at: string; data: T };
-              if (Date.now() - new Date(c.at).getTime() < MAX_CACHE_AGE_MS) { setMeta({ fromCache: true, cachedAt: c.at }); return c.data; }
-            } catch { /* ignore */ }
-          }
+          const c = await readCache<T>(k);
+          if (c) { setMeta({ fromCache: true, cachedAt: c.at }); return c.data; }
         }
         throw e;
       }
@@ -47,8 +39,6 @@ export function useRead<T = unknown>(product: Product, path: string, opts: { que
   });
   return Object.assign(q, meta) as ReadResult<T>;
 }
-
-export const clearReadCache = async () => { /* AsyncStorage keys are namespaced `kw-cache:`; wiped on sign-out via session clear */ };
 
 /** Pull-to-refresh control bound to a query. */
 export function usePullRefresh(q: { refetch: () => Promise<unknown>; isRefetching?: boolean }, extra?: () => Promise<unknown>) {

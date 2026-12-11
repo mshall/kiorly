@@ -44,7 +44,7 @@
     },
     "plugins": [
       "expo-router",
-      "./plugins/withAndroidDefaultStrings.js",
+      "./plugins/withAndroidDefaultStrings.js", "./plugins/withPrivateRecents.js",
       "expo-dev-client",
       "./plugins/withDevMenuNoFab.js",
       "expo-secure-store",

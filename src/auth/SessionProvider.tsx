@@ -13,6 +13,7 @@ import type { ApiError } from "@/api/errors";
 import { prefs, secureStore } from "@/lib/storage";
 import { signOutPlatform } from "@/workspace/platform";
 import { clearOwner, setActiveOwners } from "@/offline/queue";
+import { clearReadCache } from "@/offline/readCache";
 
 type Sessions = Partial<Record<Product, Session>>;
 export type SessionNotice = { product: Product; reason: "expired" | "revoked" | "entitlement" } | null;
@@ -73,6 +74,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // An expired session keeps its unsent clinical writes (encrypted, owner-bound) for the same person's next sign-in; sign-out and a revoked device delete them.
     if (s && reason !== "expired") await clearOwner(s.email, p);
     qc.removeQueries({ predicate: (q) => q.queryKey[0] === p });
+    await clearReadCache(p);
     await commit(p, null);
     if (reason) setNotice({ product: p, reason });
   }, [commit, qc]);
