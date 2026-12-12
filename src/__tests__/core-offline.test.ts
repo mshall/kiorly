@@ -38,6 +38,13 @@ describe("offline queue", () => {
     expect(q.getQueue()[0]).toMatchObject({ status: "pending", precondition: undefined });
     await q.resolve(op.id, "discard"); expect(q.getQueue()).toHaveLength(0);
   });
+  test("keepMine drops the server-side baseUpdatedAt guard so the replay is not refused again", async () => {
+    const op = await q.enqueue({ ...base, body: { plan: "mine", baseUpdatedAt: "2026-11-20T09:00:00Z" } });
+    await q.flush({ owner: base.owner, send: jest.fn(async () => { throw new ApiError(409, "ENCOUNTER_CONFLICT", "changed"); }), read: async () => ({}) });
+    expect(q.getQueue()[0].status).toBe("conflict");
+    await q.resolve(op.id, "keepMine");
+    expect(q.getQueue()[0].body).toEqual({ plan: "mine" });
+  });
   test("409 from the server becomes a conflict, 4xx a failure, 5xx retries up to the limit", async () => {
     await q.enqueue(base); await q.enqueue({ ...base, label: "bad" });
     await q.flush({ owner: base.owner, send: async (op) => { throw op.label === "bad" ? new ApiError(422, "VALIDATION", "no") : new ApiError(409, "CONFLICT", "changed"); } });
