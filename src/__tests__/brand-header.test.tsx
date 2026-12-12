@@ -23,7 +23,7 @@ describe("brand header: a quiet bar, not a gradient banner", () => {
   it("no screen draws the old indigo-to-ocean gradient banner", () => {
     for (const f of ["app/sign-in.tsx", "app/(tabs)/index.tsx", "app/(tabs)/me.tsx", "app/(tabs)/(more)/upgrade.tsx"]) {
       const src = fs.readFileSync(path.join(root, f), "utf8");
-      expect(src).not.toMatch(/#0369A1|#362FA2|colors=\{scheme === "dark" \? \["#1B1A4E"/);
+      expect(src).not.toMatch(/#0369A1|#362FA2|colors=\{scheme === "dark" \? \["#1B1A4E"/); // brand-allow: legacy-record (asserts the retired colour stays absent)
     }
   });
 });

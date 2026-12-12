@@ -91,7 +91,7 @@ export default function SignIn() {
   };
   const valid = DEV_ROLES[product] ? DEV_ROLES[product]!.includes(email.trim().toLowerCase()) && org.length > 1 : meta.login === "devlogin" ? email.includes("@") && org.length > 1 : email.includes("@") && password.length > 0;
 
-  const tint = scheme === "dark" ? "rgba(139,133,240,0.14)" : "rgba(54, 47, 162,0.07)";
+  const tint = scheme === "dark" ? "rgba(99,102,241,0.14)" : "rgba(55,48,163,0.07)";
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.ground }} behavior="padding" /* Android 15 is edge-to-edge: the window no longer resizes for the keyboard, so pad on both platforms */>
       {/* the only decoration: a whisper of indigo at the very top of the screen, fading to the ground colour (no banner) */}

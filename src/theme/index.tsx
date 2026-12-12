@@ -19,7 +19,8 @@ const build = (scheme: "light" | "dark"): Palette => {
     success: c.success, successSoft: c.successSoft, warning: c.warning, warningSoft: c.warningSoft, overlay: c.overlay,
     raised: c.surfaceRaised, subtle: c.bgSubtle, hairline: c.hairline, borderStrong: c.borderStrong, subtleText: c.textSubtle, pulseSoft: c.accentSoft, info: c.info, infoSoft: c.infoSoft, inkHover: c.primaryHover,
   };
-  return { ...brandPalette, ...paperNative[scheme] }; // paper surfaces (shared with the web apps)
+  // Light: paper surfaces (shared with the web apps). Dark: the brand navy tokens (Unified Brand Identity V1.0), not the old charcoal paper dark.
+  return scheme === "dark" ? brandPalette : { ...brandPalette, ...paperNative[scheme] };
 };
 export const light: Palette = build("light");
 export const dark: Palette = build("dark");
