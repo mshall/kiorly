@@ -16,7 +16,7 @@ interface Order { id: string; externalOrderId: string; status: string; hasRx: bo
 const OPEN = ["RECEIVED", "ACCEPTED", "PARTIALLY_ACCEPTED", "READY", "OUT_FOR_DELIVERY"];
 
 /** Kiorly orders (integrated tenants only). Accept / reject / ready / out for delivery (DELIVERY orders only); SLA countdown ticks every 30 s. */
-export default function KiorexOrders() {
+export default function KiorlyOrders() {
   const { t, lang } = usePh();
   const toast = useToast();
   const qc = useQueryClient();

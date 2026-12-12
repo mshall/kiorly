@@ -18,7 +18,7 @@ export function partnerGrowthStrings(n: Nouns): { en: Dict; ar: Dict } {
       limitReached: "Your plan's link limit is reached. Pause a link or ask Kiorly about a larger plan.", needsOnline: "This needs a connection.", actionsTitle: "Link",
     },
     perf: {
-      title: "Last 30 days", none: `No ${n.en.units} from Kiorly yet.`, fromLinks: "From your links", fromKiorex: "Found you on Kiorly", orders: n.en.units[0].toUpperCase() + n.en.units.slice(1), completed: "Completed",
+      title: "Last 30 days", none: `No ${n.en.units} from Kiorly yet.`, fromLinks: "From your links", fromKiorly: "Found you on Kiorly", orders: n.en.units[0].toUpperCase() + n.en.units.slice(1), completed: "Completed",
       share: `{{percent}}% of your Kiorly ${n.en.units} came from your own links.`, conversion: `Visit to ${n.en.unit}`, pending: `${n.en.units[0].toUpperCase() + n.en.units.slice(1)} from your links appear here once Kiorly sends the source of each one.`,
       note: "Counts only. No customer names, no amounts.",
     },
@@ -69,7 +69,7 @@ export function partnerGrowthStrings(n: Nouns): { en: Dict; ar: Dict } {
       limitReached: "وصلت إلى حد الروابط في باقتك. أوقف رابطًا أو اسأل كيورلي عن باقة أكبر.", needsOnline: "يتطلب هذا اتصالًا بالإنترنت.", actionsTitle: "الرابط",
     },
     perf: {
-      title: "آخر 30 يومًا", none: `لا ${n.ar.units} عبر كيورلي بعد.`, fromLinks: "من روابطك", fromKiorex: "وجدك على كيورلي", orders: n.ar.units, completed: "المكتملة",
+      title: "آخر 30 يومًا", none: `لا ${n.ar.units} عبر كيورلي بعد.`, fromLinks: "من روابطك", fromKiorly: "وجدك على كيورلي", orders: n.ar.units, completed: "المكتملة",
       share: `{{percent}}% من ${n.ar.units} كيورلي جاءت من روابطك.`, conversion: `من الزيارة إلى ${n.ar.unit}`, pending: `تظهر هنا ${n.ar.units} روابطك عندما يرسل كيورلي مصدر كل واحد منها.`,
       note: "أعداد فقط. لا أسماء عملاء ولا مبالغ.",
     },
