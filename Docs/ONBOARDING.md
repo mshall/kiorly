@@ -31,4 +31,4 @@
   - `credential_required` on an invitation is OB-17 and not built yet.
 - A 404 from the platform reads as "not available on this server yet".
 
-**Token:** the Passport access token of the signed-in person. Radiology and Dental keep it next to their product session, and a product token is never sent to Kiorex.
+**Token:** the Passport access token of the signed-in person. Radiology and Dental keep it next to their product session, and a product token is never sent to Kiorly.

@@ -12,7 +12,7 @@
 ## 2. Start and seed
 
 ```bash
-e2e/scripts/up.sh [--build] [--seed]            # workspace root: the three APIs (+ Passport, Kiorex) the app talks to
+e2e/scripts/up.sh [--build] [--seed]            # workspace root: the three APIs (+ Passport, Kiorly) the app talks to
 scripts/seed-all.sh                             # base demo data first (idempotent); since 21 Nov 2026 it also runs the three seed:mobile seeds below in dependency order
 cd clinics-management/apps/api && npm run db:seed:mobile       # Clinic: Basic clinic, mobile alerts, pending Rx + critical result (needs db:seed:demo first)
 cd kiorly-pharmacy/apps/api    && npm run seed:mobile          # Pharmacy: Solo (PRO) + Corner (BASIC) tenants + alerts (also in seed:all and in scripts/seed-all.sh)
@@ -30,7 +30,7 @@ Run the app (`cd kiorly && npm install` once; own lockfile and `.npmrc` with `le
 | **Physical phone** | `npm start`, scan the QR in Expo Go (or an EAS dev client) | use the Mac's LAN IP in the three `EXPO_PUBLIC_*_API` variables; pharmacy (`:3100`) and lab (`:3200`) APIs listen on `127.0.0.1` only, so start them with a LAN bind first. Push is mock. |
 
 * Defaults come from `.env.example` (3010 / 3100 / 3200). `.env.local` is a local, git-ignored override and overrides `.env.example`: on 21 Nov 2026 it holds the same three URLs (3010 / 3100 / 3200) as `.env.example`; earlier it pointed at an alternate stack (3011 / 3190 / 3250), so if sign-in hits nothing, check that file first.
-* The sign-in screen keeps the four entry tiles (Clinic, Nurse, Pharmacy, Lab); under them two methods: **Kiorex Passport** (preselected) and **Password**. The last tile and method used are remembered on the device. It has **demo chips** (dev builds) that fill the e-mail, password and lab org slug for you.
+* The sign-in screen keeps the four entry tiles (Clinic, Nurse, Pharmacy, Lab); under them two methods: **Kiorly Passport** (preselected) and **Password**. The last tile and method used are remembered on the device. It has **demo chips** (dev builds) that fill the e-mail, password and lab org slug for you.
 * Bundle ids `com.kiorly.app` are placeholders until the store accounts exist (NEEDS_HUMAN).
 
 ## 3. Personas (sign-in screen: pick the tile (Clinic, Nurse, Pharmacy or Lab), then the chip or type e-mail + password; Lab: org slug + e-mail)
@@ -57,7 +57,7 @@ Sign-in is **per product**: the app keeps one session per product, so one person
 | Login | Role | Tenant / plan | Shows |
 |---|---|---|---|
 | `owner@`, `manager@`, `pharmacist@`, `pharmacist2@`, `cashier@`, `assistant@`, `chain@demo.kiorly.local` | OWNER / BRANCH_MANAGER / PHARMACIST / PHARMACIST / CASHIER / ASSISTANT / CHAIN_OPS | Kiorly Demo Pharmacy / ENTERPRISE (CHAIN) | per matrix; the **controlled-drug discrepancy** (Morphicure 10 mg (DEMO): expected 40, counted 38) awaiting a witness |
-| `solo.owner@`, `solo.pharmacist@`, `solo.manager@`, `solo.cashier@`, `solo.assistant@demo.kiorly.local` | OWNER / PHARMACIST / BRANCH_MANAGER / CASHIER / ASSISTANT | Kiorly Solo Pharmacy (DEMO) / PRO (STANDALONE) | per matrix; no Kiorex orders |
+| `solo.owner@`, `solo.pharmacist@`, `solo.manager@`, `solo.cashier@`, `solo.assistant@demo.kiorly.local` | OWNER / PHARMACIST / BRANCH_MANAGER / CASHIER / ASSISTANT | Kiorly Solo Pharmacy (DEMO) / PRO (STANDALONE) | per matrix; no Kiorly orders |
 | `owner.basic@`, `pharmacist.basic@`, `cashier.basic@demo.kiorly.local` | OWNER / PHARMACIST / CASHIER | Kiorly Corner Pharmacy (DEMO, Lite) / **BASIC** | upgrade screen + the safety inbox (controlled-drug discrepancy) |
 
 ### Lab (API `:3200`, dev login: slug + `<role>@<slug>.test`, no password)
@@ -140,7 +140,7 @@ Sign-in is **per product**: the app keeps one session per product, so one person
 
 **W12. BASIC / Lite walkthrough (all three products).** 1) Clinic: `owner.basic@demo.kiorex.test`; Pharmacy: `owner.basic@demo.kiorly.local`; Lab: org `basic-lab`, `director@basic-lab.test`. 2) After sign-in each lands on the **upgrade screen** (entitlement `mobile_staff_app` disabled, requires PRO) and the Home shows an upgrade card; Work shows no module tiles. 3) Open the **Inbox / alerts**: clinic shows the open critical-vitals alert, pharmacy the controlled-drug discrepancy, lab the critical HB / STAT breaches. 4) Acknowledge one. *Expected:* it works on every plan. 5) With curl confirm the gate: `GET /mobile/schedule` (clinic) or `/mobile/pharmacy/controlled/pending-witness` with header `X-Kiorly-Client: kiorly` returns **403 `FEATURE_DISABLED` key `mobile_staff_app`**, while `GET /mobile/bootstrap` and `GET /mobile/alerts` return 200 (`entitlement.enabled=false`, `safetyAlertsOnly=true`).
 
-**W13. Flag off for a PRO org.** In the Kiorex ops console (super admin) switch `mobile_staff_app` OFF at org scope (Nile Care or `org_demo_kiorly`). *Expected:* that org's bootstrap returns `reason: FLAG_OFF`, the app shows the same notice + upgrade screen, safety alerts still work. A plan below PRO can never be switched ON by a flag.
+**W13. Flag off for a PRO org.** In the Kiorly ops console (super admin) switch `mobile_staff_app` OFF at org scope (Nile Care or `org_demo_kiorly`). *Expected:* that org's bootstrap returns `reason: FLAG_OFF`, the app shows the same notice + upgrade screen, safety alerts still work. A plan below PRO can never be switched ON by a flag.
 
 **W14. Offline queue and conflict.** 1) With a signed-in nurse, stop the network (browser devtools offline). 2) Save quick vitals and mark an alert read. *Expected:* "Saved offline", sync chip shows "Offline (n waiting)". 3) Go online. *Expected:* queue replays, chip returns to "All synced". 4) Edit a visit draft offline, change the same draft in Kiorly web, go online. *Expected:* the op is parked as a **conflict** and never overwrites. Prescription sign, lab approve, SOS/arrive and money actions are never queued.
 

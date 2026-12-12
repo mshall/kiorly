@@ -21,7 +21,7 @@ _Former file: `Docs/TESTING.md`_
 ### Run the stack and seed it
 
 ```bash
-# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorex :4000, Pharmacy :3100, Lab :3200)
+# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh --build --seed      # first time; later just e2e/scripts/up.sh (stop: e2e/scripts/down.sh)
 scripts/seed-all.sh                   # idempotent demo data in dependency order (--reset re-creates demo rows only)
 ```

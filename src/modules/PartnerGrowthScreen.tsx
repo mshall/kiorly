@@ -154,7 +154,7 @@ export default function PartnerGrowthScreen({ product }: { product: PartnerProdu
                               <KV k={t(`${ns}.perf.orders`)} v={n(perf.providerOriginated.orders)} /><KV k={t(`${ns}.perf.completed`)} v={n(perf.providerOriginated.completed)} />
                             </View>
                             <View style={{ flex: 1, gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.infoSoft }} testID="growth-perf-marketplace">
-                              <T variant="small" weight="semibold">{t(`${ns}.perf.fromKiorex`)}</T>
+                              <T variant="small" weight="semibold">{t(`${ns}.perf.fromKiorly`)}</T>
                               <KV k={t(`${ns}.perf.orders`)} v={n(perf.marketplaceOriginated.orders)} /><KV k={t(`${ns}.perf.completed`)} v={n(perf.marketplaceOriginated.completed)} />
                             </View>
                           </Row>

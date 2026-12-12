@@ -48,7 +48,7 @@ Updated 23 Nov 2026. Everything an agent could do is already drafted: store copy
 
 ## 6. Counsel review of privacy policy and terms (DRAFT - counsel review required)
 Send `privacy.en.html`, `privacy.ar.html`, `terms.en.html`, `terms.ar.html` to an Egyptian lawyer with healthcare data experience. Questions to settle (each is also highlighted in yellow in the pages):
-1. Controller/processor split: provider is controller of patient data, Kiorex is processor, and controller of staff account/security data. A data processing agreement template for each provider.
+1. Controller/processor split: provider is controller of patient data, Kiorly is processor, and controller of staff account/security data. A data processing agreement template for each provider.
 2. Egypt Personal Data Protection Law No. 151 of 2020 and its executive regulations: current status, licensing or registration with the Personal Data Protection Centre, data protection officer, breach notification wording, and health data as sensitive data (consent rules).
 3. Cross-border transfer: servers are in Frankfurt (AWS eu-central-1). Is a permit or notification needed?
 4. Retention periods for account data, logs and medical records (Egyptian rules on medical record retention).
@@ -62,7 +62,7 @@ Counsel's written approval is what lets the agent remove the DRAFT banner. No ag
 2. Ask them to check tone for clinics, pharmacies and labs (MSA with familiar Egyptian terms such as معمل), medical terms, brand spelling كيورلي / كيوريكس باسبورت, and the 30-character title (re-run `node Docs/scripts/check-store-limits.mjs` after edits).
 3. Decide the two wording changes in the placeholder table (subtitle "&", Arabic title without the definite article).
 
-## 8. Kiorex Passport production client for the app
+## 8. Kiorly Passport production client for the app
 1. In the production Passport (Cognito, needs the AWS account owner), create the public app client `kiorly` with authorization code + PKCE, no client secret, scopes `openid profile phone kx kx_org offline_access`, redirect `kiorly://auth/callback`, sign-out `kiorly://auth/logout`. Repeat for staging first.
 2. Give the agent the issuer URL; it sets `EXPO_PUBLIC_PASSPORT_ISSUER` in the EAS production environment, and each product API gets `AUTH_MODE=oidc` with `kiorly` as an accepted client. These need your go-ahead because they touch production.
 3. Reviewers need a **staging** API with demo data reachable from the internet (see STORE.md review notes). Deploying staging also needs your go-ahead.

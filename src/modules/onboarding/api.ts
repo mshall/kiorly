@@ -18,7 +18,8 @@ import type { ActivationGate, Invitation, ProviderApplication } from "@/modules/
  * Passport: GET /api/invitations, POST /api/invitations/:id/accept (body may carry credential_evidence_ref), POST /api/invitations/:id/decline.
  * A 404 from the platform means "not offered yet": the screen says so instead of failing.
  */
-export const KIOREX_API: string = (process.env.EXPO_PUBLIC_KIOREX_API ?? (__DEV__ ? "http://localhost:4000/api/v1" : "")).replace(/\/+$/, "");
+// EXPO_PUBLIC_KIORLY_API wins; the legacy EXPO_PUBLIC_KIOREX_API is the fallback (a static env read, so Metro can inline each)
+export const KIORLY_API: string = (process.env.EXPO_PUBLIC_KIORLY_API ?? process.env.EXPO_PUBLIC_KIOREX_API ?? (__DEV__ ? "http://localhost:4000/api/v1" : "")).replace(/\/+$/, "");
 
 /** The Passport access token of this person: from any Passport session (Clinic, Pharmacy, Lab use it directly; Radiology and Dental keep it aside). */
 export function passportTokenOf(sessions: Partial<Record<string, Session | undefined>>): string | null {
@@ -46,7 +47,7 @@ async function call<T>(base: string, path: string, token: string | null, init: {
 
 export function useOnboardingApi() {
   const { sessions } = useSessions(); const token = passportTokenOf(sessions as never); const qc = useQueryClient();
-  const kx = useCallback(<T,>(path: string, init?: Parameters<typeof call>[3]) => call<T>(KIOREX_API, path, token, init), [token]);
+  const kx = useCallback(<T,>(path: string, init?: Parameters<typeof call>[3]) => call<T>(KIORLY_API, path, token, init), [token]);
   const pp = useCallback(<T,>(path: string, init?: Parameters<typeof call>[3]) => call<T>(PASSPORT_ISSUER, path, token, init), [token]);
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ["onboarding"] }), [qc]);
   return { token, kx, pp, refresh };
