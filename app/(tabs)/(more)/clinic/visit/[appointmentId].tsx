@@ -54,7 +54,7 @@ export default function Visit() {
   const save = async () => {
     if (!enc.data || !dirty) return; setBusy(true);
     try {
-      const r = await mutate("clinic", "PATCH", `/encounters/${enc.data.id}`, body, { label: `${t("clinic.visit.notes")} · ${enc.data.patientName}`, owner: email, queueable: true, precondition: { path: `/encounters/${enc.data.id}`, field: "updatedAt", base: baseRev.current } });
+      const r = await mutate("clinic", "PATCH", `/encounters/${enc.data.id}`, { ...body, ...(baseRev.current ? { baseUpdatedAt: baseRev.current } : {}) }, { label: `${t("clinic.visit.notes")} · ${enc.data.patientName}`, owner: email, queueable: true, precondition: { path: `/encounters/${enc.data.id}`, field: "updatedAt", base: baseRev.current } });
       if (r.queued) { toast.show(t("sync.queuedToast"), "info"); base.current = form; }
       else { haptic.success(); toast.show(t("common.saved")); base.current = form; await qc.invalidateQueries({ queryKey: ["clinic", `/encounters/${enc.data.id}`] }); const fresh = await enc.refetch(); if (fresh.data) baseRev.current = fresh.data.updatedAt; }
     } catch (e) { toast.show((e as ApiError).status === 403 ? t("common.notAllowed") : (e as ApiError).message, "error"); } finally { setBusy(false); }

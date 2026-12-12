@@ -151,7 +151,12 @@ export async function resolve(id: string, action: "keepMine" | "retry" | "discar
     while (grew) { grew = false; for (const x of ops) if (x.after && drop.has(x.after) && !drop.has(x.id)) { drop.add(x.id); grew = true; } }
     ops = ops.filter((x) => !drop.has(x.id));
   }
-  else patchOp(id, { status: "pending", error: undefined, serverState: undefined, attempts: 0, precondition: undefined });
+  else {
+    // keepMine: the user decided their edit wins, so the server-side base-revision guard (baseUpdatedAt) must not reject the replay again
+    const op = ops.find((x) => x.id === id);
+    const body = action === "keepMine" && op && op.body && typeof op.body === "object" && !Array.isArray(op.body) ? Object.fromEntries(Object.entries(op.body as Record<string, unknown>).filter(([k]) => k !== "baseUpdatedAt")) : undefined;
+    patchOp(id, { status: "pending", error: undefined, serverState: undefined, attempts: 0, precondition: undefined, ...(body ? { body } : {}) });
+  }
   await persist(); emit();
   return true;
 }
